@@ -176,6 +176,16 @@ public final class CykClasses extends JavaPlugin {
         itemFactory = new ItemFactory(this);
         items = new ItemRestrictionService(this);
         chat = new ChatListener(this);
+        // Classes and Magie+: hook Jobs Reborn before the forge loads (forge.yml crafter-source: jobs-plugin checks it)
+        if (getServer().getPluginManager().isPluginEnabled("Jobs")) {
+            try {
+                jobsReborn = new fr.cykalos.cykclasses.hook.JobsRebornHook();
+                getLogger().info("Jobs Reborn detected: the forge can use its jobs (forge.yml: crafter-source).");
+            } catch (Throwable t) {
+                jobsReborn = null;
+                getLogger().log(Level.WARNING, "Jobs Reborn integration failed (incompatible version?)", t);
+            }
+        }
         gear = new GearService(this);
         gear.load();
         gearListener = new GearListener(this);
@@ -208,7 +218,7 @@ public final class CykClasses extends JavaPlugin {
         registerCommand("gc", groupe);
         registerCommand("global", groupe);
         CharacterCommand charCmd = new CharacterCommand(this);
-        for (String c : new String[]{"race", "traits", "faiblesses", "metier", "arbre", "stats"}) {
+        for (String c : new String[]{"race", "traits", "faiblesses", "metier", "arbre", "attributs"}) {
             registerCommand(c, charCmd);
         }
         registerCommand("quetes", new fr.cykalos.cykclasses.command.QuetesCommand(this));
@@ -230,15 +240,6 @@ public final class CykClasses extends JavaPlugin {
             }
         }
 
-        if (pm.isPluginEnabled("Jobs")) {
-            try {
-                jobsReborn = new fr.cykalos.cykclasses.hook.JobsRebornHook();
-                getLogger().info("Jobs Reborn detected: the forge can use its jobs (forge.yml: crafter-source).");
-            } catch (Throwable t) {
-                jobsReborn = null;
-                getLogger().log(Level.WARNING, "Jobs Reborn integration failed (incompatible version?)", t);
-            }
-        }
 
         // Item plugins (CraftEngine, ExecutableItems...) may load after us.
         Bukkit.getScheduler().runTask(this, () -> itemFactory.init());

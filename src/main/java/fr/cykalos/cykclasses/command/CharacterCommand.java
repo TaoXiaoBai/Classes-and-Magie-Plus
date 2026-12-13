@@ -80,7 +80,7 @@ public final class CharacterCommand implements TabExecutor {
                 }
                 new SkillTreeGui(plugin, player, 0).open();
             }
-            case "stats" -> {
+            case "attributs" -> {
                 if (sub.equals("reset")) {
                     plugin.character().resetAttributes(player, false);
                     return true;
@@ -109,7 +109,7 @@ public final class CharacterCommand implements TabExecutor {
         }
         return switch (command.getName().toLowerCase(Locale.ROOT)) {
             case "traits", "faiblesses" -> List.of(fr.cykalos.cykclasses.config.ConfigFiles.french() ? "relancer" : "reroll");
-            case "arbre", "stats" -> List.of("reset");
+            case "arbre", "attributs" -> List.of("reset");
             default -> List.of();
         };
     }

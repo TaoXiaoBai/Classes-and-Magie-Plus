@@ -98,6 +98,14 @@ public final class ClasseCommand implements TabExecutor {
                 plugin.classService().reset(player, false);
             }
             case "admin" -> admin(sender, args);
+            // Classes and Magie+: /class stats and /class tree (the bare /stats and /tree belong to other plugins)
+            case "stats", "attributs", "attributes", "tree", "arbre", "talents" -> {
+                String target = List.of("tree", "arbre", "talents").contains(sub) ? "arbre" : "attributs";
+                org.bukkit.command.PluginCommand pc = plugin.getCommand(target);
+                if (pc != null) {
+                    pc.execute(sender, target, java.util.Arrays.copyOfRange(args, 1, args.length));
+                }
+            }
             case "quetes", "quests", "quete" -> {
                 if (!plugin.modules().quests()) {
                     plugin.messages().send(sender, "module-disabled");
@@ -423,6 +431,12 @@ public final class ClasseCommand implements TabExecutor {
         if (args.length == 1) {
             options.addAll(fr() ? List.of("aide", "info", "choisir", "sous-classe", "competences", "reset")
                     : List.of("help", "info", "choose", "subclass", "skills", "reset"));
+            if (plugin.modules().attributes()) {
+                options.add(fr() ? "attributs" : "stats");
+            }
+            if (plugin.modules().skillTree()) {
+                options.add(fr() ? "arbre" : "tree");
+            }
             if (plugin.modules().quests()) {
                 options.add(fr() ? "quetes" : "quests");
             }

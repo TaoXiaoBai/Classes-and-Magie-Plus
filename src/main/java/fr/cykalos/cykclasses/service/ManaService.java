@@ -103,6 +103,10 @@ public final class ManaService {
                     plugin.skillBar().refresh(player);
                 }
             }
+            // only-while-casting: outside skill mode the action bar belongs to the server (other plugins' prompts are not overwritten every half second)
+            if (!casting && plugin.getConfig().getBoolean("hud.only-while-casting", false)) {
+                continue;
+            }
             Component prefix = casting ? Text.mm(plugin.getConfig().getString("hud.cast-mode-prefix", "<light_purple>✦ ")) : Component.empty();
             Component xpBar = plugin.hud().xpActionbar(player);
             if (xpBar != null) {

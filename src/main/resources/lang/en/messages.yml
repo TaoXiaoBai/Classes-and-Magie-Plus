@@ -69,9 +69,9 @@ help:
   - "<yellow>/class reset <gray>- resets your class"
   - "<yellow>/class quests <gray>(<yellow>/quests<gray>) - quest journal"
   - "<yellow>/class titles <gray>(<yellow>/titles<gray>) - your titles"
-  - "<yellow>/skill <id> <gray>- casts a skill"
-  - "<yellow>/tree <gray>- skill tree · <yellow>/stats <gray>- attributes"
-  - "<yellow>/race · /traits · /weaknesses · /job <gray>- your character"
+  - "<yellow>/cast <id> <gray>- casts a skill"
+  - "<yellow>/class tree <gray>- skill tree · <yellow>/class stats <gray>- attributes"
+  - "<yellow>/race · /traits · /weaknesses · /metier <gray>- your character"
   - "<yellow>/party <gray>- creates or shows your party · <yellow>/gc <gray>/ <yellow>/global <gray>- chat"
   - "<gray>Tip: press <white>F</white> to enter skill mode, then <white>1-8</white>."
 admin-help:
@@ -236,8 +236,8 @@ job:
   chosen: "<green>Your job is now <job><green>."
   perks: "<gold>Perks:"
   exclusive: "<yellow>Reserved actions (<count>):"
-  later: "<yellow>Choose later <gray>(/job)"
-  later-info: "<gray>You can choose your job with <white>/job</white>."
+  later: "<yellow>Choose later <gray>(/metier)"
+  later-info: "<gray>You can choose your job with <white>/metier</white>."
   no-change: "<red>The job cannot be changed."
   cooldown: "<red>You must wait <white><time></white> before changing job."
   restricted: "<red>Action reserved to the job(s): <white><jobs>"
@@ -343,7 +343,7 @@ spec:
   need-level: "<red>🔒 Job level <level> required"
   chosen: "<gold>✦ You are now <spec><gold>!"
   already: "<red>You already have a specialization for this job."
-  available: "<light_purple>✦ A job specialization is available! <gray>(/job)"
+  available: "<light_purple>✦ A job specialization is available! <gray>(/metier)"
 
 # ------------------------------------------------------------ Quests
 quests:

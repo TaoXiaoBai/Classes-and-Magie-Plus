@@ -53,6 +53,11 @@ public final class CastingListener implements Listener {
         if (plugin.getConfig().getBoolean("casting.require-sneak", false) && !player.isSneaking()) {
             return;
         }
+        // Classes and Magie+: leave Shift + F to other plugins (menus opened with sneak + swap hands)
+        if (player.isSneaking() && plugin.getConfig().getBoolean("casting.ignore-while-sneaking", false)
+                && !plugin.getConfig().getBoolean("casting.require-sneak", false)) {
+            return;
+        }
         event.setCancelled(true);
         bar().enter(player);
     }

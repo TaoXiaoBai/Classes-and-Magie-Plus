@@ -60,7 +60,7 @@ public final class Modules {
             case "faiblesses" -> weaknesses;
             case "metier" -> jobs;
             case "arbre" -> skillTree;
-            case "stats" -> attributes;
+            case "attributs" -> attributes;
             case "groupe", "gc" -> parties;
             case "quetes" -> quests;
             case "titres" -> titles;

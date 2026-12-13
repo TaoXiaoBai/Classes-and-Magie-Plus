@@ -70,7 +70,7 @@ help:
   - "<yellow>/classe quetes <gray>(<yellow>/quetes<gray>) - journal des quêtes"
   - "<yellow>/classe titres <gray>(<yellow>/titres<gray>) - tes titres"
   - "<yellow>/competence <id> <gray>- lance une compétence"
-  - "<yellow>/arbre <gray>- arbre de compétences · <yellow>/stats <gray>- attributs"
+  - "<yellow>/arbre <gray>- arbre de compétences · <yellow>/class attributs <gray>- attributs"
   - "<yellow>/race · /traits · /metier <gray>- ton personnage"
   - "<yellow>/groupe <gray>- crée ou affiche ton groupe · <yellow>/gc <gray>/ <yellow>/global <gray>- chat"
   - "<gray>Astuce : appuie sur <white>F</white> pour passer en mode compétences puis sur <white>1-8</white>."

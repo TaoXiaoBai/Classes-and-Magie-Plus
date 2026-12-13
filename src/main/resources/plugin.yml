@@ -16,8 +16,9 @@ commands:
     aliases: [class, classes]
   competence:
     description: Casts a skill of your class.
-    usage: /skill <id|number>
-    aliases: [skill, cast]
+    usage: /cast <id|number>
+    # Classes and Magie+: no /skill alias (AuraSkills registers /skill, /skills, /sk)
+    aliases: [cast]
   groupe:
     description: Creates and manages a party (rules set at creation).
     usage: /party [create|invite|accept|deny|leave|kick|lead|disband|info|chat]
@@ -42,16 +43,19 @@ commands:
     aliases: [weaknesses, faiblesse, weakness]
   metier:
     description: Choose or view your job.
-    usage: /job
-    aliases: [job, metiers, jobs]
+    usage: /metier
+    # Classes and Magie+: no job/jobs alias, they belong to the Jobs Reborn plugin on the servers this fork targets
+    aliases: [metiers]
   arbre:
     description: Skill tree.
-    usage: /tree [reset]
-    aliases: [skilltree, talents, tree]
-  stats:
+    usage: /class tree [reset]
+    # Classes and Magie+: no bare /tree alias (CMI /tree); also reachable as /class tree
+    aliases: [skilltree, talents, ctree]
+  attributs:
     description: Attribute points.
-    usage: /stats [reset]
-    aliases: [attributs, attributes]
+    usage: /class stats [reset]
+    # Classes and Magie+: renamed from /stats, which AuraSkills and CMI register; also reachable as /class stats
+    aliases: [cstats]
   titres:
     description: Title collection and equipped title.
     usage: /titles [equip <id>|unequip]
