@@ -1,0 +1,283 @@
+# ╔══════════════════════════════════════════════╗
+# ║      Classes and Magie - weaknesses.yml      ║
+# ╚══════════════════════════════════════════════╝
+# Weaknesses of the character. For the player, everything is a "weakness": the ones written directly in
+# classes.yml / races.yml / traits.yml (flaws key) and the ones in this file, reusable everywhere.
+#   - IMPOSED: always applied to a race or a class. Two ways to impose them:
+#       • in races.yml or classes.yml:   weaknesses: [hydrophobe]   (recommended, everything in one place)
+#       • or here, in the "predefined" section below.
+#   - RANDOM: rolled after the traits, with odds that depend on the race and the class.
+# The player sees ALL their weaknesses (class, race, traits, imposed, rolled) with /weaknesses.
+# Module that can be toggled in config.yml → modules.weaknesses.
+
+roll:
+  # Random roll enabled? (false = only imposed weaknesses)
+  enabled: true
+  # Number of weaknesses rolled: random between min and max
+  min: 1
+  max: 2
+  # Rerolls allowed per player (/weaknesses reroll)
+  rerolls: 1
+  # Show the menu during character creation (false = silent roll)
+  show-step: true
+
+# Another way to impose weaknesses: key = race, class or subclass id → list.
+# By default, they are imposed directly in races.yml (weaknesses: [...]).
+# An imposed weakness is never rolled a second time.
+predefined:
+  races: {}
+  #  elfe: [claustrophobe]
+  classes: {}
+  #  pyromancien: [vulnerable_au_feu]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# A weakness:
+#   name, icon, description, severity (free text shown under the name)
+#   weight          : relative roll chance (0 = never rolled, only imposed)
+#   races / classes : who can receive it (empty = everyone; classes accepts subclasses)
+#   exclude-races / exclude-classes : who never receives it
+#   race-weights / class-weights    : chance multiplier (2 = twice as likely, 0 = never)
+#   conflicts       : weaknesses never rolled together
+#   stats           : permanent modifiers (same keys as classes.yml)
+#   effects         : permanent potion effects ("slowness:1")
+#   flaws           : flaws, with optional conditions (see below)
+#
+# Flaw types — also usable in classes.yml, races.yml and traits.yml:
+#   DAMAGE_TAKEN       multiplier; causes: [FIRE, FALL, DROWNING, FREEZE, MAGIC, POISON, ENTITY_ATTACK, PROJECTILE…]
+#                      damagers: [ZOMBIE, "*SKELETON", PLAYER, "mythic:MobName"]
+#   DAMAGE_DEALT       multiplier; kinds: [MELEE, RANGED, SKILL]; targets: [ZOMBIE, "*SPIDER", PLAYER…]
+#   HEALING_REDUCTION  healing received multiplier
+#   HUNGER             hunger multiplier
+#   MANA_REGEN         mana regeneration multiplier (0 = blocked)
+#   EFFECT             effects: ["slowness:1", "weakness:1"] applied while the conditions are true
+#   PERIODIC_DAMAGE    damage (half-hearts), interval (seconds), fire-ticks (seconds × 20)
+#   FORBIDDEN_ARMOR / WEAPON_PENALTY (materials), WATER_WEAKNESS, SUNLIGHT_WEAKNESS, DARKNESS_MANA_BLOCK
+#
+# Conditions (all optional, all must be true):
+#   time: DAY|NIGHT · weather: [CLEAR, RAIN, THUNDER] · dimensions: [NORMAL, NETHER, THE_END] · worlds: [world]
+#   biomes: ["*DESERT*"] · light-below / light-above: 0-15 · under-sky: true · in-water / in-rain / in-lava: true
+#   health-below / health-above: 0.3 (= 30% of health) · y-below / y-above: height
+#   sneaking / sprinting / gliding: true · holding / wearing: ["*_SWORD"] · permission: node · chance: 0.25
+# ─────────────────────────────────────────────────────────────────────────────
+
+weaknesses:
+  hydrophobe:
+    name: "<blue>怕水"
+    icon: WATER_BUCKET
+    severity: "<gray>轻度弱点"
+    description: ["<gray>水让你血都发凉。"]
+    weight: 10
+    # Felys and Tieflings are already weak in water, Dwarves already drown faster
+    exclude-races: [felin, demon, nain]
+    exclude-classes: [pyromancien]
+    flaws:
+      - type: EFFECT
+        effects: ["slowness:1"]
+        conditions: {in-water: true}
+        description: "在水中变慢"
+      - type: DAMAGE_TAKEN
+        causes: [DROWNING]
+        multiplier: 1.5
+        description: "溺水伤害 +50%"
+
+  photosensible:
+    name: "<yellow>畏光"
+    icon: SUNFLOWER
+    severity: "<gray>轻度弱点"
+    description: ["<gray>阳光刺痛你的眼睛。"]
+    weight: 8
+    race-weights: {demon: 3}
+    exclude-races: [orc]
+    exclude-classes: [assassin, ombre, duelliste]
+    flaws:
+      - type: EFFECT
+        effects: ["weakness:1"]
+        conditions: {time: DAY, under-sky: true, weather: [CLEAR]}
+        description: "正午阳光下变弱"
+
+  vulnerable_au_feu:
+    name: "<red>怕火"
+    icon: BLAZE_POWDER
+    severity: "<gold>中度弱点"
+    description: ["<gray>火焰吞噬你更快。"]
+    weight: 10
+    race-weights: {elfe: 2, felin: 2}
+    exclude-races: [demon]
+    # already vulnerable to fire through their class
+    exclude-classes: [pyromancien, cryomancien, druide]
+    flaws:
+      - type: DAMAGE_TAKEN
+        causes: [FIRE, FIRE_TICK, LAVA, HOT_FLOOR, CAMPFIRE]
+        multiplier: 1.3
+        description: "火焰伤害 +30%"
+
+  frileux:
+    name: "<aqua>畏寒"
+    icon: SNOWBALL
+    severity: "<gray>轻度弱点"
+    description: ["<gray>寒冷让你动弹不得。"]
+    weight: 8
+    race-weights: {demon: 2}
+    exclude-classes: [pyromancien]
+    flaws:
+      - type: EFFECT
+        effects: ["slowness:1", "mining_fatigue:1"]
+        conditions: {biomes: ["*SNOW*", "*FROZEN*", "*ICE*", "GROVE", "JAGGED_PEAKS"]}
+        description: "在冰冻群系中变慢"
+      - type: DAMAGE_TAKEN
+        causes: [FREEZE]
+        multiplier: 1.5
+        description: "冰冻伤害 +50%"
+
+  os_fragiles:
+    name: "<white>骨脆"
+    icon: BONE
+    severity: "<gray>轻度弱点"
+    description: ["<gray>稍一摔就可能断骨头。"]
+    weight: 10
+    race-weights: {nain: 0.3, orc: 0.5}
+    exclude-races: [felin]
+    exclude-classes: [paladin]
+    flaws:
+      - type: DAMAGE_TAKEN
+        causes: [FALL]
+        multiplier: 1.5
+        description: "摔落伤害 +50%"
+
+  proie_des_morts:
+    name: "<dark_green>亡者的猎物"
+    icon: ROTTEN_FLESH
+    severity: "<gold>中度弱点"
+    description: ["<gray>亡灵闻得到你的恐惧。"]
+    weight: 8
+    race-weights: {demon: 2}
+    exclude-classes: [clerc, paladin, pretre]
+    flaws:
+      - type: DAMAGE_TAKEN
+        damagers: [ZOMBIE, "*ZOMBIE*", HUSK, DROWNED, "*SKELETON*", STRAY, BOGGED, PHANTOM, WITHER]
+        multiplier: 1.25
+        description: "受到亡灵的伤害 +25%"
+
+  peur_du_noir:
+    name: "<dark_gray>怕黑"
+    icon: BLACK_CANDLE
+    severity: "<gray>轻度弱点"
+    description: ["<gray>在黑暗里，你的手会抖。"]
+    weight: 8
+    exclude-races: [orc, nain]
+    flaws:
+      - type: DAMAGE_DEALT
+        multiplier: 0.85
+        conditions: {light-below: 7}
+        description: "黑暗中伤害 -15%"
+
+  mana_instable:
+    name: "<light_purple>法力不稳"
+    icon: AMETHYST_SHARD
+    severity: "<gold>中度弱点"
+    description: ["<gray>一受伤，魔法就溜走。"]
+    weight: 10
+    classes: [mage, clerc, pyromancien, cryomancien, pretre, druide]
+    flaws:
+      - type: MANA_REGEN
+        multiplier: 0.5
+        conditions: {health-below: 0.5}
+        description: "生命低于 50% 时法力回复减半"
+
+  mauvais_tireur:
+    name: "<green>射术差"
+    icon: ARROW
+    severity: "<gray>轻度弱点"
+    description: ["<gray>你瞄准了……然后射偏了。"]
+    weight: 8
+    # already penalised at range through their class
+    exclude-classes: [archer, chasseur, rodeur, guerrier, berserker, paladin, duelliste, clerc, pretre]
+    flaws:
+      - type: DAMAGE_DEALT
+        kinds: [RANGED]
+        multiplier: 0.85
+        description: "远程伤害 -15%"
+
+  panique:
+    name: "<red>慌乱"
+    icon: GOAT_HORN
+    severity: "<gold>中度弱点"
+    description: ["<gray>濒死时你会乱了阵脚。"]
+    weight: 6
+    class-weights: {berserker: 0, guerrier: 0.5}
+    flaws:
+      - type: DAMAGE_DEALT
+        multiplier: 0.8
+        conditions: {health-below: 0.25}
+        description: "生命低于 25% 时伤害 -20%"
+
+  vertige:
+    name: "<gray>眩晕"
+    icon: FEATHER
+    severity: "<gray>轻度弱点"
+    description: ["<gray>虚空在拉扯你。"]
+    weight: 6
+    exclude-races: [felin]
+    flaws:
+      - type: EFFECT
+        effects: ["nausea:1"]
+        conditions: {y-above: 160}
+        description: "在高处会反胃"
+
+  claustrophobe:
+    name: "<dark_gray>幽闭恐惧"
+    icon: COBBLED_DEEPSLATE
+    severity: "<gray>轻度弱点"
+    description: ["<gray>在地下你喘不过气。"]
+    weight: 6
+    exclude-races: [nain]
+    flaws:
+      - type: EFFECT
+        effects: ["slowness:1"]
+        conditions: {y-below: 20, under-sky: false}
+        description: "在深处变慢"
+
+  anemie:
+    name: "<dark_red>贫血"
+    icon: RED_DYE
+    severity: "<gold>中度弱点"
+    description: ["<gray>你的血液更新得慢。"]
+    weight: 6
+    # healing already reduced
+    exclude-races: [demon]
+    exclude-classes: [berserker, ombre]
+    stats: {health: -2}
+    flaws:
+      - type: HEALING_REDUCTION
+        multiplier: 0.8
+        description: "受到的治疗 -20%"
+
+  maudit_par_la_lune:
+    name: "<dark_purple>月咒"
+    icon: ENDER_EYE
+    severity: "<red>重度弱点"
+    description: ["<gray>无云的夜里，月亮在啃噬你。"]
+    weight: 2
+    flaws:
+      - type: PERIODIC_DAMAGE
+        damage: 1
+        interval: 20
+        conditions: {time: NIGHT, under-sky: true, weather: [CLEAR], dimensions: [NORMAL]}
+        description: "月下每 20 秒失去 ½ ❤"
+
+  # Only imposed (weight: 0): see races.yml → demon
+  sang_infernal:
+    name: "<dark_red>地狱之血"
+    icon: MAGMA_CREAM
+    severity: "<red>种族弱点"
+    description: ["<gray>寒冷和雨水会浇灭你的火。"]
+    weight: 0
+    flaws:
+      - type: DAMAGE_TAKEN
+        causes: [FREEZE]
+        multiplier: 1.5
+        description: "冰冻伤害 +50%"
+      - type: EFFECT
+        effects: ["weakness:1"]
+        conditions: {in-rain: true}
+        description: "雨中变弱"

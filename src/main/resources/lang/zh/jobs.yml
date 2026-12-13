@@ -1,0 +1,257 @@
+# ╔══════════════════════════════════════════════╗
+# ║         Classes and Magie - jobs.yml         ║
+# ╚══════════════════════════════════════════════╝
+# One job per player. Offered after the class, race and traits (or later with /job).
+# The level of each job is kept if the player changes job and comes back.
+# specializations: sub-jobs chosen only once from min-level (see forgeron).
+
+# Can the job be changed? Delay between two changes (hours)
+allow-change: true
+change-cooldown-hours: 24
+
+# Job levels: required XP = base-xp × level ^ exponent
+leveling:
+  max-level: 50
+  base-xp: 50
+  exponent: 1.5
+
+# Actions: BREAK (break), PLACE (place), CRAFT (craft), INTERACT_BLOCK (use a block),
+#          FISH (fish), BREED (breed), TAME (tame), SMELT (take from a furnace),
+#          ENCHANT (enchant), BREW (brew at the brewing stand), REFINE (cut a gem; target = gem id),
+#          USE_ITEM (right click with an item: bone meal, hoe…; target = the item in hand)
+# targets: materials / entities ("*" = wildcard, "(A|B)" = A or B). Without targets: every target.
+#
+# xp-sources: what gives job XP (no XP for a block placed by a player).
+#   ENCHANT gives xp × levels spent, BREW gives xp × potions, SMELT gives xp × items.
+
+jobs:
+  mineur:
+    name: "<gray><bold>矿工"
+    icon: IRON_PICKAXE
+    description: ["<gray>开采珍贵矿石。", "<gray>偶尔能挖到宝石。"]
+    effects: ["haste:1"]
+    xp-sources:
+      - {action: BREAK, targets: ["*COAL_ORE", "*COPPER_ORE"], xp: 2}
+      - {action: BREAK, targets: ["*IRON_ORE", "*REDSTONE_ORE", "*LAPIS_ORE"], xp: 4}
+      - {action: BREAK, targets: ["*GOLD_ORE"], xp: 6}
+      - {action: BREAK, targets: ["*DIAMOND_ORE", "*EMERALD_ORE"], xp: 15}
+      - {action: BREAK, targets: ["ANCIENT_DEBRIS"], xp: 30}
+      - {action: BREAK, targets: ["STONE", "DEEPSLATE", "TUFF"], xp: 0.2}
+    specializations:
+      prospecteur:
+        name: "<aqua><bold>探矿人"
+        icon: AMETHYST_SHARD
+        min-level: 20
+        description: ["<gray>能嗅出石头里的宝石。"]
+        bonuses:
+          - {targets: ["*_ORE", "ANCIENT_DEBRIS"], gem-chance: 0.03, xp-multiplier: 1.1}
+      foreur:
+        name: "<gray><bold>掘进工"
+        icon: DIAMOND_PICKAXE
+        min-level: 20
+        description: ["<gray>挖得更快、更深。"]
+        effects: ["haste:2"]
+        bonuses:
+          - {targets: ["*_ORE", "ANCIENT_DEBRIS", "STONE", "DEEPSLATE"], xp-multiplier: 1.3}
+  forgeron:
+    name: "<dark_gray><bold>铁匠"
+    icon: ANVIL
+    description: ["<gray>锻造有品质的武器和护甲。", "<gray>手艺越高，品质越好。"]
+    stats: {armor: 1}
+    xp-sources:
+      - {action: CRAFT, targets: ["IRON_*", "CHAINMAIL_*", "SHIELD"], xp: 8}
+      - {action: CRAFT, targets: ["GOLDEN_*"], xp: 10}
+      - {action: CRAFT, targets: ["DIAMOND_*", "CROSSBOW", "MACE"], xp: 25}
+      - {action: SMELT, targets: ["IRON_INGOT", "GOLD_INGOT", "COPPER_INGOT"], xp: 1}
+    # Sub-jobs: chosen once at the given level, bonus on a specific field of the forge
+    #   rarity-levels: levels added to the rarity roll · power: stronger stats · xp-multiplier
+    specializations:
+      armurier:
+        name: "<gray><bold>甲匠"
+        icon: IRON_CHESTPLATE
+        min-level: 20
+        description: ["<gray>专精护甲和盾牌。"]
+        stats: {armor: 1}
+        bonuses:
+          - {targets: ["*_HELMET", "*_CHESTPLATE", "*_LEGGINGS", "*_BOOTS", "SHIELD"], rarity-levels: 10, power: 0.15, xp-multiplier: 1.25}
+      fabricant_d_armes:
+        name: "<red><bold>武器匠"
+        icon: IRON_SWORD
+        min-level: 20
+        description: ["<gray>专精剑、斧和锤。"]
+        stats: {melee-damage: 1.03}
+        bonuses:
+          - {targets: ["*_SWORD", "*_AXE", "MACE"], rarity-levels: 10, power: 0.15, xp-multiplier: 1.25}
+      facteur_d_arcs:
+        name: "<green><bold>弓匠"
+        icon: BOW
+        min-level: 20
+        description: ["<gray>专精弓与弩。"]
+        stats: {ranged-damage: 1.03}
+        bonuses:
+          - {targets: ["BOW", "CROSSBOW"], rarity-levels: 12, power: 0.2, xp-multiplier: 1.5}
+  joaillier:
+    name: "<light_purple><bold>珠宝匠"
+    icon: AMETHYST_CLUSTER
+    description: ["<gray>在切石机上琢磨原石。", "<gray>手艺越高，宝石越稀有、越纯净。"]
+    stats: {mana: 10}
+    xp-sources:
+      - {action: REFINE, targets: ["RUBIS", "SAPHIR", "EMERAUDE", "TOPAZE", "ONYX"], xp: 10}
+      - {action: REFINE, targets: ["OEIL_DE_FAUCON"], xp: 14}
+      - {action: REFINE, targets: ["DIAMANT_PUR"], xp: 40}
+    specializations:
+      lapidaire:
+        name: "<aqua><bold>琢石匠"
+        icon: PRISMARINE_CRYSTALS
+        min-level: 20
+        description: ["<gray>切工极精：宝石更纯净。"]
+        bonuses:
+          - {targets: [], purity: 12, xp-multiplier: 1.2}
+      orfevre:
+        name: "<gold><bold>金匠"
+        icon: GOLD_BLOCK
+        min-level: 20
+        description: ["<gray>懂得让最稀有的宝石显形。"]
+        bonuses:
+          - {targets: [], rarity-levels: 12, xp-multiplier: 1.2}
+  bucheron:
+    name: "<gold><bold>伐木工"
+    icon: IRON_AXE
+    description: ["<gray>砍伐深色和异域树木。"]
+    stats: {health: 2}
+    xp-sources:
+      - {action: BREAK, targets: ["*_LOG", "*_STEM"], xp: 1}
+  fermier:
+    name: "<green><bold>农夫"
+    icon: WHEAT
+    description: ["<gray>养殖牲畜，种植稀有作物。"]
+    stats: {health: 2}
+    xp-sources:
+      - {action: BREAK, targets: ["WHEAT", "CARROTS", "POTATOES", "BEETROOTS"], xp: 1}
+      - {action: BREAK, targets: ["PUMPKIN", "MELON", "COCOA", "NETHER_WART"], xp: 2}
+      - {action: BREED, xp: 5}
+  alchimiste:
+    name: "<light_purple><bold>炼药师"
+    icon: BREWING_STAND
+    description: ["<gray>唯一会用酿造台的人。"]
+    stats: {mana: 20}
+    xp-sources:
+      - {action: BREW, xp: 6}
+  enchanteur:
+    name: "<aqua><bold>附魔师"
+    icon: ENCHANTING_TABLE
+    description: ["<gray>唯一会用附魔台的人。"]
+    stats: {mana-regen: 0.5}
+    xp-sources:
+      - {action: ENCHANT, xp: 4}
+  pecheur:
+    name: "<blue><bold>渔夫"
+    icon: FISHING_ROD
+    description: ["<gray>唯一会钓鱼的人。"]
+    effects: ["luck:1"]
+    xp-sources:
+      - {action: FISH, xp: 5}
+  dresseur:
+    name: "<yellow><bold>驯兽师"
+    icon: LEAD
+    description: ["<gray>驯服狼、猫、马和鹦鹉。"]
+    stats: {speed: 0.03}
+    xp-sources:
+      - {action: TAME, xp: 20}
+      - {action: BREED, xp: 3}
+
+# Reserved actions. Fields:
+#   jobs      : allowed jobs
+#   min-level : required job level (= recipe or action unlocked at that level)
+#   display   : short text shown in the job menu (otherwise generated from targets)
+#   message   : custom message when the action is blocked
+restrictions:
+  # Miner
+  - action: BREAK
+    targets: ["*IRON_ORE", "*GOLD_ORE", "*LAPIS_ORE", "*REDSTONE_ORE"]
+    jobs: [mineur]
+    display: "铁、金、青金石、红石矿"
+  - action: BREAK
+    targets: ["*DIAMOND_ORE", "*EMERALD_ORE"]
+    jobs: [mineur]
+    min-level: 10
+    display: "钻石和绿宝石矿"
+  - action: BREAK
+    targets: ["ANCIENT_DEBRIS"]
+    jobs: [mineur]
+    min-level: 25
+    display: "远古残骸"
+
+  # Blacksmith: recipes unlock with the level
+  - action: CRAFT
+    targets: ["(IRON|CHAINMAIL)_(SWORD|AXE|PICKAXE|SHOVEL|HOE|HELMET|CHESTPLATE|LEGGINGS|BOOTS)", "SHIELD"]
+    jobs: [forgeron]
+    display: "铁制武器和护甲、盾牌"
+  - action: CRAFT
+    targets: ["GOLDEN_(SWORD|AXE|PICKAXE|SHOVEL|HOE|HELMET|CHESTPLATE|LEGGINGS|BOOTS)", "CROSSBOW"]
+    jobs: [forgeron]
+    min-level: 5
+    display: "金制装备、弩"
+  - action: CRAFT
+    targets: ["DIAMOND_(SWORD|AXE|PICKAXE|SHOVEL|HOE|HELMET|CHESTPLATE|LEGGINGS|BOOTS)", "MACE"]
+    jobs: [forgeron]
+    min-level: 15
+    display: "钻石装备、重锤"
+  - action: INTERACT_BLOCK
+    targets: ["ANVIL", "CHIPPED_ANVIL", "DAMAGED_ANVIL", "GRINDSTONE"]
+    jobs: [forgeron]
+    display: "铁砧和砂轮"
+  - action: INTERACT_BLOCK
+    targets: ["SMITHING_TABLE"]
+    jobs: [forgeron]
+    min-level: 30
+    display: "锻造台（下界合金）"
+
+  # Lumberjack
+  - action: BREAK
+    targets: ["DARK_OAK_LOG", "JUNGLE_LOG", "ACACIA_LOG", "MANGROVE_LOG", "CHERRY_LOG", "PALE_OAK_LOG"]
+    jobs: [bucheron]
+    display: "深色橡木、丛林木、金合欢木、红树木、樱花木"
+  - action: BREAK
+    targets: ["CRIMSON_STEM", "WARPED_STEM"]
+    jobs: [bucheron]
+    min-level: 10
+    display: "下界菌柄"
+
+  # Farmer / tamer
+  - action: BREED
+    jobs: [fermier, dresseur]
+    display: "繁殖动物"
+  - action: BREAK
+    targets: ["PUMPKIN", "MELON", "COCOA", "SWEET_BERRY_BUSH"]
+    jobs: [fermier]
+    display: "南瓜、西瓜、可可豆、浆果"
+  - action: BREAK
+    targets: ["NETHER_WART"]
+    jobs: [fermier]
+    min-level: 10
+    display: "下界疣"
+  - action: PLACE
+    targets: ["WHEAT", "CARROTS", "POTATOES", "BEETROOTS", "MELON_STEM", "PUMPKIN_STEM", "TORCHFLOWER_CROP", "PITCHER_CROP"]
+    jobs: [fermier]
+    display: "种植作物"
+  - action: USE_ITEM
+    targets: ["BONE_MEAL", "*_HOE"]
+    jobs: [fermier]
+    display: "骨粉、耕地"
+
+  # Alchemist / enchanter / fisher / tamer
+  - action: INTERACT_BLOCK
+    targets: ["BREWING_STAND"]
+    jobs: [alchimiste]
+    display: "酿造台"
+  - action: INTERACT_BLOCK
+    targets: ["ENCHANTING_TABLE"]
+    jobs: [enchanteur]
+    display: "附魔台"
+  - action: FISH
+    jobs: [pecheur]
+    display: "钓鱼"
+  - action: TAME
+    jobs: [dresseur]
+    display: "驯服"

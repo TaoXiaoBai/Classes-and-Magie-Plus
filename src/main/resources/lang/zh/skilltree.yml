@@ -1,0 +1,497 @@
+# ╔══════════════════════════════════════════════╗
+# ║      Classes and Magie - skilltree.yml       ║
+# ╚══════════════════════════════════════════════╝
+# One tree per base class (key = class id) + the "commun" tree available to everyone.
+# Points earned per level: config.yml → progression.
+#
+# Node:
+#   x (0-8), y (0-4)    position in the menu
+#   max-rank, cost      maximum rank and cost in points per rank
+#   requires            nodes to unlock first (at least 1 rank)
+#   required-level      minimum level
+#   required-subclass   required subclass (specialization branches)
+#   stats               bonus PER RANK (same keys as classes.yml)
+#   skills              bonus PER RANK on a skill:
+#                         damage: 0.1 (+10% damage/healing) · cooldown: -0.1 (-10% cooldown) · mana: -0.1 (-10% cost)
+
+trees:
+  commun:
+    title: "通用天赋"
+    nodes:
+      vigueur:
+        name: "<red>活力"
+        icon: APPLE
+        x: 2
+        y: 0
+        max-rank: 5
+        cost: 1
+        description: ["<gray>更多生命。"]
+        stats: {health: 1}
+      meditation:
+        name: "<aqua>冥想"
+        icon: LAPIS_LAZULI
+        x: 6
+        y: 0
+        max-rank: 5
+        cost: 1
+        description: ["<gray>更多法力和回复。"]
+        stats: {mana: 5, mana-regen: 0.1}
+      seconde_peau:
+        name: "<gray>第二层皮"
+        icon: LEATHER_CHESTPLATE
+        x: 2
+        y: 2
+        max-rank: 3
+        cost: 2
+        requires: [vigueur]
+        required-level: 10
+        description: ["<gray>减少所受伤害。"]
+        stats: {damage-taken: 0.97}
+      concentration:
+        name: "<light_purple>专注"
+        icon: CLOCK
+        x: 6
+        y: 2
+        max-rank: 3
+        cost: 2
+        requires: [meditation]
+        required-level: 10
+        description: ["<gray>暴击更频繁。"]
+        stats: {crit-chance: 0.02}
+      maitrise:
+        name: "<gold>精通"
+        icon: NETHER_STAR
+        x: 4
+        y: 4
+        max-rank: 1
+        cost: 5
+        requires: [seconde_peau, concentration]
+        required-level: 40
+        description: ["<gray>修炼的集大成。"]
+        stats: {melee-damage: 1.05, ranged-damage: 1.05, magic-damage: 1.05}
+
+  guerrier:
+    title: "卫士天赋"
+    nodes:
+      charge_brutale:
+        name: "<red>蛮横冲锋"
+        icon: IRON_HORSE_ARMOR
+        x: 4
+        y: 0
+        max-rank: 3
+        description: ["<gray>冲锋更强。"]
+        skills: {charge: {damage: 0.15}}
+      voix_de_commandant:
+        name: "<red>统帅之声"
+        icon: GOAT_HORN
+        x: 4
+        y: 1
+        max-rank: 3
+        requires: [charge_brutale]
+        description: ["<gray>战吼更常用。"]
+        skills: {cri_de_guerre: {cooldown: -0.1}}
+      maitre_lame:
+        name: "<red>刀剑大师"
+        icon: IRON_SWORD
+        x: 4
+        y: 2
+        max-rank: 5
+        requires: [voix_de_commandant]
+        required-level: 10
+        description: ["<gray>近战伤害提高。"]
+        stats: {melee-damage: 1.03}
+      tornade:
+        name: "<red>钢铁旋风"
+        icon: IRON_AXE
+        x: 4
+        y: 3
+        max-rank: 3
+        requires: [maitre_lame]
+        required-level: 15
+        description: ["<gray>旋风斩更猛、更省法力。"]
+        skills: {tourbillon: {damage: 0.12, mana: -0.1}}
+      soif_de_sang:
+        name: "<dark_red>嗜血"
+        icon: REDSTONE
+        x: 1
+        y: 3
+        max-rank: 3
+        cost: 2
+        requires: [maitre_lame]
+        required-subclass: berserker
+        description: ["<gray>血怒更强。"]
+        skills: {rage_sanguinaire: {damage: 0.2, cooldown: -0.1}}
+      aneantissement:
+        name: "<dark_red>湮灭"
+        icon: MACE
+        x: 1
+        y: 4
+        max-rank: 3
+        cost: 2
+        requires: [soif_de_sang]
+        required-subclass: berserker
+        description: ["<gray>毁灭一击更常用。"]
+        skills: {frappe_devastatrice: {cooldown: -0.15}}
+      rempart:
+        name: "<gold>神圣壁垒"
+        icon: SHIELD
+        x: 7
+        y: 3
+        max-rank: 3
+        cost: 2
+        requires: [maitre_lame]
+        required-subclass: paladin
+        description: ["<gray>更扛打。"]
+        stats: {damage-taken: 0.96, health: 2}
+      chatiment:
+        name: "<gold>报应"
+        icon: LIGHTNING_ROD
+        x: 7
+        y: 4
+        max-rank: 3
+        cost: 2
+        requires: [rempart]
+        required-subclass: paladin
+        description: ["<gray>审判更强。"]
+        skills: {jugement: {damage: 0.15}}
+
+  mage:
+    title: "术士天赋"
+    nodes:
+      focalisation:
+        name: "<light_purple>聚能"
+        icon: AMETHYST_SHARD
+        x: 4
+        y: 0
+        max-rank: 3
+        description: ["<gray>奥术飞弹更强。"]
+        skills: {projectile_arcanique: {damage: 0.15}}
+      pas_eclair:
+        name: "<light_purple>电光步"
+        icon: ENDER_PEARL
+        x: 4
+        y: 1
+        max-rank: 3
+        requires: [focalisation]
+        description: ["<gray>闪现更常用。"]
+        skills: {transfert: {cooldown: -0.12}}
+      puits_de_mana:
+        name: "<light_purple>法力之井"
+        icon: LAPIS_BLOCK
+        x: 4
+        y: 2
+        max-rank: 5
+        requires: [pas_eclair]
+        required-level: 10
+        description: ["<gray>法力池更深。"]
+        stats: {mana: 10, mana-regen: 0.2}
+      puissance_arcanique:
+        name: "<light_purple>奥术之力"
+        icon: END_CRYSTAL
+        x: 4
+        y: 3
+        max-rank: 5
+        requires: [puits_de_mana]
+        required-level: 15
+        description: ["<gray>每个法术都更痛。"]
+        stats: {magic-damage: 1.03}
+      combustion:
+        name: "<gold>燃烧"
+        icon: FIRE_CHARGE
+        x: 1
+        y: 3
+        max-rank: 3
+        cost: 2
+        requires: [puissance_arcanique]
+        required-subclass: pyromancien
+        description: ["<gray>火球更强、更省法力。"]
+        skills: {boule_de_feu: {damage: 0.15, mana: -0.1}}
+      apocalypse:
+        name: "<gold>天火"
+        icon: MAGMA_BLOCK
+        x: 1
+        y: 4
+        max-rank: 3
+        cost: 2
+        requires: [combustion]
+        required-subclass: pyromancien
+        description: ["<gray>陨火雨毁天灭地。"]
+        skills: {pluie_de_meteores: {damage: 0.15, cooldown: -0.1}}
+      hiver_eternel:
+        name: "<aqua>永冬"
+        icon: BLUE_ICE
+        x: 7
+        y: 3
+        max-rank: 3
+        cost: 2
+        requires: [puissance_arcanique]
+        required-subclass: cryomancien
+        description: ["<gray>冰霜新星更常用。"]
+        skills: {nova_de_givre: {cooldown: -0.12, damage: 0.1}}
+      eclat_de_glace:
+        name: "<aqua>冰晶碎片"
+        icon: PRISMARINE_SHARD
+        x: 7
+        y: 4
+        max-rank: 3
+        cost: 2
+        requires: [hiver_eternel]
+        required-subclass: cryomancien
+        description: ["<gray>冰枪更强。"]
+        skills: {lance_de_glace: {damage: 0.15}}
+
+  archer:
+    title: "游侠天赋"
+    nodes:
+      pointe_d_acier:
+        name: "<green>钢镞"
+        icon: SPECTRAL_ARROW
+        x: 4
+        y: 0
+        max-rank: 3
+        description: ["<gray>穿透箭更强。"]
+        skills: {fleche_percante: {damage: 0.15}}
+      carquois_garni:
+        name: "<green>满箭袋"
+        icon: ARROW
+        x: 4
+        y: 1
+        max-rank: 3
+        requires: [pointe_d_acier]
+        description: ["<gray>齐射更常用、更省法力。"]
+        skills: {volee: {cooldown: -0.1, mana: -0.1}}
+      tireur_d_elite:
+        name: "<green>神射手"
+        icon: BOW
+        x: 4
+        y: 2
+        max-rank: 5
+        requires: [carquois_garni]
+        required-level: 10
+        description: ["<gray>远程伤害提高。"]
+        stats: {ranged-damage: 1.03}
+      pied_leger:
+        name: "<green>轻足"
+        icon: FEATHER
+        x: 4
+        y: 3
+        max-rank: 3
+        requires: [tireur_d_elite]
+        required-level: 15
+        description: ["<gray>更快，后跃更常用。"]
+        stats: {speed: 0.02}
+        skills: {bond_arriere: {cooldown: -0.1}}
+      predateur:
+        name: "<dark_green>掠食者"
+        icon: TARGET
+        x: 1
+        y: 3
+        max-rank: 3
+        cost: 2
+        requires: [tireur_d_elite]
+        required-subclass: chasseur
+        description: ["<gray>猎印更常用。"]
+        skills: {marque_du_chasseur: {cooldown: -0.12}}
+      pieges_affutes:
+        name: "<dark_green>磨利的夹子"
+        icon: TRIPWIRE_HOOK
+        x: 1
+        y: 4
+        max-rank: 3
+        cost: 2
+        requires: [predateur]
+        required-subclass: chasseur
+        description: ["<gray>捕兽夹更强。"]
+        skills: {piege_a_loup: {damage: 0.2}}
+      deluge:
+        name: "<yellow>洪流"
+        icon: DISPENSER
+        x: 7
+        y: 3
+        max-rank: 3
+        cost: 2
+        requires: [tireur_d_elite]
+        required-subclass: rodeur
+        description: ["<gray>箭雨更强。"]
+        skills: {pluie_de_fleches: {damage: 0.15}}
+      artificier:
+        name: "<yellow>烟火匠"
+        icon: TNT
+        x: 7
+        y: 4
+        max-rank: 3
+        cost: 2
+        requires: [deluge]
+        required-subclass: rodeur
+        description: ["<gray>爆裂箭更常用。"]
+        skills: {fleche_explosive: {cooldown: -0.15}}
+
+  assassin:
+    title: "影行者天赋"
+    nodes:
+      ombre_fugace:
+        name: "<dark_gray>掠影"
+        icon: BLACK_DYE
+        x: 4
+        y: 0
+        max-rank: 3
+        description: ["<gray>影步更常用。"]
+        skills: {pas_de_l_ombre: {cooldown: -0.1}}
+      venin:
+        name: "<dark_gray>剧毒"
+        icon: SPIDER_EYE
+        x: 4
+        y: 1
+        max-rank: 3
+        requires: [ombre_fugace]
+        description: ["<gray>淬毒刃更省法力。"]
+        skills: {lame_empoisonnee: {mana: -0.15}}
+      lames_jumelles:
+        name: "<dark_gray>双刃"
+        icon: IRON_SWORD
+        x: 4
+        y: 2
+        max-rank: 5
+        requires: [venin]
+        required-level: 10
+        description: ["<gray>暴击更频繁。"]
+        stats: {crit-chance: 0.015}
+      evanescence:
+        name: "<dark_gray>无踪"
+        icon: GLASS
+        x: 4
+        y: 3
+        max-rank: 3
+        requires: [lames_jumelles]
+        required-level: 15
+        description: ["<gray>隐没更常用。"]
+        skills: {disparition: {cooldown: -0.12}}
+      coup_de_grace:
+        name: "<dark_purple>补刀"
+        icon: NETHERITE_SWORD
+        x: 1
+        y: 3
+        max-rank: 3
+        cost: 2
+        requires: [lames_jumelles]
+        required-subclass: ombre
+        description: ["<gray>处决更致命。"]
+        skills: {execution: {damage: 0.15}}
+      tenebres:
+        name: "<dark_purple>深暗"
+        icon: INK_SAC
+        x: 1
+        y: 4
+        max-rank: 3
+        cost: 2
+        requires: [coup_de_grace]
+        required-subclass: ombre
+        description: ["<gray>影幕更常用。"]
+        skills: {voile_d_ombre: {cooldown: -0.12}}
+      riposte:
+        name: "<white>还击"
+        icon: SHIELD
+        x: 7
+        y: 3
+        max-rank: 3
+        cost: 2
+        requires: [lames_jumelles]
+        required-subclass: duelliste
+        description: ["<gray>格挡更强。"]
+        skills: {parade: {damage: 0.2, cooldown: -0.1}}
+      botte_secrete:
+        name: "<white>秘传突刺"
+        icon: TRIDENT
+        x: 7
+        y: 4
+        max-rank: 3
+        cost: 2
+        requires: [riposte]
+        required-subclass: duelliste
+        description: ["<gray>突刺更强。"]
+        skills: {fente: {damage: 0.15}}
+
+  clerc:
+    title: "祭司天赋"
+    nodes:
+      mains_guerisseuses:
+        name: "<yellow>愈手"
+        icon: GLISTERING_MELON_SLICE
+        x: 4
+        y: 0
+        max-rank: 3
+        description: ["<gray>治愈效果更好。"]
+        skills: {soin: {damage: 0.15}}
+      ferveur:
+        name: "<yellow>热忱"
+        icon: HONEY_BOTTLE
+        x: 4
+        y: 1
+        max-rank: 3
+        requires: [mains_guerisseuses]
+        description: ["<gray>祝福更常用。"]
+        skills: {benediction: {cooldown: -0.12}}
+      foi:
+        name: "<yellow>坚定信仰"
+        icon: TOTEM_OF_UNDYING
+        x: 4
+        y: 2
+        max-rank: 5
+        requires: [ferveur]
+        required-level: 10
+        description: ["<gray>法力和生命提高。"]
+        stats: {mana: 8, health: 1}
+      sanctuaire:
+        name: "<yellow>圣所"
+        icon: MILK_BUCKET
+        x: 4
+        y: 3
+        max-rank: 3
+        requires: [foi]
+        required-level: 15
+        description: ["<gray>净化更省法力、更常用。"]
+        skills: {purification: {mana: -0.15, cooldown: -0.1}}
+      miracle:
+        name: "<white>奇迹"
+        icon: BEACON
+        x: 1
+        y: 3
+        max-rank: 3
+        cost: 2
+        requires: [foi]
+        required-subclass: pretre
+        description: ["<gray>神恩更强。"]
+        skills: {grace_divine: {damage: 0.15, cooldown: -0.1}}
+      aube:
+        name: "<white>黎明"
+        icon: GLOWSTONE_DUST
+        x: 1
+        y: 4
+        max-rank: 3
+        cost: 2
+        requires: [miracle]
+        required-subclass: pretre
+        description: ["<gray>圣光更强。"]
+        skills: {lumiere_sacree: {damage: 0.15}}
+      ronces:
+        name: "<dark_green>荆棘"
+        icon: VINE
+        x: 7
+        y: 3
+        max-rank: 3
+        cost: 2
+        requires: [foi]
+        required-subclass: druide
+        description: ["<gray>缠根更痛。"]
+        skills: {racines: {damage: 0.2}}
+      forme_bestiale:
+        name: "<dark_green>兽形"
+        icon: RABBIT_FOOT
+        x: 7
+        y: 4
+        max-rank: 3
+        cost: 2
+        requires: [ronces]
+        required-subclass: druide
+        description: ["<gray>野性之灵更强、更常用。"]
+        skills: {esprit_sauvage: {damage: 0.15, cooldown: -0.1}}

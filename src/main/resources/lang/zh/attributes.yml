@@ -1,0 +1,49 @@
+# ╔══════════════════════════════════════════════╗
+# ║      Classes and Magie - attributes.yml      ║
+# ╚══════════════════════════════════════════════╝
+# Attribute points (/stats): earned when levelling up (config.yml → progression).
+# per-point: effect of EACH point (multipliers stack: 1.01 = +1% per point).
+
+attributes:
+  force:
+    name: "<red><bold>力量"
+    icon: IRON_SWORD
+    description: ["<gray>近战威力。"]
+    max: 50
+    per-point: {melee-damage: 1.01}
+  dexterite:
+    name: "<green><bold>灵巧"
+    icon: BOW
+    description: ["<gray>远程准度与暴击。"]
+    max: 50
+    per-point: {ranged-damage: 1.01, crit-chance: 0.002}
+  intelligence:
+    name: "<light_purple><bold>智识"
+    icon: ENCHANTED_BOOK
+    description: ["<gray>法术威力与法力上限。"]
+    max: 50
+    per-point: {magic-damage: 1.01, mana: 3}
+  vitalite:
+    name: "<dark_red><bold>体魄"
+    icon: GOLDEN_APPLE
+    description: ["<gray>额外生命。"]
+    max: 50
+    per-point: {health: 0.5}
+  sagesse:
+    name: "<aqua><bold>心智"
+    icon: LAPIS_LAZULI
+    description: ["<gray>法力回复。"]
+    max: 50
+    per-point: {mana-regen: 0.08}
+  agilite:
+    name: "<yellow><bold>身法"
+    icon: FEATHER
+    description: ["<gray>移动与攻击速度。"]
+    max: 30
+    per-point: {speed: 0.004, attack-speed: 0.005}
+  endurance:
+    name: "<gray><bold>坚韧"
+    icon: IRON_CHESTPLATE
+    description: ["<gray>减少所受伤害。"]
+    max: 30
+    per-point: {damage-taken: 0.995, armor: 0.1}

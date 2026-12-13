@@ -1,0 +1,771 @@
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║                 Classes and Magie - classes.yml                  ║
+# ╚══════════════════════════════════════════════════════════════════╝
+#
+# STATS (stats) — subclasses inherit from their parent and only
+# redefine the values they want to change:
+#   health / health-per-level      bonus health (half-hearts, 20 = vanilla base)
+#   mana / mana-per-level          maximum mana
+#   mana-regen / mana-regen-per-level   mana per second
+#   melee-damage / ranged-damage / magic-damage   multipliers (1.2 = +20%)
+#   damage-taken                   damage taken multiplier (0.8 = -20%)
+#   speed                          speed (+0.1 = +10%)
+#   armor                          bonus armor points
+#   attack-speed                   attack speed (+0.1 = +10%)
+#   crit-chance / crit-multiplier  melee critical hits
+#
+# FLAWS (flaws) — available types:
+#   DAMAGE_TAKEN       causes: [FIRE, FIRE_TICK, LAVA, FALL, MAGIC, POISON, PROJECTILE, ENTITY_ATTACK, ...] + multiplier
+#   FORBIDDEN_ARMOR    materials: [DIAMOND_*, NETHERITE_CHESTPLATE, SHIELD] (armor and off hand)
+#   WEAPON_PENALTY     materials + multiplier (damage while the item is held)
+#   WATER_WEAKNESS     slow and weak in water
+#   SUNLIGHT_WEAKNESS  weak in full sunlight
+#   HUNGER             hunger multiplier
+#   HEALING_REDUCTION  healing received multiplier
+#   DARKNESS_MANA_BLOCK  no mana regeneration in the dark
+#   DAMAGE_DEALT       damage dealt × multiplier (kinds: [MELEE, RANGED, SKILL], targets: [ZOMBIE…])
+#   MANA_REGEN         mana regeneration × multiplier
+#   EFFECT             potion effects (effects: ["slowness:1"]) while the conditions are true
+#   PERIODIC_DAMAGE    regular damage (damage, interval in seconds, fire-ticks)
+#   DAMAGE_TAKEN also accepts damagers: [ZOMBIE, "*SKELETON", PLAYER, "mythic:MobName"]
+#   Every flaw accepts a "conditions" block (night, rain, biome, world, low health, altitude…),
+#   documented in detail at the top of weaknesses.yml. Example:
+#     - type: DAMAGE_TAKEN
+#       multiplier: 1.3
+#       conditions: {time: NIGHT, dimensions: [NORMAL]}
+#       description: "+30% damage taken at night"
+#   inherit-flaws: false on a subclass to not inherit the parent's flaws.
+#
+# Subclass CONDITIONS (requirements):
+#   LEVEL (amount) · KILLS (target: zombie|player|any, amount) · SKILL_USES (target: id|any, amount)
+#   COUNTER (target: blocks_mined|damage_dealt|damage_taken|healing_done|mana_spent, amount)
+#   PERMISSION (target: permission.node)
+#
+# SKILLS (skills): type = Java implementation, params = settings.
+#   mana, cooldown (s), unlock-level, health-cost (half-hearts), icon, name, description.
+#   Subclasses keep the skills of their parent class (8 skills max per class
+#   in the bar: slots 1 to 8).
+#
+# ICONS (skill bar, F key):
+#   icon: MATERIAL                       base item
+#   icon-model: "mypack:skills/charge"   model from your resource pack (item_model component, 1.21.4+)
+#   custom-model-data: 1001              alternative: custom model data (float)
+#
+# MYTHICMOBS SKILLS: type MYTHIC + params.skill = name of the MythicMobs skill
+#   shadow_ball:
+#     type: MYTHIC
+#     name: "<dark_purple>Shadow ball"
+#     icon: ECHO_SHARD
+#     mana: 25
+#     cooldown: 8
+#     params: {skill: "MyMythicSkill", power: 1.0}
+
+classes:
+
+  # ═══════════════════════════════ WARRIOR ═══════════════════════════════
+  guerrier:
+    name: "<red><bold>卫士"
+    icon: IRON_SWORD
+    description:
+      - "<gray>坚守前排的战士。"
+      - "<gray>扛得住打，近身出手也重。"
+    stats:
+      health: 8
+      health-per-level: 0.3
+      mana: 50
+      mana-per-level: 0.5
+      mana-regen: 1.5
+      melee-damage: 1.25
+      ranged-damage: 0.75
+      magic-damage: 0.6
+      damage-taken: 0.85
+      armor: 2
+      crit-chance: 0.05
+    flaws:
+      - type: DAMAGE_TAKEN
+        causes: [MAGIC, POISON, WITHER]
+        multiplier: 1.3
+        description: "受到的魔法与中毒伤害 +30%"
+      - type: WEAPON_PENALTY
+        materials: [BOW, CROSSBOW]
+        multiplier: 0.6
+        description: "弓与弩：伤害 -40%"
+      - type: HUNGER
+        multiplier: 1.3
+        description: "饥饿加快 30%"
+    skills:
+      charge:
+        type: CHARGE
+        name: "<red>冲锋"
+        icon: IRON_HORSE_ARMOR
+        # icon-model: "cykclasses:skills/charge"   # <- your resource pack model
+        description: ["<gray>笔直向前冲撞，", "<gray>撞开挡路的敌人。"]
+        mana: 15
+        cooldown: 8
+        unlock-level: 1
+        params: {damage: 6, power: 1.6, radius: 1.8}
+      cri_de_guerre:
+        type: WAR_CRY
+        name: "<red>战吼"
+        icon: GOAT_HORN
+        description: ["<gray>给自己和附近的同伴", "<gray>力量与抗性。"]
+        mana: 25
+        cooldown: 30
+        unlock-level: 5
+        params: {radius: 8, duration: 10, strength-level: 1, resistance-level: 1}
+      tourbillon:
+        type: WHIRLWIND
+        name: "<red>旋风斩"
+        icon: IRON_AXE
+        description: ["<gray>原地旋身，对周围每个敌人", "<gray>连斩 3 次。"]
+        mana: 30
+        cooldown: 14
+        unlock-level: 10
+        params: {damage: 5, radius: 4, knockback: 0.8, hits: 3}
+    subclasses:
+      berserker:
+        name: "<dark_red><bold>狂战士"
+        icon: NETHERITE_AXE
+        description:
+          - "<gray>舍弃防御、换取破坏力的"
+          - "<gray>狂怒战士。"
+        stats:
+          health: 6
+          melee-damage: 1.5
+          damage-taken: 1.0
+          armor: 0
+          speed: 0.05
+          crit-chance: 0.15
+          crit-multiplier: 1.75
+        flaws:
+          - type: FORBIDDEN_ARMOR
+            materials: [SHIELD]
+            description: "不能用盾牌"
+          - type: HEALING_REDUCTION
+            multiplier: 0.7
+            description: "受到的治疗 -30%"
+        requirements:
+          - {type: LEVEL, amount: 20}
+          - {type: KILLS, target: any, amount: 200, description: "Kill 200 creatures"}
+          - {type: COUNTER, target: damage_dealt, amount: 5000, description: "Deal 5000 damage"}
+        skills:
+          rage_sanguinaire:
+            type: BLOOD_RAGE
+            name: "<dark_red>血怒"
+            icon: REDSTONE
+            description: ["<gray>以生命为代价：伤害 +30%，", "<gray>并有 25% 吸血，持续 10 秒。"]
+            mana: 0
+            health-cost: 6
+            cooldown: 35
+            unlock-level: 20
+            params: {duration: 10, lifesteal: 0.25, damage-bonus: 0.3}
+          frappe_devastatrice:
+            type: SHATTERING_BLOW
+            name: "<dark_red>毁灭一击"
+            icon: MACE
+            description: ["<gray>你的下一次攻击", "<gray>造成 2.5 倍伤害。"]
+            mana: 20
+            cooldown: 12
+            unlock-level: 25
+            params: {multiplier: 2.5, window: 6}
+      paladin:
+        name: "<gold><bold>圣骑士"
+        icon: GOLDEN_SWORD
+        description:
+          - "<gray>守护同伴、惩戒亡灵的"
+          - "<gray>神圣骑士。"
+        stats:
+          health: 10
+          mana: 90
+          mana-per-level: 1.5
+          mana-regen: 2
+          melee-damage: 1.15
+          magic-damage: 1.0
+          damage-taken: 0.8
+          armor: 3
+        inherit-flaws: false
+        flaws:
+          - type: HUNGER
+            multiplier: 1.25
+            description: "重甲：饥饿加快 25%"
+          - type: WEAPON_PENALTY
+            materials: [BOW, CROSSBOW, TRIDENT]
+            multiplier: 0.5
+            description: "远程武器：伤害 -50%"
+          - type: DAMAGE_TAKEN
+            causes: [FALL]
+            multiplier: 1.5
+            description: "重甲：摔落伤害 +50%"
+        requirements:
+          - {type: LEVEL, amount: 20}
+          - {type: KILLS, target: zombie, amount: 100, description: "Purify 100 zombies"}
+          - {type: KILLS, target: skeleton, amount: 50, description: "Purify 50 skeletons"}
+        skills:
+          bouclier_sacre:
+            type: HOLY_SHIELD
+            name: "<gold>圣盾"
+            icon: SHIELD
+            description: ["<gray>给自己和附近的同伴", "<gray>伤害吸收 III。"]
+            mana: 35
+            cooldown: 40
+            unlock-level: 20
+            params: {radius: 8, duration: 15, absorption-level: 3}
+          jugement:
+            type: JUDGMENT
+            name: "<gold>审判"
+            icon: LIGHTNING_ROD
+            description: ["<gray>一道圣雷劈向目标。", "<gray>对亡灵 1.5 倍。"]
+            mana: 25
+            cooldown: 10
+            unlock-level: 25
+            params: {damage: 9, range: 20, undead-multiplier: 1.5}
+
+  # ═══════════════════════════════ MAGE ═══════════════════════════════
+  mage:
+    name: "<light_purple><bold>术士"
+    icon: BLAZE_ROD
+    description:
+      - "<gray>身子单薄、法术凶猛的施法者。"
+      - "<gray>法力池很深。"
+    stats:
+      health: -4
+      health-per-level: 0.15
+      mana: 150
+      mana-per-level: 3
+      mana-regen: 4
+      mana-regen-per-level: 0.05
+      melee-damage: 0.6
+      ranged-damage: 0.8
+      magic-damage: 1.3
+      damage-taken: 1.1
+    flaws:
+      - type: FORBIDDEN_ARMOR
+        materials: [IRON_CHESTPLATE, IRON_LEGGINGS, DIAMOND_CHESTPLATE, DIAMOND_LEGGINGS, NETHERITE_CHESTPLATE, NETHERITE_LEGGINGS, SHIELD]
+        description: "不能穿重型胸甲、护腿，不能用盾"
+      - type: WEAPON_PENALTY
+        materials: ["*_SWORD", "*_AXE", MACE]
+        multiplier: 0.7
+        description: "剑、斧、锤：伤害 -30%"
+      - type: DAMAGE_TAKEN
+        causes: [ENTITY_ATTACK, ENTITY_SWEEP_ATTACK]
+        multiplier: 1.15
+        description: "受到的近战伤害 +15%"
+    skills:
+      projectile_arcanique:
+        type: ARCANE_BOLT
+        name: "<light_purple>奥术飞弹"
+        icon: AMETHYST_SHARD
+        description: ["<gray>向目标射出一团", "<gray>奥术能量。"]
+        mana: 10
+        cooldown: 1.5
+        unlock-level: 1
+        params: {damage: 6, range: 25, speed: 1.5}
+      transfert:
+        type: BLINK
+        name: "<light_purple>闪现"
+        icon: ENDER_PEARL
+        description: ["<gray>朝你瞄准的方向", "<gray>瞬移最多 8 格。"]
+        mana: 20
+        cooldown: 8
+        unlock-level: 5
+        params: {distance: 8}
+      bouclier_de_mana:
+        type: MANA_SHIELD
+        name: "<light_purple>法力护盾"
+        icon: LAPIS_LAZULI
+        description: ["<gray>所受伤害的 50%", "<gray>由法力抵消（10 秒）。"]
+        mana: 25
+        cooldown: 30
+        unlock-level: 10
+        params: {duration: 10, absorb-ratio: 0.5}
+    subclasses:
+      pyromancien:
+        name: "<gold><bold>炎术士"
+        icon: FIRE_CHARGE
+        description:
+          - "<gray>操纵火焰，打出大范围伤害，"
+          - "<gray>还会点燃敌人。"
+        stats:
+          magic-damage: 1.45
+          mana-regen: 3.5
+        flaws:
+          - type: WATER_WEAKNESS
+            description: "在水中变慢、变弱"
+          - type: DAMAGE_TAKEN
+            causes: [FREEZE, DROWNING]
+            multiplier: 1.5
+            description: "受到的冰冻与溺水伤害 +50%"
+        requirements:
+          - {type: LEVEL, amount: 20}
+          - {type: SKILL_USES, target: projectile_arcanique, amount: 300, description: "Cast 300 arcane missiles"}
+          - {type: KILLS, target: blaze, amount: 15, description: "Defeat 15 blazes"}
+        skills:
+          boule_de_feu:
+            type: FIREBALL
+            name: "<gold>火球"
+            icon: FIRE_CHARGE
+            description: ["<gray>命中即爆炸，", "<gray>点燃附近的敌人。"]
+            mana: 20
+            cooldown: 4
+            unlock-level: 20
+            params: {damage: 9, radius: 2.5, burn-seconds: 4, speed: 1.2, range: 30}
+          pluie_de_meteores:
+            type: METEOR_SHOWER
+            name: "<gold>陨火雨"
+            icon: MAGMA_BLOCK
+            description: ["<gray>向目标区域", "<gray>落下 8 颗陨火。"]
+            mana: 60
+            cooldown: 45
+            unlock-level: 30
+            params: {count: 8, area: 5, radius: 2.5, damage: 7, range: 30}
+          aura_ardente:
+            type: FLAME_AURA
+            name: "<gold>灼热光环"
+            icon: BLAZE_POWDER
+            description: ["<gray>灼烧你身边的敌人，", "<gray>持续 8 秒。"]
+            mana: 35
+            cooldown: 25
+            unlock-level: 35
+            params: {radius: 3.5, damage-per-second: 2, duration: 8}
+      cryomancien:
+        name: "<aqua><bold>霜术士"
+        icon: BLUE_ICE
+        description:
+          - "<gray>用冰冻和减速"
+          - "<gray>掌控战场。"
+        stats:
+          health: -2
+          magic-damage: 1.3
+          damage-taken: 1.0
+        flaws:
+          - type: DAMAGE_TAKEN
+            causes: [FIRE, FIRE_TICK, LAVA, HOT_FLOOR]
+            multiplier: 1.6
+            description: "受到的火焰伤害 +60%"
+          - type: DARKNESS_MANA_BLOCK
+            description: "在黑暗中不回复法力"
+        requirements:
+          - {type: LEVEL, amount: 20}
+          - {type: KILLS, target: stray, amount: 30, description: "Defeat 30 strays"}
+          - {type: COUNTER, target: mana_spent, amount: 5000, description: "Spend 5000 mana"}
+        skills:
+          nova_de_givre:
+            type: FROST_NOVA
+            name: "<aqua>冰霜新星"
+            icon: SNOWBALL
+            description: ["<gray>冻住周围的敌人，", "<gray>并大幅减速。"]
+            mana: 30
+            cooldown: 15
+            unlock-level: 20
+            params: {radius: 5, damage: 4, slow-seconds: 4, slow-level: 3, freeze-seconds: 6}
+          lance_de_glace:
+            type: ICE_LANCE
+            name: "<aqua>冰枪"
+            icon: PRISMARINE_SHARD
+            description: ["<gray>飞得快。对减速或冰冻的目标", "<gray>造成 1.8 倍伤害。"]
+            mana: 15
+            cooldown: 3
+            unlock-level: 25
+            params: {damage: 7, slowed-multiplier: 1.8, speed: 2.2, range: 30}
+
+  # ═══════════════════════════════ ARCHER ═══════════════════════════════
+  archer:
+    name: "<green><bold>游侠"
+    icon: BOW
+    description:
+      - "<gray>身手灵活、保持距离的射手。"
+      - "<gray>弓下致命，近身脆弱。"
+    stats:
+      health: 0
+      health-per-level: 0.2
+      mana: 80
+      mana-per-level: 1
+      mana-regen: 2.5
+      melee-damage: 0.75
+      ranged-damage: 1.35
+      magic-damage: 0.8
+      damage-taken: 1.0
+      speed: 0.08
+    flaws:
+      - type: FORBIDDEN_ARMOR
+        materials: [DIAMOND_CHESTPLATE, NETHERITE_CHESTPLATE, DIAMOND_LEGGINGS, NETHERITE_LEGGINGS]
+        description: "不能穿钻石或下界合金的胸甲、护腿"
+      - type: WEAPON_PENALTY
+        materials: ["*_AXE", MACE]
+        multiplier: 0.6
+        description: "斧与锤：伤害 -40%"
+      - type: DAMAGE_TAKEN
+        causes: [ENTITY_EXPLOSION, BLOCK_EXPLOSION]
+        multiplier: 1.3
+        description: "受到的爆炸伤害 +30%"
+    skills:
+      fleche_percante:
+        type: PIERCING_ARROW
+        name: "<green>穿透箭"
+        icon: SPECTRAL_ARROW
+        description: ["<gray>一支不受重力影响的箭，", "<gray>能穿透 4 个敌人。"]
+        mana: 15
+        cooldown: 6
+        unlock-level: 1
+        params: {damage: 9, pierce: 4, speed: 3.5}
+      volee:
+        type: VOLLEY
+        name: "<green>齐射"
+        icon: ARROW
+        description: ["<gray>扇形射出 7 支箭。"]
+        mana: 25
+        cooldown: 12
+        unlock-level: 5
+        params: {arrows: 7, spread: 30, damage: 5, speed: 2.5}
+      bond_arriere:
+        type: DISENGAGE
+        name: "<green>后跃"
+        icon: FEATHER
+        description: ["<gray>向后一跳，", "<gray>拉开距离。"]
+        mana: 10
+        cooldown: 8
+        unlock-level: 10
+        params: {power: 1.4, height: 0.6}
+    subclasses:
+      chasseur:
+        name: "<dark_green><bold>猎手"
+        icon: CROSSBOW
+        description:
+          - "<gray>耐心的追猎者：先给猎物做记号，"
+          - "<gray>下陷阱，再收尾。"
+        stats:
+          ranged-damage: 1.4
+          speed: 0.1
+        flaws:
+          - type: HUNGER
+            multiplier: 1.4
+            description: "饥饿加快 40%"
+        requirements:
+          - {type: LEVEL, amount: 20}
+          - {type: KILLS, target: any, amount: 300, description: "Hunt 300 creatures"}
+        skills:
+          marque_du_chasseur:
+            type: HUNTERS_MARK
+            name: "<dark_green>猎印"
+            icon: TARGET
+            description: ["<gray>目标发光，受到的伤害", "<gray>+25%，持续 12 秒。"]
+            mana: 15
+            cooldown: 15
+            unlock-level: 20
+            params: {range: 30, duration: 12, damage-bonus: 0.25}
+          piege_a_loup:
+            type: BEAR_TRAP
+            name: "<dark_green>捕兽夹"
+            icon: TRIPWIRE_HOOK
+            description: ["<gray>放下一个夹子，定住并伤害", "<gray>第一个踩上的敌人。"]
+            mana: 20
+            cooldown: 18
+            unlock-level: 25
+            params: {lifetime: 30, radius: 1.5, root-seconds: 3, damage: 6}
+      rodeur:
+        name: "<yellow><bold>箭雨手"
+        icon: TIPPED_ARROW
+        description:
+          - "<gray>擅长从远处"
+          - "<gray>成片杀伤。"
+        stats:
+          ranged-damage: 1.45
+          health: -2
+        flaws:
+          - type: DAMAGE_TAKEN
+            causes: [ENTITY_ATTACK]
+            multiplier: 1.2
+            description: "受到的近战伤害 +20%"
+        requirements:
+          - {type: LEVEL, amount: 20}
+          - {type: SKILL_USES, target: volee, amount: 150, description: "Use Volley 150 times"}
+          - {type: KILLS, target: creeper, amount: 40, description: "Shoot down 40 creepers"}
+        skills:
+          pluie_de_fleches:
+            type: ARROW_RAIN
+            name: "<yellow>箭雨"
+            icon: DISPENSER
+            description: ["<gray>落下 5 波箭", "<gray>落下 8 颗陨火。"]
+            mana: 45
+            cooldown: 30
+            unlock-level: 20
+            params: {area: 4, waves: 5, arrows-per-wave: 6, damage: 3, range: 30}
+          fleche_explosive:
+            type: EXPLOSIVE_ARROW
+            name: "<yellow>爆裂箭"
+            icon: TNT
+            description: ["<gray>命中即爆炸", "<gray>（不破坏方块）。"]
+            mana: 30
+            cooldown: 15
+            unlock-level: 25
+            params: {damage: 6, power: 2.5, speed: 3}
+
+  # ═══════════════════════════════ ASSASSIN ═══════════════════════════════
+  assassin:
+    name: "<dark_gray><bold>影行者"
+    icon: IRON_SWORD
+    description:
+      - "<gray>又快又隐蔽，出手快狠，"
+      - "<gray>随即隐入暗处。"
+    stats:
+      health: -2
+      health-per-level: 0.2
+      mana: 70
+      mana-per-level: 1
+      mana-regen: 2.5
+      melee-damage: 1.15
+      ranged-damage: 0.9
+      magic-damage: 0.8
+      damage-taken: 1.1
+      speed: 0.12
+      attack-speed: 0.15
+      crit-chance: 0.2
+      crit-multiplier: 1.8
+    flaws:
+      - type: FORBIDDEN_ARMOR
+        materials: ["IRON_CHESTPLATE", "DIAMOND_CHESTPLATE", "NETHERITE_CHESTPLATE", "IRON_LEGGINGS", "DIAMOND_LEGGINGS", "NETHERITE_LEGGINGS", SHIELD]
+        description: "只能穿轻甲，不能用盾"
+      - type: SUNLIGHT_WEAKNESS
+        description: "正午阳光下变弱"
+    skills:
+      pas_de_l_ombre:
+        type: SHADOW_STEP
+        name: "<dark_gray>影步"
+        icon: BLACK_DYE
+        description: ["<gray>闪到目标身后，", "<gray>出手并击晕 1 秒。"]
+        mana: 20
+        cooldown: 10
+        unlock-level: 1
+        params: {range: 15, damage: 6, stun: 1.0}
+      disparition:
+        type: VANISH
+        name: "<dark_gray>隐没"
+        icon: GLASS
+        description: ["<gray>隐身并加速 6 秒，", "<gray>怪物会跟丢你。"]
+        mana: 25
+        cooldown: 30
+        unlock-level: 5
+        params: {duration: 6, speed-level: 2, radius: 16}
+      lame_empoisonnee:
+        type: POISON_BLADE
+        name: "<dark_gray>淬毒刃"
+        icon: SPIDER_EYE
+        description: ["<gray>你接下来的 3 次攻击", "<gray>会让目标中毒。"]
+        mana: 15
+        cooldown: 15
+        unlock-level: 10
+        params: {hits: 3, poison-seconds: 5, poison-level: 2}
+    subclasses:
+      ombre:
+        name: "<dark_purple><bold>夜影"
+        icon: WITHER_ROSE
+        description:
+          - "<gray>致盲对手、"
+          - "<gray>专收残血的暗夜刺客。"
+        stats:
+          melee-damage: 1.3
+          crit-chance: 0.25
+        flaws:
+          - type: HEALING_REDUCTION
+            multiplier: 0.75
+            description: "受到的治疗 -25%"
+        requirements:
+          - {type: LEVEL, amount: 20}
+          - {type: KILLS, target: player, amount: 10, description: "Kill 10 players"}
+          - {type: SKILL_USES, target: pas_de_l_ombre, amount: 100, description: "Use Shadow step 100 times"}
+        skills:
+          voile_d_ombre:
+            type: SHADOW_VEIL
+            name: "<dark_purple>影幕"
+            icon: INK_SAC
+            description: ["<gray>让附近的敌人", "<gray>失明并减速。"]
+            mana: 30
+            cooldown: 25
+            unlock-level: 20
+            params: {radius: 6, duration: 5}
+          execution:
+            type: EXECUTION
+            name: "<dark_purple>处决"
+            icon: NETHERITE_SWORD
+            description: ["<gray>目标损失的生命越多，", "<gray>伤害越高。"]
+            mana: 25
+            cooldown: 12
+            unlock-level: 25
+            params: {range: 4, damage: 5, missing-health-multiplier: 3}
+      duelliste:
+        name: "<white><bold>剑客"
+        icon: GOLDEN_SWORD
+        description:
+          - "<gray>精锐剑手：格挡、反击，"
+          - "<gray>一剑穿透敌阵。"
+        stats:
+          health: 2
+          damage-taken: 1.0
+          attack-speed: 0.25
+        inherit-flaws: false
+        flaws:
+          - type: WEAPON_PENALTY
+            materials: [BOW, CROSSBOW, TRIDENT, "*_AXE"]
+            multiplier: 0.5
+            description: "弓、三叉戟和斧：伤害 -50%"
+          - type: FORBIDDEN_ARMOR
+            materials: [SHIELD, "NETHERITE_*"]
+            description: "不能用盾，不能穿下界合金甲"
+        requirements:
+          - {type: LEVEL, amount: 20}
+          - {type: COUNTER, target: damage_taken, amount: 2000, description: "Take 2000 damage"}
+          - {type: KILLS, target: vindicator, amount: 10, description: "Defeat 10 vindicators"}
+        skills:
+          parade:
+            type: PARRY
+            name: "<white>格挡"
+            icon: SHIELD
+            description: ["<gray>抵消接下来受到的一击", "<gray>（1.5 秒内）并反击。"]
+            mana: 10
+            cooldown: 6
+            unlock-level: 20
+            params: {window: 1.5, counter-damage: 8}
+          fente:
+            type: LUNGE
+            name: "<white>突刺"
+            icon: TRIDENT
+            description: ["<gray>向前跃出，", "<gray>刺穿一线敌人。"]
+            mana: 15
+            cooldown: 7
+            unlock-level: 25
+            params: {power: 1.3, damage: 7}
+
+  # ═══════════════════════════════ CLERIC ═══════════════════════════════
+  clerc:
+    name: "<yellow><bold>祭司"
+    icon: GOLDEN_APPLE
+    description:
+      - "<gray>一心救人的治疗者，"
+      - "<gray>哪支冒险队都少不了。"
+    stats:
+      health: 0
+      health-per-level: 0.2
+      mana: 120
+      mana-per-level: 2
+      mana-regen: 3.5
+      melee-damage: 0.8
+      ranged-damage: 0.7
+      magic-damage: 1.1
+      damage-taken: 0.95
+    flaws:
+      - type: WEAPON_PENALTY
+        materials: ["*_SWORD", BOW, CROSSBOW]
+        multiplier: 0.6
+        description: "剑与弓：伤害 -40%"
+      - type: FORBIDDEN_ARMOR
+        materials: ["NETHERITE_*"]
+        description: "不能穿下界合金甲"
+    skills:
+      soin:
+        type: HEAL
+        name: "<yellow>治愈"
+        icon: GLISTERING_MELON_SLICE
+        description: ["<gray>治疗你瞄准的同伴，", "<gray>或你自己。"]
+        mana: 20
+        cooldown: 5
+        unlock-level: 1
+        params: {amount: 8, range: 15}
+      benediction:
+        type: BLESSING
+        name: "<yellow>祝福"
+        icon: HONEY_BOTTLE
+        description: ["<gray>给自己和附近的同伴", "<gray>生命恢复 II。"]
+        mana: 30
+        cooldown: 25
+        unlock-level: 5
+        params: {radius: 8, duration: 10, regeneration-level: 2}
+      purification:
+        type: PURIFY
+        name: "<yellow>净化"
+        icon: MILK_BUCKET
+        description: ["<gray>为同伴驱除负面效果、", "<gray>着火和冰冻。"]
+        mana: 25
+        cooldown: 20
+        unlock-level: 10
+        params: {radius: 8}
+    subclasses:
+      pretre:
+        name: "<white><bold>神官"
+        icon: TOTEM_OF_UNDYING
+        description:
+          - "<gray>侍奉光明，治疗量大，"
+          - "<gray>是亡灵的克星。"
+        stats:
+          mana: 160
+          mana-regen: 4.5
+          magic-damage: 1.2
+          health: -2
+        flaws:
+          - type: DAMAGE_TAKEN
+            causes: [ENTITY_ATTACK, PROJECTILE]
+            multiplier: 1.15
+            description: "受到的物理伤害 +15%"
+        requirements:
+          - {type: LEVEL, amount: 20}
+          - {type: COUNTER, target: healing_done, amount: 1500, description: "Heal 1500 health"}
+        skills:
+          grace_divine:
+            type: DIVINE_GRACE
+            name: "<white>神恩"
+            icon: BEACON
+            description: ["<gray>大范围治疗，", "<gray>并给同伴伤害吸收。"]
+            mana: 60
+            cooldown: 45
+            unlock-level: 20
+            params: {radius: 10, amount: 12, absorption-seconds: 10}
+          lumiere_sacree:
+            type: HOLY_LIGHT
+            name: "<white>圣光"
+            icon: GLOWSTONE_DUST
+            description: ["<gray>一道光芒迸发。", "<gray>对亡灵 2.5 倍。"]
+            mana: 35
+            cooldown: 12
+            unlock-level: 25
+            params: {radius: 6, damage: 5, undead-multiplier: 2.5}
+      druide:
+        name: "<dark_green><bold>林语者"
+        icon: OAK_SAPLING
+        description:
+          - "<gray>守护山林、牵制敌人，"
+          - "<gray>还能化身野性之形。"
+        stats:
+          health: 4
+          melee-damage: 1.0
+          magic-damage: 1.15
+        inherit-flaws: false
+        flaws:
+          - type: FORBIDDEN_ARMOR
+            materials: ["IRON_*", "DIAMOND_*", "NETHERITE_*"]
+            description: "只能穿皮革、锁链或金甲"
+          - type: DAMAGE_TAKEN
+            causes: [FIRE, FIRE_TICK, LAVA]
+            multiplier: 1.4
+            description: "受到的火焰伤害 +40%"
+        requirements:
+          - {type: LEVEL, amount: 20}
+          - {type: COUNTER, target: blocks_mined, amount: 2000, description: "Harvest/mine 2000 blocks"}
+          - {type: KILLS, target: any, amount: 150, description: "Kill 150 creatures"}
+        skills:
+          racines:
+            type: ENTANGLING_ROOTS
+            name: "<dark_green>缠根"
+            icon: VINE
+            description: ["<gray>缠住并伤害", "<gray>你周围的敌人。"]
+            mana: 30
+            cooldown: 18
+            unlock-level: 20
+            params: {radius: 6, duration: 4, damage-per-second: 1.5}
+          esprit_sauvage:
+            type: WILD_SPIRIT
+            name: "<dark_green>野性之灵"
+            icon: RABBIT_FOOT
+            description: ["<gray>生命上限 +8，并获得力量与", "<gray>抗性，持续 15 秒。"]
+            mana: 45
+            cooldown: 50
+            unlock-level: 25
+            params: {duration: 15, bonus-health: 8, strength-level: 1, resistance-level: 1}

@@ -1,0 +1,168 @@
+# Example main story — "The Adventurers' Guild"
+# Full quest format: see the top of tutorial.yml
+#
+# Example lore: the Adventurers' Guild is recruiting. Brann, its master, runs the trials that
+# let members rise in rank, from Recruit to Legend. Everything can be changed or deleted.
+
+quests:
+  guilde_recrue:
+    name: "<gold>第一阶 — 新兵"
+    category: MAIN
+    level: 2
+    icon: STRING
+    start: AUTO
+    description:
+      - "<gray>冒险者公会在招人。"
+      - "<gray>第一道考验：蜘蛛。"
+    requirements:
+      level: 2
+    stages:
+      - text:
+          - "<gold>布兰 <dark_gray>» <gray><i>「想加入公会？先去把洞里清一清。」</i>"
+        objectives:
+          - {type: KILL, targets: [SPIDER, CAVE_SPIDER], amount: 4, display: "Kill spiders"}
+      - text:
+          - "<gold>布兰 <dark_gray>» <gray><i>「把蛛丝带回来，公会的绳子就靠它了。」</i>"
+        objectives:
+          - {type: COLLECT, targets: [STRING], amount: 6, take: true, display: "Bring back string"}
+    rewards:
+      xp: 120
+      items:
+        - {item: "minecraft:cooked_chicken", amount: 8}
+    complete-text:
+      - "<gold>布兰 <dark_gray>» <gray><i>「欢迎加入公会，新兵。」</i>"
+
+  guilde_bronze:
+    name: "<gold>第二阶 — 青铜"
+    category: MAIN
+    level: 6
+    icon: GUNPOWDER
+    start: AUTO
+    description:
+      - "<gray>苦力怕在威胁商人的"
+      - "<gray>roads."
+    requirements:
+      level: 6
+      quests: [guilde_recrue]
+    stages:
+      - text:
+          - "<gold>布兰 <dark_gray>» <gray><i>「商人们抱怨林子里老有爆炸。去看看。」</i>"
+        objectives:
+          - {type: BIOME, targets: ["*FOREST*"], display: "巡查森林"}
+          - {type: KILL, targets: [CREEPER], amount: 3, display: "Kill creepers"}
+      - objectives:
+          - {type: COLLECT, targets: [GUNPOWDER], amount: 5, take: true, display: "Bring back gunpowder"}
+    rewards:
+      xp: 300
+      attribute-points: 1
+      items:
+        - {item: "minecraft:arrow", amount: 32}
+
+  guilde_argent:
+    name: "<gold>第三阶 — 白银"
+    category: MAIN
+    level: 12
+    icon: GOAT_HORN
+    start: AUTO
+    description:
+      - "<gray>掠夺者在山边"
+      - "<gray>扎了营。"
+    requirements:
+      level: 12
+      quests: [guilde_bronze]
+    stages:
+      - text:
+          - "<gold>布兰 <dark_gray>» <gray><i>「爬上去，从高处找到他们的营地。」</i>"
+        objectives:
+          - {type: CONDITION, conditions: {y-above: 120}, display: "Reach a peak (above layer 120)"}
+      - text:
+          - "<gold>布兰 <dark_gray>» <gray><i>「看见了？那就去把他们收拾掉。」</i>"
+        objectives:
+          - {type: KILL, targets: [PILLAGER, VINDICATOR], amount: 6, display: "Hunt pillagers"}
+    rewards:
+      xp: 650
+      skill-points: 1
+      money: 100
+
+  guilde_or:
+    name: "<gold>第四阶 — 黄金"
+    category: MAIN
+    level: 20
+    icon: PRISMARINE_SHARD
+    start: AUTO
+    description:
+      - "<gray>海底守卫在袭击"
+      - "<gray>公会的船。"
+    requirements:
+      level: 20
+      quests: [guilde_argent]
+    stages:
+      - text:
+          - "<gold>布兰 <dark_gray>» <gray><i>「我们的船再也没回来。潜下去看看出了什么事。」</i>"
+        objectives:
+          - {type: CONDITION, conditions: {in-water: true, y-below: 45}, display: "Dive into deep water (below layer 45)"}
+          - {type: KILL, targets: [DROWNED], amount: 8, display: "Kill drowned"}
+      - objectives:
+          - {type: KILL, targets: [GUARDIAN], amount: 3, display: "Kill guardians"}
+    rewards:
+      xp: 1100
+      attribute-points: 2
+      items:
+        - {item: "minecraft:golden_apple", amount: 2}
+
+  guilde_platine:
+    name: "<gold>第五阶 — 白金"
+    category: MAIN
+    level: 30
+    icon: QUARTZ
+    start: AUTO
+    description:
+      - "<gray>一趟下界远征，"
+      - "<gray>只收最好的人。"
+    requirements:
+      level: 30
+      quests: [guilde_or]
+    stages:
+      - text:
+          - "<gold>布兰 <dark_gray>» <gray><i>「公会出钱组织一趟下界远征。算你一个。」</i>"
+        objectives:
+          - {type: CONDITION, conditions: {dimensions: [NETHER]}, display: "Enter the Nether"}
+      - objectives:
+          - {type: KILL, targets: [GHAST], amount: 2, display: "Shoot down ghasts"}
+          - {type: COLLECT, targets: [QUARTZ], amount: 16, take: true, display: "Bring back Nether quartz"}
+    rewards:
+      xp: 2600
+      skill-points: 1
+      attribute-points: 1
+      money: 300
+      items:
+        - {item: "minecraft:diamond", amount: 3}
+
+  guilde_legende:
+    name: "<gold>第六阶 — 传奇"
+    category: MAIN
+    level: 45
+    icon: NETHER_STAR
+    start: AUTO
+    description:
+      - "<gray>最后的考验：两头"
+      - "<gray>没人敢面对的怪物。"
+    requirements:
+      level: 45
+      quests: [guilde_platine]
+    stages:
+      - text:
+          - "<gold>布兰 <dark_gray>» <gray><i>「还剩一道考验。造就传奇的那一道。」</i>"
+        objectives:
+          - {type: KILL, targets: [ELDER_GUARDIAN], amount: 1, display: "Defeat an elder guardian"}
+          - {type: KILL, targets: [WITHER], amount: 1, display: "Defeat the Wither"}
+    rewards:
+      xp: 8000
+      skill-points: 2
+      attribute-points: 3
+      money: 1000
+      items:
+        - {item: "minecraft:netherite_ingot", amount: 1}
+      titles: [legende_de_la_guilde]
+    complete-text:
+      - "<gold>布兰 <dark_gray>» <gray><i>「你的名字会刻在公会的墙上。传奇。」</i>"

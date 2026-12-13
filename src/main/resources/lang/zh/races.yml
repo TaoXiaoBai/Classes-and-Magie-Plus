@@ -1,0 +1,180 @@
+# ╔══════════════════════════════════════════════╗
+# ║        Classes and Magie - races.yml         ║
+# ╚══════════════════════════════════════════════╝
+# Chosen after the class. Each race has:
+#   stats       : modifiers (same keys as classes.yml; damage values are multipliers, 1.1 = +10%)
+#   flaws       : flaws (same types as classes.yml)
+#   effects     : permanent effects ("night_vision:1", "speed:1"...)
+#   recommended-classes : shown as recommended
+#   class-penalties : penalty when the race plays a class (or subclass) it is not made for
+#   weaknesses  : weaknesses imposed on the race (ids from weaknesses.yml)
+
+races:
+  humain:
+    name: "<white><bold>人类"
+    icon: PLAYER_HEAD
+    description:
+      - "<gray>多才多艺，适应力强。"
+      - "<gray>没有弱点，也没有特长。"
+    stats:
+      health: 2
+      mana: 10
+    recommended-classes: [guerrier, mage, archer, assassin, clerc]
+
+  elfe:
+    name: "<green><bold>精灵"
+    icon: OAK_SAPLING
+    description:
+      - "<gray>优雅，与魔法相通。"
+      - "<gray>身子弱，但灵活精准。"
+    stats:
+      health: -2
+      mana: 30
+      mana-regen: 0.5
+      ranged-damage: 1.1
+      magic-damage: 1.05
+      speed: 0.05
+    effects: ["night_vision:1"]
+    flaws:
+      - type: DAMAGE_TAKEN
+        causes: [ENTITY_ATTACK]
+        multiplier: 1.1
+        description: "受到的近战伤害 +10%"
+    recommended-classes: [archer, mage, clerc]
+    # Imposed weaknesses (defined in weaknesses.yml)
+    weaknesses: [claustrophobe]
+    class-penalties:
+      guerrier:
+        description: "太单薄，穿不动卫士的重甲。"
+        stats: {melee-damage: 0.9, armor: -2}
+      berserker:
+        description: "盲目的狂怒不合精灵的天性。"
+        stats: {melee-damage: 0.85}
+
+  nain:
+    name: "<gold><bold>矮人"
+    icon: IRON_PICKAXE
+    description:
+      - "<gray>结实、固执，天生的铁匠。"
+      - "<gray>慢，但几乎撼不动。"
+    stats:
+      health: 6
+      armor: 2
+      damage-taken: 0.92
+      speed: -0.05
+      mana: -20
+    effects: ["haste:1"]
+    flaws:
+      - type: DAMAGE_TAKEN
+        causes: [DROWNING]
+        multiplier: 1.5
+        description: "不会游泳：溺水伤害 +50%"
+    recommended-classes: [guerrier, clerc]
+    weaknesses: [vertige]
+    class-penalties:
+      mage:
+        description: "矮人信不过纯粹的魔法。"
+        stats: {magic-damage: 0.85, mana-regen: -1}
+      archer:
+        description: "个子太矮，拉不开长弓。"
+        stats: {ranged-damage: 0.9}
+      assassin:
+        description: "实在算不上低调。"
+        stats: {speed: -0.05, crit-chance: -0.05}
+
+  orc:
+    name: "<dark_green><bold>兽人"
+    icon: ZOMBIE_HEAD
+    description:
+      - "<gray>粗暴而耐打。"
+      - "<gray>出手重，想得少。"
+    stats:
+      health: 8
+      melee-damage: 1.15
+      magic-damage: 0.85
+      mana: -30
+    flaws:
+      - type: HUNGER
+        multiplier: 1.3
+        description: "饥饿加快 30%"
+      - type: SUNLIGHT_WEAKNESS
+        description: "正午阳光下变弱"
+    recommended-classes: [guerrier, assassin]
+    weaknesses: [mauvais_tireur]
+    class-penalties:
+      mage:
+        description: "魔法和兽人的脑子合不来。"
+        stats: {magic-damage: 0.8, mana: -30}
+        flaws:
+          - type: DARKNESS_MANA_BLOCK
+            description: "在黑暗中不回复法力"
+      clerc:
+        description: "诸神很少听兽人祷告。"
+        stats: {magic-damage: 0.85}
+      pretre:
+        description: "诸神很少听兽人祷告。"
+        stats: {magic-damage: 0.8, mana-regen: -1}
+
+  demon:
+    name: "<dark_red><bold>魔裔"
+    icon: BLAZE_POWDER
+    description:
+      - "<gray>恶魔之血：血管里流着火。"
+      - "<gray>怕水，也怕圣光。"
+    stats:
+      magic-damage: 1.15
+      mana: 20
+      crit-chance: 0.03
+    effects: ["fire_resistance:1"]
+    flaws:
+      - type: WATER_WEAKNESS
+        description: "在水中变慢、变弱"
+      - type: HEALING_REDUCTION
+        multiplier: 0.8
+        description: "受到的治疗 -20%"
+    recommended-classes: [mage, assassin]
+    weaknesses: [sang_infernal]
+    class-penalties:
+      clerc:
+        description: "神圣魔法会灼伤恶魔之血。"
+        stats: {health: -4}
+        flaws:
+          - type: DAMAGE_TAKEN
+            causes: [MAGIC]
+            multiplier: 1.3
+            description: "受到的魔法伤害 +30%"
+      paladin:
+        description: "魔裔当圣骑士？诸神不答应。"
+        stats: {magic-damage: 0.8, health: -4}
+      cryomancien:
+        description: "寒冷会熄灭体内的火。"
+        stats: {magic-damage: 0.85}
+
+  felin:
+    name: "<yellow><bold>猫族"
+    icon: RABBIT_FOOT
+    description:
+      - "<gray>猫一样的种族，敏捷无声。"
+      - "<gray>摔下来总是四脚着地。"
+    stats:
+      speed: 0.1
+      attack-speed: 0.1
+      crit-chance: 0.05
+      health: -2
+    effects: ["jump_boost:1"]
+    flaws:
+      - type: WATER_WEAKNESS
+        description: "讨厌水：在水里变慢变弱"
+      - type: DAMAGE_TAKEN
+        causes: [FALL]
+        multiplier: 0.5
+        description: "加成：摔落伤害 -50%"
+    recommended-classes: [assassin, archer]
+    weaknesses: [frileux]
+    class-penalties:
+      guerrier:
+        description: "太轻，扛不住前排的冲击。"
+        stats: {damage-taken: 1.1}
+      paladin:
+        description: "重甲会拖累猫族的灵巧。"
+        stats: {speed: -0.1}

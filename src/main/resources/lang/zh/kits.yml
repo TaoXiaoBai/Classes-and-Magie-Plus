@@ -1,0 +1,91 @@
+# ╔══════════════════════════════════════════════╗
+# ║         Classes and Magie - kits.yml         ║
+# ╚══════════════════════════════════════════════╝
+# Kit given when choosing a class (and a subclass if a kit has its id).
+#
+# item:
+#   "minecraft:iron_sword"            vanilla item
+#   "craftengine:mypack:sword"        CraftEngine item
+#   "executableitems:my_sword"        ExecutableItems item
+#   "mythic:RecruitSword"             MythicMobs / MythicCrucible item
+#   "itemsadder:ns:id", "oraxen:id", "nexo:id", "mmoitems:TYPE:ID"...
+#   (the list of recognised prefixes is shown in the console on startup)
+# Options: amount, slot (HEAD, CHEST, LEGS, FEET, OFFHAND or number 0-35), name, lore,
+#          enchants {sharpness: 1}, unbreakable, item-model (vanilla only)
+# commands: console commands, %player% = player name
+
+# The kit is only given once per class (even after a reset)
+give-once: true
+
+kits:
+  guerrier:
+    items:
+      - item: "minecraft:iron_sword"
+        name: "<red>新兵之剑"
+        lore: ["<gray>初战时的忠实伙伴。"]
+        slot: 0
+      - item: "minecraft:shield"
+        slot: OFFHAND
+      - item: "minecraft:iron_chestplate"
+        slot: CHEST
+      - item: "minecraft:chainmail_leggings"
+        slot: LEGS
+      - item: "minecraft:cooked_beef"
+        amount: 16
+  mage:
+    items:
+      - item: "minecraft:blaze_rod"
+        name: "<light_purple>学徒法杖"
+        lore: ["<gray>一根普通的法杖……暂时是。"]
+        enchants: {knockback: 1}
+        slot: 0
+      - item: "minecraft:leather_chestplate"
+        name: "<light_purple>学徒长袍"
+        slot: CHEST
+      - item: "minecraft:bread"
+        amount: 16
+  archer:
+    items:
+      - item: "minecraft:bow"
+        name: "<green>猎弓"
+        enchants: {infinity: 1}
+        slot: 0
+      - item: "minecraft:arrow"
+        amount: 1
+      - item: "minecraft:leather_chestplate"
+        slot: CHEST
+      - item: "minecraft:leather_boots"
+        slot: FEET
+      - item: "minecraft:cooked_chicken"
+        amount: 16
+  assassin:
+    items:
+      - item: "minecraft:iron_sword"
+        name: "<dark_gray>磨利的匕首"
+        slot: 0
+      - item: "minecraft:leather_chestplate"
+        slot: CHEST
+      - item: "minecraft:leather_boots"
+        slot: FEET
+      - item: "minecraft:cooked_porkchop"
+        amount: 16
+  clerc:
+    items:
+      - item: "minecraft:golden_shovel"
+        name: "<yellow>礼仪锤"
+        slot: 0
+      - item: "minecraft:golden_chestplate"
+        slot: CHEST
+      - item: "minecraft:golden_apple"
+        amount: 2
+      - item: "minecraft:bread"
+        amount: 16
+
+  # Example of a subclass kit with custom items (uncomment and adapt):
+  # pyromancien:
+  #   items:
+  #     - item: "craftengine:mypack:fire_staff"
+  #     - item: "mythic:FireRobe"
+  #       slot: CHEST
+  #   commands:
+  #     - "ei give %player% fire_grimoire 1"

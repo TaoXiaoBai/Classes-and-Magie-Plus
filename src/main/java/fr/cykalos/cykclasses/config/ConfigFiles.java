@@ -18,9 +18,10 @@ import java.util.Map;
 /**
  * Language and location of each file in the plugin folder, organised by theme.
  * <p>
- * The language ({@code language} in config.yml: {@code en} or {@code fr}) decides the default files created
+ * The language ({@code language} in config.yml: {@code en}, {@code fr} or {@code zh}) decides the default files created
  * by the plugin (texts, classes, quests…) and the default value of every missing key. New installations
- * start in English; a server created before the language option keeps French.
+ * start in English; a server created before the language option keeps French. Simplified Chinese ({@code zh})
+ * uses the English folder and file names; only the texts are translated.
  * <pre>
  *              English          French
  * config.yml
@@ -39,7 +40,7 @@ import java.util.Map;
  */
 public final class ConfigFiles {
 
-    public static final List<String> LANGUAGES = List.of("en", "fr");
+    public static final List<String> LANGUAGES = List.of("en", "fr", "zh");
 
     /** Logical folders: key → {English name, French name}. */
     private static final Map<String, String[]> FOLDERS = new LinkedHashMap<>();
@@ -119,7 +120,7 @@ public final class ConfigFiles {
         }
     }
 
-    /** "en" or "fr". */
+    /** "en", "fr" or "zh". */
     public static String language() {
         return language;
     }

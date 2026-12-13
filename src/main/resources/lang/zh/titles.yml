@@ -1,0 +1,400 @@
+# ╔═══════════════════════════════════════════════╗
+# ║        Classes and Magie - titles.yml         ║
+# ╚═══════════════════════════════════════════════╝
+#
+# Titles unlock according to the player's actions. Only one title is equipped at a time: it is shown
+# above the head and in chat (<title> in config.yml → chat), and can give effects.
+# Menu: /titles · After a change: /class admin reload
+#
+# ─── Title format ────────────────────────────────────────────────────────────
+# titles:
+#   my_title:
+#     name: "<gold>Dragonslayer"       # displayed text (MiniMessage)
+#     rarity: EPIC                     # one of the rarities below
+#     icon: DRAGON_HEAD
+#     description: ["<gray>Menu text"]
+#     unique: false                    # a single player on the server (default depends on the rarity)
+#     hidden: false                    # shown as "???" until it is unlocked (default depends on the rarity)
+#     requirements:                    # conditions to meet (same keys as quests: level, classes, races,
+#       classes: [mage]                #   jobs, job-level, quests, not-quests, permission, titles, checks)
+#     unlock:                          # objectives to reach (same types as quest objectives)
+#       - {type: KILLS_TOTAL, targets: [ender_dragon], amount: 1, display: "Defeat the dragon"}
+#     stats: {melee-damage: 1.05}     # effects while the title is equipped (same keys as classes.yml)
+#     effects: ["night_vision:1"]      # permanent potion effects while it is equipped
+#     flaws:                           # conditional effects (same format as weaknesses)
+#       - {type: DAMAGE_DEALT, targets: [ENDERMAN], multiplier: 1.1, description: "+10% against Endermen"}
+#
+# Without "unlock", the title does not unlock on its own: it is given by a quest (rewards → titles)
+# or by an administrator (/class admin title <player> give <id>).
+#
+# Useful objectives for titles (they also count everything the player did before):
+#   KILLS_TOTAL (kills per type), SKILL_USES_TOTAL, COUNTER (blocks_mined, damage_dealt, damage_taken,
+#   healing_done, mana_spent), STATISTIC (Minecraft statistics: DEATHS, WALK_ONE_CM, FISH_CAUGHT,
+#   MINE_BLOCK:DIAMOND_ORE, KILL_ENTITY:ZOMBIE…), ADVANCEMENT (advancements: minecraft:story/enter_the_nether),
+#   PLAYTIME (hours played), QUEST (completed quests), TITLES (unlocked titles, "rarity:EPIC" possible),
+#   LEVEL, JOB_LEVEL…
+# "Action" objectives (KILL with conditions, FISH…) only count from the moment they are added.
+
+# How often titles are checked (in ticks, 20 = 1 s)
+check-interval-ticks: 40
+# Automatically equip the first unlocked title
+auto-equip-first: true
+
+# Display above the head
+display:
+  enabled: true
+  format: "<title>"                    # placeholders: <title>, <rarity>
+  height: 0.55                         # height above the head (above the name)
+  scale: 0.9
+  shadow: true
+  see-through: false                   # visible through blocks
+  background: default                  # default, none, or a colour #AARRGGBB
+  hide-when-sneaking: true             # hidden while the player sneaks (like the name)
+  show-own: false                      # does the player see their own title?
+
+# Title in chat: <title> in config.yml → chat.global-format / party-format
+chat:
+  format: "<dark_gray>«</dark_gray><title><dark_gray>»</dark_gray> "
+
+# Rarities, from the most common to the rarest (the order is used to sort the menu)
+rarities:
+  COMMON:
+    label: "<gray>普通"
+  UNCOMMON:
+    label: "<green>精良"
+  RARE:
+    label: "<aqua>稀有"
+  EPIC:
+    label: "<light_purple>史诗"
+    broadcast: true                    # announced to the whole server
+  LEGENDARY:
+    label: "<gold>传说"
+    broadcast: true
+  UNIQUE:
+    label: "<gradient:#ff5555:#ffaa00>唯一</gradient>"
+    unique: true                       # a single player on the server
+    broadcast: true
+  SECRET:
+    label: "<dark_purple>隐藏"
+    hidden: true                       # hidden conditions
+    broadcast: true
+
+titles:
+  # ─────────────────────────────── Progression
+  novice:
+    name: "<gray>新手"
+    rarity: COMMON
+    icon: WOODEN_SWORD
+    description: ["<gray>冒险者的第一步。"]
+    unlock:
+      - {type: LEVEL, amount: 5}
+
+  aventurier:
+    name: "<white>冒险者"
+    rarity: COMMON
+    icon: MAP
+    description: ["<gray>随时准备接任务。"]
+    unlock:
+      - {type: QUEST, amount: 3, display: "Complete 3 quests"}
+
+  veteran:
+    name: "<green>老手"
+    rarity: UNCOMMON
+    icon: IRON_CHESTPLATE
+    description: ["<gray>满身伤疤，一肚子故事。"]
+    unlock:
+      - {type: LEVEL, amount: 30}
+    stats: {health: 2}
+
+  legende_vivante:
+    name: "<gradient:#f5d76e:#f5a623>活着的传说</gradient>"
+    rarity: LEGENDARY
+    icon: NETHER_STAR
+    description: ["<gray>力量的顶峰。"]
+    unlock:
+      - {type: LEVEL, amount: 100}
+    stats: {health: 4, melee-damage: 1.05, ranged-damage: 1.05, magic-damage: 1.05}
+
+  # ─────────────────────────────── Combat
+  chasseur:
+    name: "<green>猎手"
+    rarity: UNCOMMON
+    icon: BONE
+    description: ["<gray>怪物都学会怕他了。"]
+    unlock:
+      - {type: KILLS_TOTAL, targets: [zombie, husk, drowned, zombie_villager, skeleton, stray, bogged, spider, cave_spider, creeper, witch, slime, enderman, phantom, pillager, vindicator, silverfish], amount: 500, display: "Kill 500 monsters"}
+    stats: {melee-damage: 1.02, ranged-damage: 1.02}
+
+  exterminateur:
+    name: "<aqua>清剿者"
+    rarity: RARE
+    icon: IRON_AXE
+    description: ["<gray>在一些人口中是传说，在另一些人眼里是噩梦。"]
+    unlock:
+      - {type: KILLS_TOTAL, targets: [zombie, husk, drowned, zombie_villager, skeleton, stray, bogged, spider, cave_spider, creeper, witch, slime, enderman, phantom, pillager, vindicator, silverfish], amount: 5000, display: "Kill 5,000 monsters"}
+    stats: {melee-damage: 1.04, ranged-damage: 1.04, magic-damage: 1.04}
+
+  fleau_des_morts:
+    name: "<aqua>亡者克星"
+    rarity: RARE
+    icon: ZOMBIE_HEAD
+    description: ["<gray>亡灵重归尘土。"]
+    unlock:
+      - {type: KILLS_TOTAL, targets: [zombie, husk, drowned, zombie_villager, skeleton, stray, bogged, wither_skeleton, phantom, zombified_piglin, zoglin], amount: 1000, display: "Kill 1,000 undead"}
+    flaws:
+      - type: DAMAGE_DEALT
+        targets: [ZOMBIE, HUSK, DROWNED, ZOMBIE_VILLAGER, SKELETON, STRAY, BOGGED, WITHER_SKELETON, PHANTOM, ZOMBIFIED_PIGLIN, ZOGLIN, WITHER]
+        multiplier: 1.1
+        description: "对亡灵伤害 +10%"
+
+  increvable:
+    name: "<aqua>不倒者"
+    rarity: RARE
+    icon: SHIELD
+    description: ["<gray>挨打，再挨打。"]
+    unlock:
+      - {type: COUNTER, targets: [damage_taken], amount: 20000, display: "Take 20,000 damage"}
+    stats: {health: 2, damage-taken: 0.97}
+
+  tueur_de_dragons:
+    name: "<light_purple>屠龙者"
+    rarity: EPIC
+    icon: DRAGON_HEAD
+    description: ["<gray>末地之主倒在他手下。"]
+    unlock:
+      - {type: KILLS_TOTAL, targets: [ender_dragon], amount: 1, display: "Defeat the Ender Dragon"}
+    flaws:
+      - type: DAMAGE_DEALT
+        targets: [ENDER_DRAGON, ENDERMAN, SHULKER, ENDERMITE]
+        multiplier: 1.15
+        description: "对末地生物伤害 +15%"
+
+  fleau_du_wither:
+    name: "<light_purple>凋灵克星"
+    rarity: EPIC
+    icon: WITHER_SKELETON_SKULL
+    description: ["<gray>虚空再也吓不到他。"]
+    unlock:
+      - {type: KILLS_TOTAL, targets: [wither], amount: 1, display: "Defeat the Wither"}
+    flaws:
+      - type: DAMAGE_TAKEN
+        causes: [WITHER]
+        multiplier: 0.5
+        description: "凋零效果伤害减半"
+
+  presque_immortel:
+    name: "<gray>几近不死"
+    rarity: COMMON
+    icon: TOTEM_OF_UNDYING
+    description: ["<gray>倒下，爬起，再来。"]
+    unlock:
+      - {type: STATISTIC, targets: [DEATHS], amount: 25, display: "Die 25 times"}
+
+  # ─────────────────────────────── Classes
+  lame_affutee:
+    name: "<red>利刃"
+    rarity: RARE
+    icon: DIAMOND_SWORD
+    description: ["<gray>每一击都找得到破绽。"]
+    requirements:
+      classes: [guerrier]
+    unlock:
+      - {type: SKILL_USES_TOTAL, amount: 1000, display: "Cast 1,000 skills"}
+    stats: {crit-chance: 0.02}
+
+  archimage:
+    name: "<light_purple>大法师"
+    rarity: EPIC
+    icon: ENCHANTED_BOOK
+    description: ["<gray>魔法再无秘密。"]
+    requirements:
+      classes: [mage]
+    unlock:
+      - {type: SKILL_USES_TOTAL, amount: 5000, display: "Cast 5,000 skills"}
+    stats: {mana: 20, magic-damage: 1.03}
+
+  oeil_de_lynx:
+    name: "<green>猞猁之眼"
+    rarity: RARE
+    icon: SPYGLASS
+    description: ["<gray>没有目标逃得过他。"]
+    requirements:
+      classes: [archer]
+    unlock:
+      - type: KILL
+        targets: [ZOMBIE, HUSK, DROWNED, ZOMBIE_VILLAGER, SKELETON, STRAY, BOGGED, SPIDER, CAVE_SPIDER, CREEPER, WITCH, SLIME, ENDERMAN, PHANTOM, PILLAGER, VINDICATOR, SILVERFISH]
+        amount: 1000
+        conditions: {holding: [BOW, CROSSBOW]}
+        display: "用弓或弩击杀 1,000 只怪物"
+    stats: {ranged-damage: 1.03}
+
+  ombre_silencieuse:
+    name: "<dark_gray>无声之影"
+    rarity: RARE
+    icon: BLACK_DYE
+    description: ["<gray>你永远听不到他来。"]
+    requirements:
+      classes: [assassin]
+    unlock:
+      - type: KILL
+        targets: [ZOMBIE, HUSK, DROWNED, ZOMBIE_VILLAGER, SKELETON, STRAY, BOGGED, SPIDER, CAVE_SPIDER, CREEPER, WITCH, SLIME, ENDERMAN, PHANTOM, PILLAGER, VINDICATOR, SILVERFISH]
+        amount: 300
+        conditions: {sneaking: true}
+        display: "潜行时击杀 300 只怪物"
+    stats: {speed: 0.02}
+
+  main_de_lumiere:
+    name: "<yellow>光之手"
+    rarity: RARE
+    icon: GLOWSTONE_DUST
+    description: ["<gray>他走过的地方，伤口都会愈合。"]
+    requirements:
+      classes: [clerc]
+    unlock:
+      - {type: COUNTER, targets: [healing_done], amount: 10000, display: "Heal 10,000 health"}
+    stats: {mana-regen: 0.5}
+
+  # ─────────────────────────────── Jobs and exploration
+  mineur_acharne:
+    name: "<aqua>不倦矿工"
+    rarity: RARE
+    icon: DIAMOND_PICKAXE
+    description: ["<gray>岩石对他再无秘密。"]
+    unlock:
+      - {type: COUNTER, targets: [blocks_mined], amount: 20000, display: "Mine 20,000 blocks"}
+    effects: ["haste:1"]
+
+  pecheur_patient:
+    name: "<green>耐心钓者"
+    rarity: UNCOMMON
+    icon: FISHING_ROD
+    description: ["<gray>上钩前的平静。"]
+    unlock:
+      - {type: STATISTIC, targets: [FISH_CAUGHT], amount: 300, display: "Catch 300 fish"}
+    effects: ["luck:1"]
+
+  maitre_artisan:
+    name: "<light_purple>匠艺宗师"
+    rarity: EPIC
+    icon: SMITHING_TABLE
+    description: ["<gray>手艺的巅峰。"]
+    unlock:
+      - {type: JOB_LEVEL, amount: 50, display: "Reach level 50 in a job"}
+
+  voyageur:
+    name: "<green>旅人"
+    rarity: UNCOMMON
+    icon: LEATHER_BOOTS
+    description: ["<gray>路就是他的家。"]
+    unlock:
+      - {type: STATISTIC, targets: [WALK_ONE_CM, SPRINT_ONE_CM], amount: 2000000, display: "Travel 20 km on foot"}
+    stats: {speed: 0.02}
+
+  explorateur_des_biomes:
+    name: "<gold>踏遍天下"
+    rarity: LEGENDARY
+    icon: FILLED_MAP
+    description: ["<gray>世上每一种风景他都见过。"]
+    unlock:
+      - {type: ADVANCEMENT, targets: ["minecraft:adventure/adventuring_time"], display: "进度「探索的时光」"}
+    stats: {speed: 0.03}
+
+  pilier_du_serveur:
+    name: "<aqua>服务器的顶梁柱"
+    rarity: RARE
+    icon: CLOCK
+    description: ["<gray>一直都在，从最开始就在。"]
+    unlock:
+      - {type: PLAYTIME, amount: 100, display: "Play 100 hours"}
+
+  collectionneur:
+    name: "<light_purple>收藏家"
+    rarity: EPIC
+    icon: BOOKSHELF
+    description: ["<gray>称号？他全都要。"]
+    unlock:
+      - {type: TITLES, amount: 15, display: "Unlock 15 titles"}
+
+  # ─────────────────────────────── Adventurers' Guild (example story)
+  membre_de_la_guilde:
+    name: "<gold>公会成员"
+    rarity: UNCOMMON
+    icon: STRING
+    description: ["<gray>被冒险者们接纳。"]
+    unlock:
+      - {type: QUEST, targets: [guilde_recrue], display: "Complete \"Rank I — Recruit\""}
+
+  legende_de_la_guilde:
+    name: "<gradient:#f5d76e:#ff8c3a>公会传奇</gradient>"
+    rarity: LEGENDARY
+    icon: NETHER_STAR
+    description: ["<gray>冒险者公会的最高阶。"]
+    unlock:
+      - {type: QUEST, targets: [guilde_legende], display: "Complete \"Rank VI — Legend\""}
+    stats: {health: 4, melee-damage: 1.05, ranged-damage: 1.05, magic-damage: 1.05}
+
+  # ─────────────────────────────── Unique (a single player on the server)
+  grand_maitre:
+    name: "<gradient:#ff5555:#ffaa00>大宗师</gradient>"
+    rarity: UNIQUE
+    icon: GOLDEN_HELMET
+    description: ["<gray>第一个达到公会传奇阶的人。"]
+    unlock:
+      - {type: QUEST, targets: [guilde_legende], display: "Be the first to reach the Legend rank"}
+    stats: {health: 2, crit-chance: 0.02}
+
+  le_pionnier:
+    name: "<gradient:#ff5555:#ffaa00>开拓者</gradient>"
+    rarity: UNIQUE
+    icon: BEACON
+    description: ["<gray>第一个达到 50 级的玩家。"]
+    unlock:
+      - {type: LEVEL, amount: 50, display: "Be the first to reach level 50"}
+    stats: {mana: 10, health: 2}
+
+  # ─────────────────────────────── Secret
+  chasseur_d_orages:
+    name: "<yellow>逐雷者"
+    rarity: SECRET
+    icon: LIGHTNING_ROD
+    description: ["<gray>别人都回家了，他才出门。"]
+    unlock:
+      - {type: QUEST, targets: [la_nuit_d_orage]}
+    flaws:
+      - type: DAMAGE_DEALT
+        multiplier: 1.1
+        conditions: {weather: [RAIN, THUNDER]}
+        description: "雨天和雷暴中伤害 +10%"
+
+  plongeur_des_profondeurs:
+    name: "<dark_aqua>深潜者"
+    rarity: SECRET
+    icon: HEART_OF_THE_SEA
+    description: ["<gray>大海把一件宝物托付给了他。"]
+    unlock:
+      - {type: QUEST, targets: [le_tresor_englouti]}
+    effects: ["conduit_power:1"]
+
+  noctambule:
+    name: "<dark_purple>夜枭"
+    rarity: SECRET
+    icon: PHANTOM_MEMBRANE
+    description: ["<gray>夜晚是他的地盘。"]
+    unlock:
+      - type: KILL
+        targets: [ZOMBIE, HUSK, DROWNED, ZOMBIE_VILLAGER, SKELETON, STRAY, BOGGED, SPIDER, CAVE_SPIDER, CREEPER, WITCH, SLIME, ENDERMAN, PHANTOM, PILLAGER, VINDICATOR, SILVERFISH]
+        amount: 1000
+        conditions: {time: NIGHT}
+    flaws:
+      - type: DAMAGE_DEALT
+        multiplier: 1.08
+        conditions: {time: NIGHT}
+        description: "夜间伤害 +8%"
+
+  ami_des_betes:
+    name: "<green>兽友"
+    rarity: SECRET
+    icon: WHEAT
+    description: ["<gray>动物走到哪儿都跟着他。"]
+    unlock:
+      - {type: STATISTIC, targets: [ANIMALS_BRED], amount: 500}

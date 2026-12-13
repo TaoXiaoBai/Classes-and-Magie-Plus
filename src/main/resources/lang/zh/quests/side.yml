@@ -1,0 +1,79 @@
+# Example side quests — optional, some repeatable
+# Full quest format: see the top of tutorial.yml
+
+quests:
+  le_boulanger:
+    name: "<aqua>面包师"
+    category: SIDE
+    level: 1
+    icon: WHEAT
+    description: ["<gray>村里的烤炉缺麦子。"]
+    stages:
+      - objectives:
+          - {type: COLLECT, targets: [WHEAT], amount: 32, take: true, display: "Bring back wheat"}
+    rewards:
+      xp: 80
+      money: 40
+      items:
+        - {item: "minecraft:bread", amount: 12}
+
+  bois_pour_l_hiver:
+    name: "<aqua>过冬的柴"
+    category: SIDE
+    level: 2
+    icon: OAK_LOG
+    description: ["<gray>夜里要冷了。"]
+    stages:
+      - objectives:
+          - {type: COLLECT, targets: [OAK_LOG, BIRCH_LOG, SPRUCE_LOG], amount: 32, take: true, display: "Bring back logs"}
+    rewards:
+      xp: 120
+      job-xp: 100
+
+  concours_de_peche:
+    name: "<aqua>钓鱼比赛"
+    category: SIDE
+    level: 3
+    icon: COD
+    repeatable: true
+    cooldown-hours: 24
+    description: ["<gray>每天都能再做。"]
+    stages:
+      - objectives:
+          - {type: FISH, amount: 10, display: "Fish 10 times"}
+    rewards:
+      xp: 150
+      money: 50
+
+  patrouille_de_nuit:
+    name: "<aqua>夜巡"
+    category: SIDE
+    level: 5
+    icon: LANTERN
+    repeatable: true
+    cooldown-hours: 24
+    description: ["<gray>每天都能再做。"]
+    stages:
+      - objectives:
+          - {type: KILL, targets: [ZOMBIE, HUSK, DROWNED, ZOMBIE_VILLAGER, SKELETON, STRAY, BOGGED, SPIDER, CAVE_SPIDER, CREEPER, WITCH, SLIME, ENDERMAN, PHANTOM, PILLAGER, VINDICATOR, SILVERFISH], amount: 20, conditions: {time: NIGHT}, display: "Kill 20 monsters at night"}
+    rewards:
+      xp: 350
+      money: 100
+
+  le_cartographe:
+    name: "<aqua>制图师"
+    category: SIDE
+    level: 8
+    icon: COMPASS
+    description: ["<gray>有地图要补全，有土地要描述。"]
+    stages:
+      - objectives:
+          - {type: BIOME, targets: ["*SAVANNA*"], display: "探索一片热带草原"}
+          - {type: BIOME, targets: ["*TAIGA*"], display: "探索一片针叶林"}
+          - {type: BIOME, targets: ["*BIRCH*"], display: "探索一片白桦林"}
+          - {type: BIOME, targets: ["*BEACH*"], display: "沿着海滩走一走"}
+    rewards:
+      xp: 700
+      money: 150
+      items:
+        - {item: "minecraft:map", amount: 4}

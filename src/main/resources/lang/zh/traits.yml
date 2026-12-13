@@ -1,0 +1,197 @@
+# ╔══════════════════════════════════════════════╗
+# ║        Classes and Magie - traits.yml        ║
+# ╚══════════════════════════════════════════════╝
+# Traits rolled randomly after choosing the race.
+#   rarity : COMMON, UNCOMMON, RARE, EPIC, UNIQUE (only one player on the server can have it)
+#   kind   : POSITIVE, NEGATIVE, MIXED
+#   weight : relative chance (default: roll.rarity-weights depending on the rarity)
+#   stats / flaws / effects : like races.yml
+#   conflicts : incompatible traits (never rolled together)
+
+roll:
+  # Number of traits rolled
+  count: 3
+  # At most X negative traits, at least Y positive ones
+  max-negative: 1
+  min-positive: 1
+  # Chance to also receive a UNIQUE trait that is still free (0.01 = 1%)
+  unique-chance: 0.01
+  # Number of rerolls allowed per player
+  rerolls: 3
+  rarity-weights:
+    COMMON: 60
+    UNCOMMON: 25
+    RARE: 10
+    EPIC: 3
+
+traits:
+  # ─────────── Positive ───────────
+  robuste:
+    name: "<green>结实"
+    rarity: COMMON
+    kind: POSITIVE
+    description: ["<gray>体格硬朗。"]
+    stats: {health: 2}
+    conflicts: [fragile]
+  vif:
+    name: "<green>敏捷"
+    rarity: COMMON
+    kind: POSITIVE
+    description: ["<gray>总是在动。"]
+    stats: {speed: 0.05}
+    conflicts: [lent]
+  erudit:
+    name: "<green>学者"
+    rarity: COMMON
+    kind: POSITIVE
+    description: ["<gray>读了好些年书。"]
+    stats: {mana: 20}
+  costaud:
+    name: "<green>壮硕"
+    rarity: UNCOMMON
+    kind: POSITIVE
+    description: ["<gray>胳膊粗得像树干。"]
+    stats: {melee-damage: 1.07}
+    conflicts: [chetif]
+  oeil_de_lynx:
+    name: "<green>猞猁眼"
+    rarity: UNCOMMON
+    kind: POSITIVE
+    description: ["<gray>什么都逃不过你的眼睛。"]
+    stats: {ranged-damage: 1.08}
+  esprit_vif:
+    name: "<green>心思敏捷"
+    rarity: UNCOMMON
+    kind: POSITIVE
+    description: ["<gray>法力在你体内流淌。"]
+    stats: {mana-regen: 0.7}
+  peau_epaisse:
+    name: "<aqua>厚皮"
+    rarity: RARE
+    kind: POSITIVE
+    description: ["<gray>拳脚从你身上滑开。"]
+    stats: {damage-taken: 0.93, armor: 1}
+  chanceux:
+    name: "<aqua>幸运"
+    rarity: RARE
+    kind: POSITIVE
+    description: ["<gray>战斗时运气站在你这边。"]
+    stats: {crit-chance: 0.07}
+    effects: ["luck:1"]
+  arcaniste_ne:
+    name: "<light_purple>天生法师"
+    rarity: EPIC
+    kind: POSITIVE
+    description: ["<gray>非同寻常的魔法天赋。"]
+    stats: {magic-damage: 1.12, mana: 30}
+  sang_de_titan:
+    name: "<light_purple>泰坦之血"
+    rarity: EPIC
+    kind: POSITIVE
+    description: ["<gray>远祖是个巨人。"]
+    stats: {health: 6, melee-damage: 1.05}
+
+  # ─────────── Negative ───────────
+  fragile:
+    name: "<red>体弱"
+    rarity: COMMON
+    kind: NEGATIVE
+    description: ["<gray>身子娇弱。"]
+    stats: {health: -2}
+    conflicts: [robuste]
+  lent:
+    name: "<red>慢性子"
+    rarity: COMMON
+    kind: NEGATIVE
+    description: ["<gray>从来不着急。"]
+    stats: {speed: -0.05}
+    conflicts: [vif]
+  chetif:
+    name: "<red>瘦弱"
+    rarity: COMMON
+    kind: NEGATIVE
+    description: ["<gray>没什么肌肉。"]
+    stats: {melee-damage: 0.93}
+    conflicts: [costaud]
+  glouton:
+    name: "<red>贪吃"
+    rarity: COMMON
+    kind: NEGATIVE
+    description: ["<gray>总是饿。"]
+    flaws:
+      - type: HUNGER
+        multiplier: 1.3
+        description: "饥饿加快 30%"
+  hemophile:
+    name: "<red>凝血不良"
+    rarity: UNCOMMON
+    kind: NEGATIVE
+    description: ["<gray>伤口难愈合。"]
+    flaws:
+      - type: HEALING_REDUCTION
+        multiplier: 0.8
+        description: "受到的治疗 -20%"
+  vertige:
+    name: "<red>恐高"
+    rarity: UNCOMMON
+    kind: NEGATIVE
+    description: ["<gray>一到高处就发怵。"]
+    flaws:
+      - type: DAMAGE_TAKEN
+        causes: [FALL]
+        multiplier: 1.5
+        description: "摔落伤害 +50%"
+
+  # ─────────── Mixed ───────────
+  berserk_ne:
+    name: "<gold>莽撞"
+    rarity: UNCOMMON
+    kind: MIXED
+    description: ["<gray>出手重，忘了防守。"]
+    stats: {melee-damage: 1.1, damage-taken: 1.08}
+  insomniaque:
+    name: "<gold>失眠"
+    rarity: RARE
+    kind: MIXED
+    description: ["<gray>能在黑暗里看清，但总是累。"]
+    effects: ["night_vision:1"]
+    stats: {mana-regen: -0.3}
+  sang_froid:
+    name: "<gold>冷血"
+    rarity: RARE
+    kind: MIXED
+    description: ["<gray>精准，却很疏离。"]
+    stats: {crit-chance: 0.08, health: -2}
+
+  # ─────────── Unique (a single player on the whole server) ───────────
+  elu_des_dieux:
+    name: "<gold><bold>神眷之人"
+    rarity: UNIQUE
+    kind: POSITIVE
+    description:
+      - "<gray>诸神的目光落在了你身上。"
+      - "<gold>这个特质全服只有一人能拥有。"
+    stats: {health: 8, magic-damage: 1.15, mana: 50, mana-regen: 1}
+    effects: ["regeneration:1"]
+  maitre_d_armes:
+    name: "<gold><bold>传奇兵器大师"
+    rarity: UNIQUE
+    kind: POSITIVE
+    description:
+      - "<gray>没有哪种兵器难得倒你。"
+      - "<gold>这个特质全服只有一人能拥有。"
+    stats: {melee-damage: 1.15, ranged-damage: 1.15, crit-chance: 0.1, attack-speed: 0.1}
+  maudit_immortel:
+    name: "<dark_purple><bold>受诅的不死者"
+    rarity: UNIQUE
+    kind: MIXED
+    description:
+      - "<gray>古老的诅咒：死亡不肯收你。"
+      - "<gold>这个特质全服只有一人能拥有。"
+    stats: {health: 14, damage-taken: 0.85}
+    flaws:
+      - type: SUNLIGHT_WEAKNESS
+        description: "正午阳光下变弱"
+      - type: HEALING_REDUCTION
+        multiplier: 0.5
+        description: "受到的治疗 -50%"

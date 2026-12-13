@@ -1,0 +1,141 @@
+# ╔══════════════════════════════════════════════╗
+# ║         Classes and Magie - gems.yml         ║
+# ╚══════════════════════════════════════════════╝
+# Gems are found RAW by miners, then CUT by a jeweler at the stonecutter
+# (right click with a raw gem in hand). Cutting gives a rarity and a purity that multiply its stats.
+# A cut gem is socketed into a FORGED item that has a free socket (see forge.yml → sockets):
+# pick up the gem with the mouse and click the item. A socketed gem is permanent.
+# Rarity ids (COMMUNE, RAFFINEE…) and gem ids are internal: only the names are shown in game.
+
+# Name of a raw gem (<gem> = gem name)
+raw-name: "<gray>未琢的<gem>"
+# Suffix added to item-model for the raw look (e.g. "mypack:gems/ruby" + "_raw"), empty = same model
+raw-model-suffix: ""
+
+# Gem cutting
+refining:
+  # Workshop block and allowed jobs (empty = everyone)
+  station: STONECUTTER
+  jobs: [joaillier]
+  # Purity (%) = random between min and max, + per-level × job level, capped at 100
+  purity:
+    min: 35
+    max: 80
+    per-level: 0.8
+  # Stat multiplier = rarity power × (purity-min-factor + (1 - purity-min-factor) × purity)
+  # e.g. Rare (1.3) at 50% purity: 1.3 × 0.75 = ×0.98 · Perfect at 100%: ×2.0
+  purity-min-factor: 0.5
+  # Rarities always at 100% purity
+  always-pure: [PARFAITE]
+  rarities:
+    COMMUNE:
+      name: "<white>普通"
+      color: "<white>"
+      weight: 100
+      weight-per-level: -1.8
+      min-weight: 15
+      power: 0.8
+    RAFFINEE:
+      name: "<green>精琢"
+      color: "<green>"
+      weight: 35
+      weight-per-level: 0.3
+      power: 1.0
+    RARE:
+      name: "<aqua>稀有"
+      color: "<aqua>"
+      weight: 8
+      weight-per-level: 0.6
+      min-job-level: 5
+      power: 1.3
+    EPIQUE:
+      name: "<light_purple>史诗"
+      color: "<light_purple>"
+      weight: 2
+      weight-per-level: 0.35
+      min-job-level: 15
+      power: 1.6
+    LEGENDAIRE:
+      name: "<gold>传说"
+      color: "<gold>"
+      weight: 0.3
+      weight-per-level: 0.12
+      min-job-level: 25
+      power: 1.8
+    PARFAITE:
+      name: "<gold><bold>无瑕</bold>"
+      color: "<gold>"
+      weight: 0.05
+      weight-per-level: 0.03
+      min-job-level: 35
+      power: 2.0
+
+# Socketing: jobs allowed to socket a cut gem (empty = everyone)
+socketing:
+  jobs: [joaillier]
+
+socket-empty: "<dark_gray>◇ 空宝石槽"
+socket-filled: "<white>◆ "
+
+# Raw gems found while mining (blocks not placed by a player)
+drops:
+  # Jobs that can find them (empty = everyone)
+  jobs: [mineur]
+  targets: ["*_ORE", "ANCIENT_DEBRIS"]
+  # Chance per block = base-chance + chance-per-job-level × job level
+  base-chance: 0.01
+  chance-per-job-level: 0.001
+
+# applies-to: WEAPON (melee weapons), RANGED (bows, crossbows, tridents), ARMOR (armor, shield)
+# weight: relative chance of being found · stats: same keys as classes.yml
+# material / item-model: look (item-model for your resource pack)
+gems:
+  rubis:
+    name: "<red>红宝石"
+    material: RED_DYE
+    weight: 30
+    description: ["<gray>一块血红的石头。"]
+    applies-to: [WEAPON]
+    stats: {melee-damage: 1.04}
+  saphir:
+    name: "<blue>蓝宝石"
+    material: LAPIS_LAZULI
+    weight: 30
+    description: ["<gray>浸透了魔力。"]
+    applies-to: [WEAPON, ARMOR]
+    stats: {magic-damage: 1.04, mana: 10}
+  emeraude:
+    name: "<green>翡翠"
+    material: EMERALD
+    weight: 25
+    description: ["<gray>涌动着生机。"]
+    applies-to: [ARMOR]
+    stats: {health: 2}
+  topaze:
+    name: "<yellow>黄玉"
+    material: GOLD_NUGGET
+    weight: 25
+    description: ["<gray>能把攻击引向要害。"]
+    applies-to: [WEAPON, RANGED]
+    stats: {crit-chance: 0.03}
+  onyx:
+    name: "<dark_gray>黑曜玉"
+    material: COAL
+    weight: 20
+    description: ["<gray>硬如磐石。"]
+    applies-to: [ARMOR]
+    stats: {damage-taken: 0.97, armor: 0.5}
+  oeil_de_faucon:
+    name: "<gold>鹰眼石"
+    material: RAW_GOLD
+    weight: 15
+    description: ["<gray>射手专用。"]
+    applies-to: [RANGED]
+    stats: {ranged-damage: 1.05}
+  diamant_pur:
+    name: "<aqua><bold>纯净钻石"
+    material: DIAMOND
+    weight: 4
+    description: ["<gray>毫无瑕疵，极为罕见。"]
+    applies-to: [WEAPON, RANGED, ARMOR]
+    stats: {melee-damage: 1.03, ranged-damage: 1.03, magic-damage: 1.03, health: 2}
