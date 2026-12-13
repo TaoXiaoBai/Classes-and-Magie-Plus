@@ -1,12 +1,8 @@
 name: Wiki
 
 # Publishes docs/wiki to the repository's GitHub wiki on every change on main.
+# Classes and Magie+: run by hand once the repository wiki is enabled.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "docs/wiki/**"
-      - ".github/workflows/publish-wiki.yml"
   workflow_dispatch:
 
 permissions:

@@ -9,9 +9,8 @@ name: Release
 #  - the compiled .jar is attached to the release
 # Add [skip release] to the commit message to publish nothing.
 
+# Classes and Magie+: releases are published by hand (Actions -> Release -> Run workflow), not on every push.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
