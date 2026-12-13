@@ -56,7 +56,11 @@ public final class GroupeCommand implements TabExecutor {
         }
         if (args.length == 0) {
             if (plugin.parties().get(player) == null) {
-                new PartyCreateGui(plugin, player).open();
+                if (plugin.parties().rulesLocked()) {
+                    plugin.messages().sendList(player, "party.help");
+                } else {
+                    new PartyCreateGui(plugin, player).open();
+                }
             } else {
                 info(player);
             }
@@ -65,6 +69,10 @@ public final class GroupeCommand implements TabExecutor {
         String sub = args[0].toLowerCase(Locale.ROOT);
         switch (sub) {
             case "creer", "create" -> {
+                if (plugin.parties().rulesLocked()) {
+                    plugin.parties().createDefault(player);
+                    return true;
+                }
                 if (args.length == 1) {
                     new PartyCreateGui(plugin, player).open();
                     return true;
@@ -132,6 +140,9 @@ public final class GroupeCommand implements TabExecutor {
             Player p = Bukkit.getPlayer(uuid);
             String name = p != null ? p.getName() : Bukkit.getOfflinePlayer(uuid).getName();
             String hp = "";
+            if (p == null && plugin.parties().isAway(uuid)) {
+                hp = " " + plugin.messages().raw("party.info-away");
+            }
             if (p != null) {
                 var max = p.getAttribute(Attribute.MAX_HEALTH);
                 hp = " <red>" + (int) Math.ceil(p.getHealth()) + "/" + (max == null ? 20 : (int) max.getValue()) + "❤";
@@ -156,7 +167,7 @@ public final class GroupeCommand implements TabExecutor {
                     : List.of("create", "invite", "accept", "deny", "leave", "kick", "lead", "disband", "info", "chat"));
         } else if (args.length == 2) {
             switch (args[0].toLowerCase(Locale.ROOT)) {
-                case "creer", "create" -> options.addAll(fr.cykalos.cykclasses.config.ConfigFiles.french() ? List.of("partage", "egal") : List.of("shared", "equal"));
+                case "creer", "create" -> { if (!plugin.parties().rulesLocked()) options.addAll(fr.cykalos.cykclasses.config.ConfigFiles.french() ? List.of("partage", "egal") : List.of("shared", "equal")); }
                 case "inviter", "invite", "accepter", "accept", "refuser", "deny", "expulser", "kick", "chef", "lead" ->
                         Bukkit.getOnlinePlayers().forEach(p -> options.add(p.getName()));
                 default -> {

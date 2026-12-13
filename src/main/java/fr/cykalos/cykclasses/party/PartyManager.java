@@ -30,6 +30,8 @@ public final class PartyManager {
     private final Map<UUID, Party> byPlayer = new java.util.concurrent.ConcurrentHashMap<>();
     /** invitee -> (party -> invitation) */
     private final Map<UUID, Map<UUID, Invite>> invites = new HashMap<>();
+    /** Members who logged out but are kept in their party for a while (uuid -> logout time). */
+    private final Map<UUID, Long> offlineSince = new java.util.concurrent.ConcurrentHashMap<>();
 
     public PartyManager(CykClasses plugin) {
         this.plugin = plugin;
@@ -61,6 +63,29 @@ public final class PartyManager {
         return Math.max(2, plugin.getConfig().getInt("party.max-size", 5));
     }
 
+    /** Rules locked by the server: /party create uses the configured defaults, no rules menu. */
+    public boolean rulesLocked() {
+        return plugin.getConfig().getBoolean("party.lock-rules", false);
+    }
+
+    public Party.XpMode defaultMode() {
+        return "EQUAL".equalsIgnoreCase(plugin.getConfig().getString("party.default-xp-mode", "SHARED"))
+                ? Party.XpMode.EQUAL : Party.XpMode.SHARED;
+    }
+
+    public boolean defaultFriendlyFire() {
+        return plugin.getConfig().getBoolean("party.default-friendly-fire", true);
+    }
+
+    /** True while the member is logged out but still kept in the party. */
+    public boolean isAway(UUID uuid) {
+        return offlineSince.containsKey(uuid);
+    }
+
+    private long graceMillis() {
+        return Math.max(0, plugin.getConfig().getLong("party.offline-grace-minutes", 10)) * 60_000L;
+    }
+
     // ------------------------------------------------------------ Actions
 
     public Party create(Player leader, Party.XpMode mode, boolean friendlyFire) {
@@ -73,7 +98,13 @@ public final class PartyManager {
         plugin.messages().send(leader, "party.created",
                 Text.ph("xp_mode", modeName(mode)), Text.ph("friendly_fire", ffName(friendlyFire)));
         plugin.hud().refreshPartyBoard(party);
+        fireChange(party);
         return party;
+    }
+
+    /** /party create with the server's locked rules. */
+    public Party createDefault(Player leader) {
+        return create(leader, defaultMode(), defaultFriendlyFire());
     }
 
     public void invite(Player inviter, Player target) {
@@ -139,6 +170,7 @@ public final class PartyManager {
         byPlayer.put(player.getUniqueId(), party);
         broadcast(party, "party.joined", Text.ph("player", player.getName()));
         plugin.hud().refreshPartyBoard(party);
+        fireChange(party);
     }
 
     public void deny(Player player, String inviterName) {
@@ -237,6 +269,7 @@ public final class PartyManager {
         party.setLeader(target);
         broadcast(party, "party.new-leader", Text.ph("player", targetName));
         plugin.hud().refreshPartyBoard(party);
+        fireChange(party);
     }
 
     public void disband(Player leader) {
@@ -256,6 +289,7 @@ public final class PartyManager {
         broadcast(party, "party.disbanded");
         for (UUID uuid : new ArrayList<>(party.members())) {
             byPlayer.remove(uuid);
+            offlineSince.remove(uuid);
             var prof = plugin.profiles().getIfLoaded(uuid);
             if (prof != null) {
                 prof.setPartyChat(false);
@@ -265,6 +299,7 @@ public final class PartyManager {
                 plugin.hud().removePartyBoard(p);
             }
         }
+        fireDisband(party);
     }
 
     public void chat(Player sender, String message) {
@@ -292,8 +327,65 @@ public final class PartyManager {
     public void onQuit(Player player) {
         invites.remove(player.getUniqueId());
         Party party = get(player);
-        if (party != null) {
+        if (party == null) {
+            return;
+        }
+        if (graceMillis() <= 0) {
             removeMember(party, player.getUniqueId(), "party.left", player.getName());
+            return;
+        }
+        // Kept in the party for a while: a crash or a short disconnect does not break the group.
+        offlineSince.put(player.getUniqueId(), System.currentTimeMillis());
+        var prof = plugin.profiles().getIfLoaded(player.getUniqueId());
+        if (prof != null) {
+            prof.setPartyChat(false);
+        }
+        if (party.isLeader(player.getUniqueId())) {
+            for (UUID uuid : party.members()) {
+                Player np = Bukkit.getPlayer(uuid);
+                if (np != null && np.isOnline() && !np.equals(player)) {
+                    party.setLeader(uuid);
+                    broadcastExcept(party, player, "party.new-leader", Text.ph("player", np.getName()));
+                    break;
+                }
+            }
+        }
+        broadcastExcept(party, player, "party.member-away", Text.ph("player", player.getName()),
+                Text.ph("minutes", graceMillis() / 60_000L));
+        plugin.hud().refreshPartyBoard(party);
+        fireChange(party);
+    }
+
+    /** A member kept in the party comes back. */
+    public void onJoin(Player player) {
+        if (offlineSince.remove(player.getUniqueId()) == null) {
+            return;
+        }
+        Party party = get(player);
+        if (party == null) {
+            return;
+        }
+        broadcastExcept(party, player, "party.member-back", Text.ph("player", player.getName()));
+        plugin.messages().send(player, "party.back-self", Text.ph("size", party.size()));
+        plugin.hud().refreshPartyBoard(party);
+        fireChange(party);
+    }
+
+    /** Members away for longer than the grace period leave their party. */
+    public void tickAway() {
+        long grace = graceMillis();
+        long now = System.currentTimeMillis();
+        for (Map.Entry<UUID, Long> e : new ArrayList<>(offlineSince.entrySet())) {
+            if (now - e.getValue() < grace) {
+                continue;
+            }
+            UUID uuid = e.getKey();
+            offlineSince.remove(uuid);
+            Party party = byPlayer.get(uuid);
+            if (party != null) {
+                String n = Bukkit.getOfflinePlayer(uuid).getName();
+                removeMember(party, uuid, "party.left", n == null ? "?" : n);
+            }
         }
     }
 
@@ -303,13 +395,16 @@ public final class PartyManager {
                 plugin.hud().removePartyBoard(p);
             }
         }
+        // No hook here: on shutdown the other plugins may already be gone; server scripts reset parties on start.
         byPlayer.clear();
         invites.clear();
+        offlineSince.clear();
     }
 
     private void removeMember(Party party, UUID uuid, String messageKey, String name) {
         party.remove(uuid);
         byPlayer.remove(uuid);
+        offlineSince.remove(uuid);
         var prof = plugin.profiles().getIfLoaded(uuid);
         if (prof != null) {
             prof.setPartyChat(false);
@@ -323,16 +418,80 @@ public final class PartyManager {
             return;
         }
         if (party.size() == 0) {
+            fireDisband(party);
             return;
         }
         broadcast(party, messageKey, Text.ph("player", name));
         if (party.isLeader(uuid)) {
+            // Prefer a member who is online (others may be away, kept by the grace period)
             UUID next = party.members().iterator().next();
+            for (UUID m : party.members()) {
+                Player op = Bukkit.getPlayer(m);
+                if (op != null && op.isOnline()) {
+                    next = m;
+                    break;
+                }
+            }
             party.setLeader(next);
             Player np = Bukkit.getPlayer(next);
-            broadcast(party, "party.new-leader", Text.ph("player", np != null ? np.getName() : "?"));
+            String nn = np != null ? np.getName() : Bukkit.getOfflinePlayer(next).getName();
+            broadcast(party, "party.new-leader", Text.ph("player", nn != null ? nn : "?"));
         }
         plugin.hud().refreshPartyBoard(party);
+        fireChange(party);
+    }
+
+    // ------------------------------------------------------------ Hooks (server integration)
+
+    /** Runs party.hooks.on-change as the console (e.g. a script that mirrors the party elsewhere). */
+    private void fireChange(Party party) {
+        runHook("party.hooks.on-change", party);
+    }
+
+    private void fireDisband(Party party) {
+        runHook("party.hooks.on-disband", party);
+    }
+
+    private void runHook(String path, Party party) {
+        String cmd = plugin.getConfig().getString(path, "");
+        if (cmd == null || cmd.isBlank()) {
+            return;
+        }
+        StringBuilder all = new StringBuilder();
+        StringBuilder online = new StringBuilder();
+        for (UUID uuid : party.members()) {
+            all.append(all.length() == 0 ? "" : ",").append(uuid);
+            Player p = Bukkit.getPlayer(uuid);
+            if (p != null && p.isOnline() && !isAway(uuid)) {
+                online.append(online.length() == 0 ? "" : ",").append(uuid);
+            }
+        }
+        String line = cmd.replace("<party>", party.id().toString())
+                .replace("<leader>", party.leader().toString())
+                .replace("<members>", all.length() == 0 ? "-" : all.toString())
+                .replace("<online>", online.length() == 0 ? "-" : online.toString());
+        Runnable run = () -> {
+            try {
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), line);
+            } catch (Exception ex) {
+                plugin.getLogger().warning("party hook failed (" + path + "): " + ex.getMessage());
+            }
+        };
+        // Called from onDisable too: no scheduler then, run now.
+        if (Bukkit.isPrimaryThread() || !plugin.isEnabled()) {
+            run.run();
+        } else {
+            Bukkit.getScheduler().runTask(plugin, run);
+        }
+    }
+
+    private void broadcastExcept(Party party, Player except, String key,
+                                 net.kyori.adventure.text.minimessage.tag.resolver.TagResolver... resolvers) {
+        for (Player p : party.onlineMembers()) {
+            if (!p.equals(except)) {
+                plugin.messages().send(p, key, resolvers);
+            }
+        }
     }
 
     private UUID memberByName(Party party, String name) {

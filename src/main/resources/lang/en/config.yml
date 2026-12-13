@@ -120,6 +120,15 @@ party:
   # Default values offered in the creation menu (SHARED or EQUAL)
   default-xp-mode: SHARED
   default-friendly-fire: true
+  # Rules set by the server: /party create uses the two values above, no rules menu
+  lock-rules: false
+  # Minutes a member who logs out stays in the party (0 = leaves at once)
+  offline-grace-minutes: 10
+  # Console commands run when a party changes (empty = none). Placeholders: <party> party id, <leader> leader UUID,
+  # <members> all member UUIDs (comma separated), <online> online member UUIDs. Lets server scripts mirror parties.
+  hooks:
+    on-change: ""
+    on-disband: ""
 
 # MythicMobs (if installed)
 mythicmobs:

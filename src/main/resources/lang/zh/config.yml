@@ -112,7 +112,7 @@ casting:
 
 # Parties
 party:
-  max-size: 5
+  max-size: 4
   invite-timeout-seconds: 60
   # Can members (not only the leader) invite?
   members-can-invite: false
@@ -124,7 +124,16 @@ party:
   shared-bonus-per-member: 0.1
   # Default values offered in the creation menu (SHARED or EQUAL)
   default-xp-mode: SHARED
-  default-friendly-fire: true
+  default-friendly-fire: false
+  # 规则由服务器定：/party create 直接按上面两项建队，不弹规则菜单
+  lock-rules: true
+  # 队员下线后保留几分钟（这段时间内回来还在队里；0 = 一下线就离队）
+  offline-grace-minutes: 10
+  # 队伍变动时以控制台身份执行的命令（留空 = 不执行）。可用：<party> 队伍编号，<leader> 队长 UUID，
+  # <members> 全部成员 UUID（逗号分隔），<online> 在线成员 UUID。服务器脚本可以据此同步队伍（例如 Denizen 写 flag）。
+  hooks:
+    on-change: ""
+    on-disband: ""
 
 # MythicMobs (if installed)
 mythicmobs:

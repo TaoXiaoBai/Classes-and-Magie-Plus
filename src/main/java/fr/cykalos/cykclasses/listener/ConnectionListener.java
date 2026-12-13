@@ -53,6 +53,12 @@ public final class ConnectionListener implements Listener {
         }
         profile.setName(player.getName());
         plugin.profiles().put(profile);
+        // Back within the party grace period: still in the party (after the profile is in place).
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (player.isOnline()) {
+                plugin.parties().onJoin(player);
+            }
+        });
         plugin.skillBar().recover(player);
         plugin.stats().apply(player);
 

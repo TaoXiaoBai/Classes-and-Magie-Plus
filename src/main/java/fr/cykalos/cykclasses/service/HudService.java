@@ -211,6 +211,7 @@ public final class HudService {
                 refreshSidebar(p);
             }
             plugin.parties().tickInvites();
+            plugin.parties().tickAway();
         }
     }
 
