@@ -62,6 +62,12 @@ public final class GearService {
     private YamlConfiguration forge;
     private YamlConfiguration gems;
     private final Map<String, List<Pattern>> crafters = new HashMap<>();
+    private CrafterSource crafterSource = CrafterSource.CAM;
+    private final Map<String, List<Pattern>> jobsCrafters = new LinkedHashMap<>();
+    private double jobsLevelScale = 0.2;
+    private int jobsMaxForgeLevel = 50;
+    private List<Pattern> anyoneTargets = List.of();
+    private int anyoneLevel = 0;
     private final List<Rarity> rarities = new ArrayList<>();
     private final Map<String, UniqueTemplate> uniques = new LinkedHashMap<>();
     private final Map<String, Gem> gemDefs = new LinkedHashMap<>();
@@ -93,7 +99,7 @@ public final class GearService {
         // Keys added in a new version: the plugin's default values.
         // Lists (gems, rarities, unique items…) are only filled when they are missing.
         fr.cykalos.cykclasses.config.ConfigDefaults.fill(plugin, y, fr.cykalos.cykclasses.config.ConfigFiles.resource(name), java.util.Set.of(
-                "gems", "uniques", "rarities", "refining.rarities", "crafters", "stat-pool",
+                "gems", "uniques", "rarities", "refining.rarities", "crafters", "jobs-plugin.crafters", "anyone.targets", "stat-pool",
                 "refining.always-pure", "drops.targets", "drops.jobs", "refining.jobs"));
         return y;
     }
@@ -118,6 +124,26 @@ public final class GearService {
             for (String job : cs.getKeys(false)) {
                 crafters.put(job.toLowerCase(Locale.ROOT), patterns(cs.getStringList(job + ".targets")));
             }
+        }
+        String src = forge.getString("crafter-source", "cam").toLowerCase(Locale.ROOT).replace('_', '-');
+        crafterSource = switch (src) {
+            case "jobs-plugin", "jobs" -> CrafterSource.JOBS_PLUGIN;
+            case "anyone", "all" -> CrafterSource.ANYONE;
+            default -> CrafterSource.CAM;
+        };
+        jobsCrafters.clear();
+        ConfigurationSection jc = forge.getConfigurationSection("jobs-plugin.crafters");
+        if (jc != null) {
+            for (String job : jc.getKeys(false)) {
+                jobsCrafters.put(job.toLowerCase(Locale.ROOT), patterns(jc.getStringList(job + ".targets")));
+            }
+        }
+        jobsLevelScale = forge.getDouble("jobs-plugin.level-scale", 0.2);
+        jobsMaxForgeLevel = forge.getInt("jobs-plugin.max-forge-level", 50);
+        anyoneTargets = patterns(forge.getStringList("anyone.targets"));
+        anyoneLevel = forge.getInt("anyone.level", 0);
+        if (crafterSource == CrafterSource.JOBS_PLUGIN && plugin.jobsReborn() == null) {
+            plugin.getLogger().warning("forge.yml: crafter-source is jobs-plugin but the Jobs plugin is not available: no quality items.");
         }
         ConfigurationSection rs = forge.getConfigurationSection("rarities");
         if (rs != null) {
@@ -299,12 +325,15 @@ public final class GearService {
         return Category.WEAPON;
     }
 
-    /** Does the player's job craft this item with a quality? */
+    /** Does the player's job craft this item with a quality? (this plugin's own jobs, crafters section) */
     public boolean isQualityCraft(String jobId, Material result) {
         if (jobId == null) {
             return false;
         }
-        List<Pattern> targets = crafters.get(jobId);
+        return matchesAny(crafters.get(jobId), result);
+    }
+
+    private static boolean matchesAny(List<Pattern> targets, Material result) {
         if (targets == null) {
             return false;
         }
@@ -314,6 +343,54 @@ public final class GearService {
             }
         }
         return false;
+    }
+
+    /** Who crafts quality items (forge.yml → crafter-source). */
+    public enum CrafterSource { CAM, JOBS_PLUGIN, ANYONE }
+
+    public CrafterSource crafterSource() {
+        return crafterSource;
+    }
+
+    /**
+     * Forge level used to roll the rarity of this craft, or -1 when the craft gets no quality.
+     * <ul>
+     *   <li>{@code cam}: the player's job of this plugin must list the item in {@code crafters}; level = that job level.</li>
+     *   <li>{@code jobs-plugin}: the player must have joined a Jobs Reborn job listed in {@code jobs-plugin.crafters}
+     *       for this item; level = Jobs level × {@code jobs-plugin.level-scale} (rounded down, capped at
+     *       {@code jobs-plugin.max-forge-level}).</li>
+     *   <li>{@code anyone}: every player, items listed in {@code anyone.targets}; level = {@code anyone.level}.</li>
+     * </ul>
+     */
+    public int forgeLevel(Player player, fr.cykalos.cykclasses.data.PlayerProfile profile, Material result) {
+        switch (crafterSource) {
+            case JOBS_PLUGIN -> {
+                var hook = plugin.jobsReborn();
+                if (hook == null) {
+                    return -1;
+                }
+                List<String> jobs = new ArrayList<>();
+                for (Map.Entry<String, List<Pattern>> e : jobsCrafters.entrySet()) {
+                    if (matchesAny(e.getValue(), result)) {
+                        jobs.add(e.getKey());
+                    }
+                }
+                if (jobs.isEmpty()) {
+                    return -1;
+                }
+                int lv = hook.bestLevel(player, jobs);
+                if (lv < 0) {
+                    return -1;
+                }
+                return Math.min(jobsMaxForgeLevel, (int) Math.floor(lv * jobsLevelScale));
+            }
+            case ANYONE -> {
+                return matchesAny(anyoneTargets, result) ? anyoneLevel : -1;
+            }
+            default -> {
+                return isQualityCraft(profile.getJobId(), result) ? plugin.jobs().level(profile) : -1;
+            }
+        }
     }
 
     // ------------------------------------------------------------ Forge

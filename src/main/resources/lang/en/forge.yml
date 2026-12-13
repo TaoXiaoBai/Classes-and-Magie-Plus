@@ -19,6 +19,32 @@ crafters:
   # bowyer:
   #   targets: ["BOW", "CROSSBOW"]
 
+# Who crafts quality items:
+#   cam         : this plugin's own jobs, listed in "crafters" above (default, original behaviour)
+#   jobs-plugin : jobs of the Jobs Reborn plugin, listed in "jobs-plugin.crafters" below (needs Jobs installed).
+#                 Use it when the server already runs Jobs Reborn and this plugin's jobs module is disabled.
+#   anyone      : every player crafts the items of "anyone.targets" with a fixed forge level
+crafter-source: cam
+
+jobs-plugin:
+  # Jobs Reborn job (config key such as Weaponsmith, or full name, any case) → items crafted with a quality
+  crafters:
+    weaponsmith:
+      targets:
+        - "(IRON|GOLDEN|DIAMOND|NETHERITE|CHAINMAIL)_(SWORD|AXE|HELMET|CHESTPLATE|LEGGINGS|BOOTS)"
+        - "SHIELD"
+        - "CROSSBOW"
+        - "BOW"
+        - "MACE"
+  # Forge level = Jobs level × level-scale, rounded down (Jobs levels usually go much higher than 50).
+  # With 0.2, Jobs level 25 gives forge level 5 (RARE possible), 75 → 15 (EPIC), 125 → 25 (LEGENDARY), 150 → 30 (UNIQUE).
+  level-scale: 0.2
+  max-forge-level: 50
+
+anyone:
+  targets: []
+  level: 0
+
 # Rarities, from the most common to the rarest.
 #   weight / weight-per-level / min-weight: relative chance = max(min-weight, weight + weight-per-level × job level)
 #   min-job-level: minimum job level to get it

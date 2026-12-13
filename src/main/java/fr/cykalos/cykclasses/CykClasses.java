@@ -69,6 +69,7 @@ public final class CykClasses extends JavaPlugin {
     private fr.cykalos.cykclasses.quest.QuestService quests;
     private fr.cykalos.cykclasses.title.TitleService titles;
     private MythicHook mythic;
+    private fr.cykalos.cykclasses.hook.JobsRebornHook jobsReborn;
     private ContentRegistry content;
     private CharacterService character;
     private ItemFactory itemFactory;
@@ -229,6 +230,16 @@ public final class CykClasses extends JavaPlugin {
             }
         }
 
+        if (pm.isPluginEnabled("Jobs")) {
+            try {
+                jobsReborn = new fr.cykalos.cykclasses.hook.JobsRebornHook();
+                getLogger().info("Jobs Reborn detected: the forge can use its jobs (forge.yml: crafter-source).");
+            } catch (Throwable t) {
+                jobsReborn = null;
+                getLogger().log(Level.WARNING, "Jobs Reborn integration failed (incompatible version?)", t);
+            }
+        }
+
         // Item plugins (CraftEngine, ExecutableItems...) may load after us.
         Bukkit.getScheduler().runTask(this, () -> itemFactory.init());
 
@@ -345,6 +356,8 @@ public final class CykClasses extends JavaPlugin {
     public fr.cykalos.cykclasses.title.TitleService titles() { return titles; }
     /** @return the MythicMobs bridge, or null if MythicMobs is not installed. */
     public MythicHook mythic() { return mythic; }
+    /** Jobs Reborn bridge, null when the Jobs plugin is absent. */
+    public fr.cykalos.cykclasses.hook.JobsRebornHook jobsReborn() { return jobsReborn; }
     public ContentRegistry content() { return content; }
     public CharacterService character() { return character; }
     public ItemFactory itemFactory() { return itemFactory; }

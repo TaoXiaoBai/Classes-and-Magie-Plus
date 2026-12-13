@@ -72,7 +72,11 @@ public final class GearListener implements Listener {
             return;
         }
         PlayerProfile p = plugin.profiles().get(player);
-        if (!plugin.modules().forge() || !plugin.gear().isQualityCraft(p.getJobId(), current.getType())) {
+        if (!plugin.modules().forge()) {
+            return;
+        }
+        int forgeLevel = plugin.gear().forgeLevel(player, p, current.getType());
+        if (forgeLevel < 0) {
             return;
         }
         if (e.isShiftClick() || e.getClick() == ClickType.NUMBER_KEY || e.getClick() == ClickType.DROP
@@ -87,8 +91,9 @@ public final class GearListener implements Listener {
             plugin.messages().send(player, "forge.empty-cursor");
             return;
         }
-        var bonus = plugin.jobs().bonus(p, current.getType().name());
-        ItemStack forged = plugin.gear().forge(current.clone(), player, plugin.jobs().level(p) + bonus.rarityLevels(), null, bonus.power());
+        var bonus = plugin.gear().crafterSource() == GearService.CrafterSource.CAM
+                ? plugin.jobs().bonus(p, current.getType().name()) : fr.cykalos.cykclasses.content.Job.BonusTotal.NONE;
+        ItemStack forged = plugin.gear().forge(current.clone(), player, forgeLevel + bonus.rarityLevels(), null, bonus.power());
         e.setCurrentItem(forged);
         player.playSound(Sound.sound(Key.key("block.anvil.use"), Sound.Source.PLAYER, 0.6f, 1.2f));
     }

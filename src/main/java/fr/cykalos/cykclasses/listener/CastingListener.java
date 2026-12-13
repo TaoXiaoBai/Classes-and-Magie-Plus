@@ -115,7 +115,13 @@ public final class CastingListener implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
+    /**
+     * MONITOR, not LOWEST: other plugins (death insurance, graves, scripts…) may switch keepInventory
+     * on or off at any normal priority. Reading it here gives the final decision, so with keepInventory
+     * the original hotbar is put back in the inventory and nothing of slots 1-8 is lost; without it the
+     * original items are added to the drops. Changes to the drop list made at MONITOR are still honoured.
+     */
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onDeath(PlayerDeathEvent event) {
         bar().handleDeath(event.getPlayer(), event.getDrops(), event.getKeepInventory());
     }
