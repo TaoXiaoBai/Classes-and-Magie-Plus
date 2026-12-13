@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        paper: ['26.1.2.build.+', '26.2.build.+']
+        paper: ['26.1.2.build.+', '26.2.build.+', '26.3.build.+']
     steps:
       - uses: actions/checkout@v5
 
@@ -42,10 +42,10 @@ jobs:
           echo "::notice::$JAR $(du -h "$JAR" | cut -f1) - $(unzip -l "$JAR" | tail -1) - uniitem: $(unzip -l "$JAR" | grep -c 'libs/uniitem')"
 
       - name: Démarrage d'un serveur Paper (test)
-        if: matrix.paper == '26.2.build.+'
+        if: matrix.paper == '26.3.build.+'
         run: |
           JAR=$(ls build/libs/*.jar | grep -v plain | head -1)
-          .github/scripts/smoke-test.sh 26.2 "$JAR"
+          .github/scripts/smoke-test.sh 26.3 "$JAR"
 
       - name: Artefact
         uses: actions/upload-artifact@v4

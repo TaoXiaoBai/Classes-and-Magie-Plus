@@ -1,5 +1,25 @@
-<p align="center"><img src="docs/images/icon.png" width="160" alt="Classes and Magie"></p>
+<p align="center"><img src="docs/images/icon.png" width="160" alt="Classes and Magie+"></p>
 
+# Classes and Magie+
+
+**Classes and Magie+** is a fork of [**Classes and Magie**](https://github.com/Cykalos/Classes_and_Magie) by **Cykalos**, an RPG class plugin for Paper 26.x. It is distributed under the same licence, the **GNU GPL v3** (see [LICENSE](LICENSE)); the original author's copyright, history and credits are kept. The upstream documentation follows below ([Français](README.md) · [English](README.en.md)).
+
+This fork is maintained for a Paper **26.3** server that already runs **AuraSkills**, **Jobs Reborn**, **CMI** and **MythicMobs**. Its changes make the plugin coexist with them:
+
+| Area | Change |
+|---|---|
+| Death | The skill bar restores the real hotbar at `MONITOR` priority and reads the final `keepInventory`, so items are no longer lost when another plugin keeps the inventory on death. |
+| Forge | `forge.yml` → `crafter-source`: `cam` (original), `jobs-plugin` (Jobs Reborn jobs, level × `level-scale`) or `anyone`. The Jobs Reborn hook is created before the forge loads. |
+| Commands | Attribute points: `/attributs` (alias `/cstats`) and `/class stats` — `/stats` is left to AuraSkills/CMI. Skill tree: `/class tree` (alias `/ctree`) — `/tree` is left to CMI. Casting: `/cast` — `/skill` is left to AuraSkills. `/job` and `/jobs` are left to Jobs Reborn (`/metier` keeps working). |
+| HUD | `hud.only-while-casting`: the mana action bar is only shown in skill mode, so other plugins' action bar messages are not overwritten. |
+| Skill mode | `casting.ignore-while-sneaking`: sneak + F does not enter skill mode (left to menus that open with sneak + swap hands). |
+| Language | `language: zh` — Simplified Chinese default files (English folder names). In Chinese, "class" is translated as 战斗职业 so that 职业 stays free for Jobs Reborn jobs. |
+| zh defaults | Races, traits, weaknesses, jobs, gems, kits, item restrictions, quests and titles disabled; chat format off; class selection not forced; forge uses Jobs Reborn's weaponsmith; MythicMobs XP for the server's mobs; health per level and attribute values lowered to stack with AuraSkills. |
+| Build | `-PmythicJar=<path>` compiles against a local MythicMobs jar; `plus-build.yml` compiles on Paper 26.3 and uploads the jar. |
+
+Build: `./gradlew shadowJar "-PpaperVersion=26.3.build.+"` (JDK 25) → `build/libs/Classes_and_Magie-<version>.jar`.
+
+---
 # Classes and Magie
 
 🇫🇷 Français · [🇬🇧 English](README.en.md)
