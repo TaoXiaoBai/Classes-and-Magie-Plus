@@ -352,6 +352,74 @@ public final class ClasseCommand implements TabExecutor {
                 target.getInventory().addItem(stack);
                 plugin.messages().send(sender, "admin-done");
             }
+            case "gear" -> {
+                // Classes and Magie+: /classe admin gear <player> <hand|head|chest|legs|feet|offhand|<index>> <forge <rarity>|loot <rarity>|reroll|socket|plus <n>|req <n>|refresh|stats>
+                // Called by the town scripts (Denizen) for MythicMobs gear: quality, reroll, upgrade level, required tier.
+                if (args.length < 5) {
+                    plugin.messages().sendList(sender, "admin-help");
+                    return;
+                }
+                String op = args[4].toLowerCase(Locale.ROOT);
+                if (op.equals("stats")) {
+                    // recalculates the player's stats (after a rank permission changed)
+                    plugin.stats().apply(target);
+                    sender.sendMessage("GEAR_OK stats");
+                    return;
+                }
+                // slot: hand|head|chest|legs|feet|offhand, or a number = inventory index (0-8 hotbar, 9-35 backpack)
+                int index = parseInt(args, 3, -1);
+                org.bukkit.inventory.EquipmentSlot slot = switch (args[3].toLowerCase(Locale.ROOT)) {
+                    case "head" -> org.bukkit.inventory.EquipmentSlot.HEAD;
+                    case "chest" -> org.bukkit.inventory.EquipmentSlot.CHEST;
+                    case "legs" -> org.bukkit.inventory.EquipmentSlot.LEGS;
+                    case "feet" -> org.bukkit.inventory.EquipmentSlot.FEET;
+                    case "offhand" -> org.bukkit.inventory.EquipmentSlot.OFF_HAND;
+                    default -> org.bukkit.inventory.EquipmentSlot.HAND;
+                };
+                var item = index >= 0 ? target.getInventory().getItem(index) : target.getInventory().getItem(slot);
+                if (item == null || item.getType().isAir()) {
+                    sender.sendMessage("GEAR_FAIL empty");
+                    return;
+                }
+                boolean ok = true;
+                switch (op) {
+                    case "forge", "loot" -> {
+                        if (args.length < 6) {
+                            sender.sendMessage("GEAR_FAIL rarity");
+                            return;
+                        }
+                        item = plugin.gear().forge(item, target, plugin.jobs().level(profile), args[5]);
+                        if (op.equals("loot")) {
+                            plugin.gear().clearCrafter(item);
+                        }
+                        ok = plugin.gear().isGear(item);
+                    }
+                    case "reroll" -> ok = plugin.gear().reroll(item);
+                    case "socket" -> {
+                        // the cut gem is in the off hand; one is used up when it fits
+                        var gemStack = target.getInventory().getItemInOffHand();
+                        var res = plugin.gear().socket(item, gemStack.asOne());
+                        ok = res == fr.cykalos.cykclasses.service.GearService.SocketResult.OK;
+                        if (ok) {
+                            gemStack.setAmount(gemStack.getAmount() - 1);
+                            target.getInventory().setItemInOffHand(gemStack.getAmount() > 0 ? gemStack : null);
+                        } else {
+                            op = "socket " + res.name();
+                        }
+                    }
+                    case "plus" -> plugin.gear().setPlus(item, parseInt(args, 5, 0));
+                    case "req" -> plugin.gear().setReq(item, parseInt(args, 5, 0));
+                    case "refresh" -> plugin.gear().refreshLore(item);
+                    default -> ok = false;
+                }
+                if (index >= 0) {
+                    target.getInventory().setItem(index, item);
+                } else {
+                    target.getInventory().setItem(slot, item);
+                }
+                plugin.stats().apply(target);
+                sender.sendMessage(ok ? "GEAR_OK " + op : "GEAR_FAIL " + op);
+            }
             case "forge" -> {
                 // /classe admin forge <player> <rarity>: applies a rarity to the item in hand (testing)
                 var hand = target.getInventory().getItemInMainHand();
@@ -461,7 +529,7 @@ public final class ClasseCommand implements TabExecutor {
                 case "admin" -> {
                     if (sender.hasPermission("cykclasses.admin")) {
                         options.addAll(List.of("setlevel", "addxp", "setclass", "reset", "mana", "reload", "setrace",
-                                "resetrace", "resettraits", "setjob", "addpoints", "resettree", "resetstats", "kit", "forge",
+                                "resetrace", "resettraits", "setjob", "addpoints", "resettree", "resetstats", "kit", "forge", "gear",
                                 "jobxp", "setjoblevel", "resetspec"));
                         options.addAll(fr() ? List.of("gemme", "libererunique", "faiblesse", "quete", "titre")
                                 : List.of("gem", "releaseunique", "weakness", "quest", "title"));

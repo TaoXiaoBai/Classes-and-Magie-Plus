@@ -58,6 +58,11 @@ public final class GearService {
     private final CykClasses plugin;
     private final NamespacedKey kRarity, kStats, kSockets, kGems, kUnique, kUid, kCrafter, kGem;
     private final NamespacedKey kGemRaw, kGemRarity, kGemPurity;
+    // Classes and Magie+: items made by other plugins (MythicMobs…) keep their own name and lore when forged;
+    // the town scripts add an upgrade level (+N) and a required rank tier (stats only count when the player has the permission).
+    private final NamespacedKey kBaseName, kBaseLore, kPlus, kReq;
+    private String reqPermission = "town.rank.tier.<n>";
+    private String plusSuffix = " <gold>+<plus>";
     private final List<Rarity> gemRarities = new ArrayList<>();
     private YamlConfiguration forge;
     private YamlConfiguration gems;
@@ -90,6 +95,10 @@ public final class GearService {
         kGemRaw = new NamespacedKey(plugin, "gem_raw");
         kGemRarity = new NamespacedKey(plugin, "gem_rarity");
         kGemPurity = new NamespacedKey(plugin, "gem_purity");
+        kBaseName = new NamespacedKey(plugin, "gear_base_name");
+        kBaseLore = new NamespacedKey(plugin, "gear_base_lore");
+        kPlus = new NamespacedKey(plugin, "gear_plus");
+        kReq = new NamespacedKey(plugin, "gear_req");
     }
 
     // ------------------------------------------------------------ Chargement
@@ -142,6 +151,8 @@ public final class GearService {
         jobsMaxForgeLevel = forge.getInt("jobs-plugin.max-forge-level", 50);
         anyoneTargets = patterns(forge.getStringList("anyone.targets"));
         anyoneLevel = forge.getInt("anyone.level", 0);
+        reqPermission = forge.getString("requirement-permission", "town.rank.tier.<n>");
+        plusSuffix = forge.getString("plus-suffix", " <gold>+<plus>");
         if (crafterSource == CrafterSource.JOBS_PLUGIN && plugin.jobsReborn() == null) {
             plugin.getLogger().warning("forge.yml: crafter-source is jobs-plugin but the Jobs plugin is not available: no quality items.");
         }
@@ -442,6 +453,7 @@ public final class GearService {
             return item;
         }
         PersistentDataContainer pdc = meta.getPersistentDataContainer();
+        captureBase(meta, pdc);
         if (rarity.id().equals("UNIQUE")) {
             UniqueTemplate tpl = freeUnique(item.getType());
             if (tpl == null) {
@@ -474,6 +486,76 @@ public final class GearService {
         item.setItemMeta(meta);
         refreshLore(item);
         return item;
+    }
+
+    /** Classes and Magie+: remembers the item's own name and lore the first time it is forged. */
+    private void captureBase(ItemMeta meta, PersistentDataContainer pdc) {
+        if (pdc.has(kRarity, PersistentDataType.STRING) || pdc.has(kBaseName, PersistentDataType.STRING) || !meta.hasDisplayName()) {
+            return;
+        }
+        var gson = net.kyori.adventure.text.serializer.gson.GsonComponentSerializer.gson();
+        pdc.set(kBaseName, PersistentDataType.STRING, gson.serialize(meta.displayName()));
+        List<Component> lore = meta.lore();
+        if (lore != null && !lore.isEmpty()) {
+            pdc.set(kBaseLore, PersistentDataType.LIST.strings(), lore.stream().map(gson::serialize).toList());
+        }
+    }
+
+    /** Classes and Magie+: new stats for a forged item, same rarity, sockets and gems kept. False if it cannot be rerolled. */
+    public boolean reroll(ItemStack item) {
+        if (!isGear(item)) {
+            return false;
+        }
+        ItemMeta meta = item.getItemMeta();
+        PersistentDataContainer pdc = meta.getPersistentDataContainer();
+        Rarity rarity = rarityById(pdc.get(kRarity, PersistentDataType.STRING));
+        if (rarity == null || rarity.id().equals("UNIQUE") || pdc.has(kUnique, PersistentDataType.STRING)) {
+            return false;
+        }
+        pdc.set(kStats, PersistentDataType.STRING, encode(rollStats(category(item.getType()), rarity, 0)));
+        item.setItemMeta(meta);
+        refreshLore(item);
+        return true;
+    }
+
+    /** Classes and Magie+: upgrade level shown as a name suffix (+N). */
+    public void setPlus(ItemStack item, int plus) { setInt(item, kPlus, plus); }
+
+    /** Classes and Magie+: required rank tier; below it the item's stats and gems do not count. */
+    public void setReq(ItemStack item, int req) { setInt(item, kReq, req); }
+
+    private void setInt(ItemStack item, NamespacedKey key, int value) {
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
+            return;
+        }
+        if (value <= 0) {
+            meta.getPersistentDataContainer().remove(key);
+        } else {
+            meta.getPersistentDataContainer().set(key, PersistentDataType.INTEGER, value);
+        }
+        item.setItemMeta(meta);
+        refreshLore(item);
+    }
+
+    /** Classes and Magie+: drops the "forged by" line (loot was not forged by the player). */
+    public void clearCrafter(ItemStack item) {
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
+            return;
+        }
+        meta.getPersistentDataContainer().remove(kCrafter);
+        item.setItemMeta(meta);
+        refreshLore(item);
+    }
+
+    /** Classes and Magie+: does the player meet the item's required tier (forge.yml requirement-permission)? */
+    public boolean meetsRequirement(Player player, ItemStack item) {
+        if (item == null || !item.hasItemMeta()) {
+            return true;
+        }
+        int req = item.getItemMeta().getPersistentDataContainer().getOrDefault(kReq, PersistentDataType.INTEGER, 0);
+        return req <= 0 || player.hasPermission(reqPermission.replace("<n>", String.valueOf(req)));
     }
 
     private Rarity rarityById(String id) {
@@ -653,17 +735,17 @@ public final class GearService {
         StatModifier total = new StatModifier();
         PlayerInventory inv = player.getInventory();
         ItemStack hand = inv.getItemInMainHand();
-        if (isGear(hand) && category(hand.getType()) != Category.ARMOR && !isObsoleteUnique(hand)) {
+        if (isGear(hand) && category(hand.getType()) != Category.ARMOR && !isObsoleteUnique(hand) && meetsRequirement(player, hand)) {
             total.add(modifiers(hand));
         }
         for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
             ItemStack it = inv.getItem(slot);
-            if (isGear(it) && !isObsoleteUnique(it)) {
+            if (isGear(it) && !isObsoleteUnique(it) && meetsRequirement(player, it)) {
                 total.add(modifiers(it));
             }
         }
         ItemStack off = inv.getItemInOffHand();
-        if (isGear(off) && off.getType() == Material.SHIELD && !isObsoleteUnique(off)) {
+        if (isGear(off) && off.getType() == Material.SHIELD && !isObsoleteUnique(off) && meetsRequirement(player, off)) {
             total.add(modifiers(off));
         }
         return total;
@@ -697,8 +779,14 @@ public final class GearService {
         String uniqueId = pdc.get(kUnique, PersistentDataType.STRING);
         UniqueTemplate tpl = uniqueId == null ? null : uniques.get(uniqueId);
         String color = rarity == null ? "<white>" : rarity.color();
+        var gson = net.kyori.adventure.text.serializer.gson.GsonComponentSerializer.gson();
+        String baseName = pdc.get(kBaseName, PersistentDataType.STRING);
+        int plus = pdc.getOrDefault(kPlus, PersistentDataType.INTEGER, 0);
         if (tpl != null) {
             meta.displayName(Text.item(tpl.name()));
+        } else if (baseName != null) {
+            Component name = gson.deserialize(baseName);
+            meta.displayName(plus > 0 ? name.append(Text.item(plusSuffix, Text.ph("plus", plus))) : name);
         } else {
             meta.displayName(Text.mm(color).append(Component.translatable(item.getType().translationKey()))
                     .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
@@ -707,6 +795,10 @@ public final class GearService {
         lore.add(Text.item(rarity == null ? rarityId : rarity.label()));
         if (tpl != null) {
             lore.addAll(Text.itemLore(tpl.lore()));
+        }
+        List<String> baseLore = pdc.get(kBaseLore, PersistentDataType.LIST.strings());
+        if (baseLore != null) {
+            baseLore.forEach(s -> lore.add(gson.deserialize(s)));
         }
         String crafter = pdc.get(kCrafter, PersistentDataType.STRING);
         if (crafter != null) {
