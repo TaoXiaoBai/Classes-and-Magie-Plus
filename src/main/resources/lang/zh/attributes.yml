@@ -10,25 +10,25 @@ attributes:
     icon: IRON_SWORD
     description: ["<gray>近战威力。"]
     max: 50
-    per-point: {melee-damage: 1.01}
+    per-point: {melee-damage: 1.005}   # 中古小镇：和 AuraSkills 力量叠加，减半（原 1.01）
   dexterite:
     name: "<green><bold>灵巧"
     icon: BOW
     description: ["<gray>远程准度与暴击。"]
     max: 50
-    per-point: {ranged-damage: 1.01, crit-chance: 0.002}
+    per-point: {ranged-damage: 1.005, crit-chance: 0.002}   # 减半（原 1.01）
   intelligence:
     name: "<light_purple><bold>智识"
     icon: ENCHANTED_BOOK
     description: ["<gray>法术威力与法力上限。"]
     max: 50
-    per-point: {magic-damage: 1.01, mana: 3}
+    per-point: {magic-damage: 1.005, mana: 3}   # 减半（原 1.01）
   vitalite:
     name: "<dark_red><bold>体魄"
     icon: GOLDEN_APPLE
     description: ["<gray>额外生命。"]
     max: 50
-    per-point: {health: 0.5}
+    per-point: {health: 0.2}   # 和 AuraSkills 生命叠加，加满 +10（5 心；原 0.5 = +25）
   sagesse:
     name: "<aqua><bold>心智"
     icon: LAPIS_LAZULI
@@ -46,4 +46,4 @@ attributes:
     icon: IRON_CHESTPLATE
     description: ["<gray>减少所受伤害。"]
     max: 30
-    per-point: {damage-taken: 0.995, armor: 0.1}
+    per-point: {damage-taken: 0.997, armor: 0.1}   # 和 AuraSkills 韧性叠加（原 0.995）

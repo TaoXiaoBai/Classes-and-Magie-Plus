@@ -24,7 +24,8 @@ crafters:
 #   jobs-plugin : jobs of the Jobs Reborn plugin, listed in "jobs-plugin.crafters" below (needs Jobs installed).
 #                 Use it when the server already runs Jobs Reborn and this plugin's jobs module is disabled.
 #   anyone      : every player crafts the items of "anyone.targets" with a fixed forge level
-crafter-source: cam
+# 中古小镇：副业由 Jobs Reborn 负责（本插件的 jobs 模块已关），武器匠锻造出品质装备
+crafter-source: jobs-plugin
 
 jobs-plugin:
   # Jobs Reborn job (config key such as Weaponsmith, or full name, any case) → items crafted with a quality

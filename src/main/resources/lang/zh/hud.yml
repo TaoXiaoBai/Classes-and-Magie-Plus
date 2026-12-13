@@ -103,6 +103,7 @@ party:
   range: 48
 
 # ───────────────────── Party board ─────────────────────
+# 中古小镇：只有组队时才显示队伍侧栏（不组队时侧栏归 TAB）；任务侧栏关掉
 party-board:
   enabled: true
   title: "<gradient:#f5a623:#e8432e><bold>队伍</bold></gradient>"
@@ -120,7 +121,7 @@ party-board:
 # Quest tracker sidebar (/quests tracker to hide it)
 # Minecraft only shows one sidebar: in a party, quests are shown under the members.
 quest-tracker:
-  enabled: true
+  enabled: false
   title: "<gradient:#f5d76e:#f5a623><bold>任务</bold></gradient>"
   max-quests: 3
   # In a party: BELOW (under the party members) or HIDE (hidden)

@@ -1,7 +1,7 @@
 # Language of the files created by the plugin and of the default texts: en (English) or fr (French).
 # Existing files are never changed: to switch language, delete or rename the files to regenerate
 # (messages.yml, classes.yml…), then restart the server.
-language: en
+language: zh
 
 # ╔══════════════════════════════════════════════╗
 # ║           Classes and Magie - config         ║
@@ -21,20 +21,23 @@ language: en
 
 # Modules: disable what the server does not need.
 # A disabled module disappears from the game (creation step skipped, command unavailable, no effect).
+# Classes and Magie+ 中文版默认（中古小镇）：只保留战斗职业、技能栏、天赋树、属性点、队伍、锻造品质。
+# 种族、天赋、缺陷、副业、宝石、新手礼包、任务、称号由服务器的其他插件负责，这里关掉；
+# 物品限制关掉（不限制哪个战斗职业能用弓、斧、下界合金甲，避免改变原版玩法）。
 modules:
-  races: true              # /race, character/races.yml
-  traits: true             # /traits, character/traits.yml
-  weaknesses: true         # /weaknesses, character/weaknesses.yml
-  jobs: true               # /job, jobs/jobs.yml (reserved actions and job XP)
-  skill-tree: true         # /tree, classes/skilltree.yml
-  attributes: true         # /stats, classes/attributes.yml
+  races: false             # /race, character/races.yml
+  traits: false            # /traits, character/traits.yml
+  weaknesses: false        # /weaknesses, character/weaknesses.yml
+  jobs: false              # /metier, jobs/jobs.yml（副业交给 Jobs Reborn，锻造品质见 forge.yml 的 crafter-source）
+  skill-tree: true         # /class tree, classes/skilltree.yml
+  attributes: true         # /class stats, classes/attributes.yml
   parties: true            # /party, /gc
   forge: true              # quality items (jobs/forge.yml)
-  gems: true               # gems, jewelcrafting (jobs/gems.yml)
-  kits: true               # starter kits (items/kits.yml)
-  item-restrictions: true  # item usage conditions (items/items.yml)
-  quests: true             # /quests, journal and tracker (quests/ folder)
-  titles: true             # /titles, unlockable titles (character/titles.yml)
+  gems: false              # gems, jewelcrafting (jobs/gems.yml)
+  kits: false              # starter kits (items/kits.yml)
+  item-restrictions: false # item usage conditions (items/items.yml)
+  quests: false            # /quests, journal and tracker (quests/ folder)
+  titles: false            # /titles, unlockable titles (character/titles.yml)
 
 # Player data storage: YAML, JSON or SQLITE
 storage:
@@ -96,6 +99,8 @@ casting:
   swap-hands-toggle: true
   # Must the player sneak to enable skill mode with F?
   require-sneak: false
+  # 潜行 + F 不进技能模式，留给服务器菜单（中古小镇：潜行 + F 打开服务大厅）
+  ignore-while-sneaking: true
   # Leave skill mode automatically after X seconds without casting (0 = never)
   timeout-seconds: 15
   # Icon of skills not unlocked yet
@@ -126,9 +131,73 @@ mythicmobs:
   # XP per MythicMobs mob (internal name). Missing = default-xp
   default-xp: 15
   # XP added per mob level above level 1
-  xp-per-level: 2
+  xp-per-level: 1     # 只对 MythicMobs 自带等级生效（原版怪的 LevelledMobs 等级不计）
   mob-xp:
-    ExampleBoss: 500
+    # 中古小镇（Classes and Magie+）：越远越难给得越多。小镇怪事 ≈ 血量×0.7，远客 ≈ ×1.1，荒野精英 ≈ ×1.6，每周首领 ≈ ×3；
+    # 对照：僵尸 10、凋灵骷髅 40；升到 2 级要 100，10→11 级要 3162，20→21 级要 8944。
+    # 小镇怪事（town_oddities）
+    TownBellHammer: 30
+    TownGravedigger: 30
+    TownStormCaller: 25
+    TownPouncer: 25
+    TownSporeBearer: 20
+    TownVolleySentry: 25
+    TownCagewright: 30
+    TownMendingPriest: 25
+    TownShieldBearer: 40
+    TownSwarmMother: 20
+    TownShadeStepper: 35
+    TownFurnaceKeeper: 30
+    TownVoidGleaner: 35
+    TownHuntmaster: 150
+    # 远客（town_far_visitors）
+    TownTideCaller: 45
+    TownDeepWatcher: 45
+    TownWreckDiver: 50
+    TownLostMiner: 50
+    TownGeodeCrawler: 40
+    TownSculkHusk: 55
+    TownCinderBrute: 65
+    TownSoulArcher: 45
+    TownTuskTyrant: 75
+    TownVoidTurret: 35
+    TownStarRay: 35
+    TownSandWraith: 50
+    # 荒野精英（ultimate_wild_elites）
+    UltimateLostWanderer: 75
+    UltimateGreyString: 65
+    UltimateSnareStalker: 65
+    UltimateHollowEcho: 85
+    UltimateMireCaller: 75
+    UltimateFrostWitness: 65
+    UltimateRotBrewer: 70
+    UltimateBellRavager: 90
+    UltimateAshSentinel: 70
+    UltimateSporeBow: 70
+    UltimateGraveLantern: 80
+    UltimateRedMaw: 85
+    UltimateNightLeech: 60
+    UltimateIronPenitent: 95
+    UltimateBlinkReaver: 75
+    UltimateCarrionChanter: 80
+    UltimateStormWisp: 65
+    UltimateGraveBurrower: 55
+    UltimateMagmaScar: 75
+    UltimateDreadRider: 90
+    UltimatePaleToll: 75
+    UltimateVexingNeedle: 50
+    UltimateOmenScribe: 75
+    UltimateGloomSlime: 80
+    UltimateWebMatron: 75
+    UltimateBoneStandard: 70
+    # 每周首领（town_weekly_bosses）
+    TownBossBellWraith: 800
+    TownBossMireCrone: 650
+    TownBossFrostReeve: 650
+    TownBossRoadCrusher: 900
+    TownBossHollowKnight: 850
+    TownBossGraveBanner: 800
+    TownBossDuneShepherd: 800
 
 # Points earned when levelling up
 progression:
@@ -151,7 +220,7 @@ character:
 chat:
   # Formats the global chat with the class and level (disable it if another plugin handles chat:
   # then use the %cykclasses_class%, %cykclasses_level%... placeholders)
-  format-enabled: true
+  format-enabled: false
   # Placeholders: <class_tag>, <title> (equipped title, empty otherwise), <name>, <message>
   global-format: "<class_tag> <title><white><name></white><dark_gray> » </dark_gray><gray><message>"
   party-format: "<dark_aqua>[队伍]</dark_aqua> <class_tag> <title><aqua><name></aqua><dark_gray> » </dark_gray><white><message>"
@@ -163,6 +232,8 @@ chat:
 # Display (action bar)
 hud:
   enabled: true
+  # 只在技能模式（按 F）时显示法力条；平时动作栏留给服务器的其他提示
+  only-while-casting: true
   # Prefix shown before the HUD while skill mode is active
   cast-mode-prefix: "<light_purple>✦ </light_purple>"
   interval-ticks: 10
@@ -179,7 +250,7 @@ reset:
   keep-race: true
 
 # Is choosing a class mandatory? (opens the menu on join)
-force-class-selection: true
+force-class-selection: false
 # Protect the player during character creation? (no damage, ignored by monsters,
 # cannot attack). Only works if force-class-selection is enabled.
 creation-protection: true
@@ -187,7 +258,7 @@ creation-protection: true
 # Quests (files in the quests/ folder; every quest is optional)
 quests:
   # Offer the tutorial at the end of character creation
-  offer-tutorial: true
+  offer-tutorial: false
   # Id of the tutorial quest
   tutorial: tutoriel
   # Offer quests in chat ([Accept] / [Later]) instead of starting them on their own.

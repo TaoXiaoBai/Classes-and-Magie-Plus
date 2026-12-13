@@ -71,7 +71,7 @@ classes:
       - "<gray>扛得住打，近身出手也重。"
     stats:
       health: 8
-      health-per-level: 0.3
+      health-per-level: 0.15   # 中古小镇：和 AuraSkills 叠加，减半（原 0.3）
       mana: 50
       mana-per-level: 0.5
       mana-regen: 1.5
@@ -229,7 +229,7 @@ classes:
       - "<gray>法力池很深。"
     stats:
       health: -4
-      health-per-level: 0.15
+      health-per-level: 0.075   # 中古小镇：和 AuraSkills 叠加，减半（原 0.15）
       mana: 150
       mana-per-level: 3
       mana-regen: 4
@@ -377,7 +377,7 @@ classes:
       - "<gray>弓下致命，近身脆弱。"
     stats:
       health: 0
-      health-per-level: 0.2
+      health-per-level: 0.1   # 中古小镇：和 AuraSkills 叠加，减半（原 0.2）
       mana: 80
       mana-per-level: 1
       mana-regen: 2.5
@@ -509,7 +509,7 @@ classes:
       - "<gray>随即隐入暗处。"
     stats:
       health: -2
-      health-per-level: 0.2
+      health-per-level: 0.1   # 中古小镇：和 AuraSkills 叠加，减半（原 0.2）
       mana: 70
       mana-per-level: 1
       mana-regen: 2.5
@@ -644,7 +644,7 @@ classes:
       - "<gray>哪支冒险队都少不了。"
     stats:
       health: 0
-      health-per-level: 0.2
+      health-per-level: 0.1   # 中古小镇：和 AuraSkills 叠加，减半（原 0.2）
       mana: 120
       mana-per-level: 2
       mana-regen: 3.5
