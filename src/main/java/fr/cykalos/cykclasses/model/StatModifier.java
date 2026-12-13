@@ -116,9 +116,9 @@ public final class StatModifier {
         addLine(out, manaPerLevel, fr.cykalos.cykclasses.config.Messages.text("labels.mana-per-level"), false);
         addLine(out, manaRegen, fr.cykalos.cykclasses.config.Messages.text("labels.mana-regen"), false);
         addLine(out, armor, fr.cykalos.cykclasses.config.Messages.text("labels.armor"), false);
-        addPct(out, speed, "Vitesse");
-        addPct(out, attackSpeed, "Vitesse d'attaque");
-        addPct(out, critChance, "Critique");
+        addPct(out, speed, fr.cykalos.cykclasses.config.Messages.text("labels.speed"));
+        addPct(out, attackSpeed, fr.cykalos.cykclasses.config.Messages.text("labels.attack-speed"));
+        addPct(out, critChance, fr.cykalos.cykclasses.config.Messages.text("labels.crit"));
         addLine(out, critMultiplier, fr.cykalos.cykclasses.config.Messages.text("labels.crit-multiplier"), false);
         addMult(out, meleeDamage, fr.cykalos.cykclasses.config.Messages.text("labels.melee"), false);
         addMult(out, rangedDamage, fr.cykalos.cykclasses.config.Messages.text("labels.ranged"), false);
