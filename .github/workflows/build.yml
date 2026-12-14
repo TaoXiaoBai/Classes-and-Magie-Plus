@@ -15,7 +15,7 @@ jobs:
         # 26.2 removed: this fork targets Paper 26.3 (26.1.2 still compiles and is kept as a canary).
         paper: ['26.1.2.build.+', '26.3.build.+']
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Java 25
         uses: actions/setup-java@v5
