@@ -19,6 +19,8 @@ This fork is maintained for a Paper **26.3** server that already runs **AuraSkil
 
 Build: `./gradlew shadowJar "-PpaperVersion=26.3.build.+"` (JDK 25) → `build/libs/Classes_and_Magie-<version>.jar`.
 
+**Supported server version: Paper 26.3 only.** CI also compiles against Paper 26.1.2 as an early warning, but that build is not tested or supported. Paper 26.2 is not supported (it is no longer built).
+
 ---
 # Classes and Magie
 
