@@ -294,6 +294,7 @@ public final class PlayerProfile {
         cooldowns.clear();
         castMode = false;
         treeNodes.clear();
+        attributes.clear();
         markDirty();
     }
 
