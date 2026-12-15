@@ -25,17 +25,100 @@ import java.util.UUID;
  */
 public final class AssassinSkills {
 
+    private static final String AFTERIMAGE = "afterimage";
+    private static final Color SHADOW = Color.fromRGB(156, 108, 225);
+
     private AssassinSkills() {
     }
 
     public static void register(SkillService s) {
         s.register("SHADOW_STEP", AssassinSkills::shadowStep);
+        s.register("AFTERIMAGE", AssassinSkills::afterimage);
+        s.register("TRIPWIRE", AssassinSkills::tripwire);
         s.register("VANISH", AssassinSkills::vanish);
         s.register("POISON_BLADE", AssassinSkills::poisonBlade);
         s.register("SHADOW_VEIL", AssassinSkills::shadowVeil);
         s.register("EXECUTION", AssassinSkills::execution);
         s.register("PARRY", AssassinSkills::parry);
         s.register("LUNGE", AssassinSkills::lunge);
+    }
+
+    private static boolean afterimage(SkillContext c) {
+        Player p = c.player();
+        var runtime = c.plugin().runtime();
+        int ticks = (int) (c.d("duration", 4) * 20);
+        double range = c.d("range", 6);
+        Location origin = p.getLocation();
+        if (ticks <= 0 || !(range > 0) || !runtime.canLand(p, origin, 0)) return false;
+        runtime.put(p, AFTERIMAGE, origin, ticks, null);
+        runtime.phase(p, c.def().id, ticks, owner -> {
+            Location mark = runtime.point(owner, AFTERIMAGE);
+            Location from = owner.getLocation();
+            if (mark == null || !runtime.land(owner, mark, range)) return false;
+            runtime.remove(owner, AFTERIMAGE);
+            runtime.remove(owner, "afterimage:glow");
+            owner.setFallDistance(0);
+            Fx.particle(from.add(0, 0.8, 0), Particle.SMOKE, 8, 0.2, 0.02);
+            Fx.dustCircle(mark.add(0, 0.15, 0), 0.45, SHADOW, 10);
+            c.sound("entity.enderman.teleport", 0.55f, 1.4f);
+            return true;
+        });
+        runtime.window(p, "afterimage:glow", ticks, owner -> {
+            Location mark = runtime.point(owner, AFTERIMAGE);
+            if (mark == null) return false;
+            if (owner.getTicksLived() % 8 == 0 && runtime.visible(owner.getEyeLocation(), mark.add(0, 0.15, 0), range + 2)) {
+                Fx.dustCircle(mark, 0.35, SHADOW, 7);
+            }
+            return true;
+        }, null);
+        Fx.dustCircle(origin.add(0, 0.15, 0), 0.35, SHADOW, 10);
+        c.sound("entity.illusioner.mirror_move", 0.55f, 1.45f);
+        return true;
+    }
+
+    private static boolean tripwire(SkillContext c) {
+        Player p = c.player();
+        var runtime = c.plugin().runtime();
+        double length = c.d("length", 3), retreat = c.d("retreat", 2);
+        int ticks = (int) (c.d("duration", 4) * 20), stop = (int) (c.d("stop-seconds", 1) * 20);
+        if (!(length > 0 && length <= 128) || ticks <= 0 || stop <= 0) return false;
+        Location origin = p.getLocation();
+        Location mark = runtime.point(p, AFTERIMAGE);
+        Location start = origin.clone().add(0, 0.25, 0);
+        Location end;
+        if (mark != null || runtime.hasPhase(p, AFTERIMAGE)) {
+            // The shared movement cooldown waiver must never turn into a free retreat.
+            var image = c.plugin().skills().find(c.profile(), AFTERIMAGE);
+            if (mark == null || image == null || !runtime.canLand(p, mark, image.d("range", 6))) return false;
+            Vector route = mark.toVector().subtract(origin.toVector());
+            if (route.lengthSquared() < 1e-6) return false;
+            if (route.lengthSquared() > length * length) route.normalize().multiply(length);
+            end = start.clone().add(route);
+            if (!runtime.visible(start, end, length + 1e-6)) return false;
+        } else {
+            if (!(retreat > 0)) return false;
+            Vector forward = origin.getDirection().setY(0).normalize();
+            Vector side = new Vector(-forward.getZ(), 0, forward.getX()).multiply(length / 2);
+            end = start.clone().add(side);
+            start.subtract(side);
+            if (!runtime.visible(start, end, length + 1e-6)
+                    || !runtime.land(p, origin.clone().subtract(forward.multiply(retreat)), retreat + 1e-6)) return false;
+        }
+        Vector line = end.toVector().subtract(start.toVector());
+        var crossing = new fr.cykalos.cykclasses.skill.runtime.LineCrossing(start, end);
+        Location center = start.clone().add(line.clone().multiply(0.5));
+        Fx.dustLine(start, end, SHADOW, 0.2);
+        c.sound(start, "block.tripwire.attach", 0.7f, 0.85f);
+        runtime.window(p, "tripwire", ticks, owner -> {
+            if (owner.getTicksLived() % 6 == 0) Fx.dustLine(start, end, SHADOW, 0.3);
+            return crossing.sample(runtime, owner, mob -> {
+                if (!runtime.stop(owner, mob, stop)) return false;
+                Fx.particle(mob.getLocation().add(0, 0.25, 0), Particle.SMOKE, 10, 0.2, 0.025);
+                c.sound(center, "block.tripwire.click_on", 0.8f, 0.7f);
+                return true;
+            });
+        }, null);
+        return true;
     }
 
     /** Teleports behind the target, strikes and stuns it (params: range, damage, stun in seconds). */

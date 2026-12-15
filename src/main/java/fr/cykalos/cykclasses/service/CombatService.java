@@ -154,10 +154,15 @@ public final class CombatService {
     }
 
     public void heal(Player caster, LivingEntity target, double amount) {
+        healExact(caster, target, amount * multiplier(caster, DamageKind.MAGIC));
+    }
+
+    /** For loss-based refunds whose amount has already been computed from actual damage. */
+    public void healExact(Player caster, LivingEntity target, double amount) {
         var max = target.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH);
         double maxHp = max == null ? 20 : max.getValue();
         double before = target.getHealth();
-        double healed = Math.min(maxHp, before + amount * multiplier(caster, DamageKind.MAGIC));
+        double healed = Math.min(maxHp, before + amount);
         target.setHealth(healed);
         if (healed > before) {
             plugin.profiles().get(caster).addCounter("healing_done", healed - before);

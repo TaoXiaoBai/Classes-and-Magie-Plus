@@ -106,7 +106,10 @@ public final class SkillRuntime implements Listener, AutoCloseable {
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void teleport(PlayerTeleportEvent event) { remove(event.getPlayer(), MOVEMENT); }
+    public void teleport(PlayerTeleportEvent event) {
+        remove(event.getPlayer(), MOVEMENT);
+        doorway(event);
+    }
 
     private static boolean alive(Player p) {
         return p != null && p.isOnline() && !p.isDead() && p.isValid() && p.getGameMode() != GameMode.SPECTATOR;
@@ -137,6 +140,17 @@ public final class SkillRuntime implements Listener, AutoCloseable {
     }
 
     public boolean ordinary(Player owner, Entity target) { return enemy(owner, target) && !boss(target); }
+
+    /** Unknown Mythic skill damage can look like a normal melee hit. Fail closed. */
+    public boolean basicAttack(Player owner, LivingEntity source, EntityDamageEvent event) {
+        if (!ordinary(owner, source) || !mythic(source).isEmpty()) return false;
+        return event instanceof EntityDamageByEntityEvent hit && switch (hit.getCause()) {
+            case ENTITY_ATTACK -> hit.getDamager().equals(source);
+            case PROJECTILE -> hit.getDamager() instanceof org.bukkit.entity.AbstractArrow arrow
+                    && source.equals(arrow.getShooter());
+            default -> false;
+        };
+    }
 
     public List<Mob> nearby(Player owner, Location center, double radius) {
         if (!(radius > 0 && radius <= 128) || !sameRoom(owner.getLocation(), center)) return List.of();
@@ -191,6 +205,10 @@ public final class SkillRuntime implements Listener, AutoCloseable {
     }
 
     public boolean hasPhase(Player p, String id) { return phaseRemaining(p, id) > 0; }
+    public boolean hasPhase(UUID owner, String id) {
+        Phase phase = phases.get(new Key(owner, id));
+        return phase != null && phase.end > tick;
+    }
     public void cancelPhase(Player p, String id) { phases.remove(new Key(p.getUniqueId(), id)); }
 
     public boolean usePhase(Player p, String id) {
@@ -330,7 +348,8 @@ public final class SkillRuntime implements Listener, AutoCloseable {
         if (!(lost > 0) || hit.event.getFinalDamage() >= hit.before) return;
         Loss loss = new Loss(hit.victim, hit.source, lost, hit.event.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK);
         hit.callbacks.forEach((key, lease) -> {
-            if (leases.get(key) != lease || !alive(Bukkit.getPlayer(key.owner))) return;
+            Player owner = Bukkit.getPlayer(key.owner);
+            if (leases.get(key) != lease || !alive(owner) || !basicAttack(owner, hit.source, hit.event)) return;
             safe(() -> { if (lease.loss.test(loss)) leases.remove(key, lease); });
         });
     }
@@ -375,6 +394,10 @@ public final class SkillRuntime implements Listener, AutoCloseable {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void death(PlayerDeathEvent e) { clear(e.getEntity()); }
     @EventHandler public void world(PlayerChangedWorldEvent e) { clear(e.getPlayer()); }
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void doorway(PlayerMoveEvent e) {
+        if (e.hasChangedBlock() && !sameRoom(e.getFrom(), e.getTo())) clear(e.getPlayer());
+    }
 
     public void clear(Player player) { clear(player.getUniqueId()); }
     public void clear(UUID owner) {

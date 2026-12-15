@@ -35,6 +35,8 @@ abstract class SkillListGui extends Gui {
         super.open();
     }
 
+    protected int equippedSlot(PlayerProfile p, String id) { return plugin.loadout().slot(p, id); }
+
     @Override
     protected final void build() {
         PlayerProfile p = plugin.profiles().get(viewer);
@@ -47,7 +49,7 @@ abstract class SkillListGui extends Gui {
         for (int i = 0; i < SLOTS.length && first + i < skills.size(); i++) {
             SkillDefinition s = skills.get(first + i);
             boolean unlocked = p.getLevel() >= s.unlockLevel;
-            int equipped = plugin.loadout().slot(p, s.id);
+            int equipped = equippedSlot(p, s.id);
             var mod = plugin.stats().skillMod(p, s.id);
             ItemBuilder item = new ItemBuilder(unlocked ? s.icon : Material.GRAY_DYE)
                     .name(s.name).glow(equipped >= 0);
@@ -65,7 +67,7 @@ abstract class SkillListGui extends Gui {
             if (s.cooldownGroup != null && !s.cooldownGroup.isBlank()) item.lore(plugin.messages().item("bar-ui.shared"));
             for (String id : s.requiresEquipped) {
                 var required = plugin.skills().find(p, id);
-                boolean present = plugin.loadout().slot(p, id) >= 0;
+                boolean present = equippedSlot(p, id) >= 0;
                 item.lore(plugin.messages().item(present ? "bar-ui.required" : "bar-ui.missing",
                         Text.ph("skill", required == null ? id : Text.plain(required.name))));
             }

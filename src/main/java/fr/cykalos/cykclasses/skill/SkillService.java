@@ -11,6 +11,7 @@ import fr.cykalos.cykclasses.skill.impl.AssassinSkills;
 import fr.cykalos.cykclasses.skill.impl.ClericSkills;
 import fr.cykalos.cykclasses.skill.impl.MageSkills;
 import fr.cykalos.cykclasses.skill.impl.MythicSkills;
+import fr.cykalos.cykclasses.skill.impl.SentinelSkills;
 import fr.cykalos.cykclasses.skill.impl.WarriorSkills;
 import fr.cykalos.cykclasses.util.Text;
 import net.kyori.adventure.key.Key;
@@ -42,6 +43,7 @@ public final class SkillService {
         AssassinSkills.register(this);
         ClericSkills.register(this);
         MythicSkills.register(this);
+        SentinelSkills.register(this, plugin);
     }
 
     /** Lets other plugins add their own skill types. */
@@ -70,7 +72,7 @@ public final class SkillService {
         return rc.skills().get(id.toLowerCase(Locale.ROOT));
     }
 
-    /** Casts skill number {@code index} (0 = first) of the player's class. */
+    /** Casts the equipped skill at zero-based slot {@code index}. */
     public boolean castSlot(Player player, int index) {
         PlayerProfile profile = plugin.profiles().get(player);
         String id = plugin.loadout().id(profile, index);
@@ -101,8 +103,14 @@ public final class SkillService {
 
     private static String groupKey(SkillDefinition def) { return "@group:" + def.cooldownGroup; }
 
+    private boolean usesGroup(PlayerProfile p, SkillDefinition def) {
+        if (def.cooldownGroup.isEmpty()) return false;
+        // Tripwire casts along an active return path without moving the player.
+        return !def.type.equals("TRIPWIRE") || !plugin.runtime().hasPhase(p.getUuid(), "afterimage");
+    }
+
     public long groupEnd(PlayerProfile p, SkillDefinition def) {
-        return def.cooldownGroup.isEmpty() ? 0L : p.getCooldownEnd(groupKey(def));
+        return usesGroup(p, def) ? p.getCooldownEnd(groupKey(def)) : 0L;
     }
 
     public long cooldownEnd(PlayerProfile p, SkillDefinition def) {
@@ -180,7 +188,7 @@ public final class SkillService {
         }
         plugin.runtime().touchCombat(player);
         profile.setCooldownEnd(def.id, now + cooldownMillis(def, skillMod));
-        if (!def.cooldownGroup.isEmpty()) {
+        if (usesGroup(profile, def)) {
             profile.setCooldownEnd(groupKey(def), now + (long) (def.groupCooldown * 1000));
         }
         var before = plugin.levels().availableSubclasses(player, profile);

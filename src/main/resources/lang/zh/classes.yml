@@ -96,6 +96,9 @@ classes:
     skills:
       charge:
         type: CHARGE
+        ui: {role: 位移}
+        cooldown-group: movement
+        group-cooldown: 3
         name: "<red>冲锋"
         icon: IRON_HORSE_ARMOR
         # icon-model: "cykclasses:skills/charge"   # <- your resource pack model
@@ -106,6 +109,7 @@ classes:
         params: {damage: 6, power: 1.6, radius: 1.8}
       cri_de_guerre:
         type: WAR_CRY
+        ui: {role: 辅助}
         name: "<red>战吼"
         icon: GOAT_HORN
         description: ["<gray>给自己和附近的同伴", "<gray>力量与抗性。"]
@@ -115,6 +119,7 @@ classes:
         params: {radius: 8, duration: 10, strength-level: 1, resistance-level: 1}
       tourbillon:
         type: WHIRLWIND
+        ui: {role: 输出}
         name: "<red>旋风斩"
         icon: IRON_AXE
         description: ["<gray>原地旋身，对周围每个敌人", "<gray>连斩 3 次。"]
@@ -122,6 +127,28 @@ classes:
         cooldown: 14
         unlock-level: 10
         params: {damage: 5, radius: 4, knockback: 0.8, hits: 3}
+      taunt:
+        type: TAUNT
+        legacy: false
+        ui: {role: 控制}
+        name: "<red>叫阵"
+        icon: BELL
+        description: ["<gray>让 6 格内至多两只普通怪转追你 3 秒，", "<gray>优先引开追赶队友的怪。", "<gray>已在追你的怪会停步 0.6 秒。"]
+        mana: 10
+        cooldown: 14
+        unlock-level: 3
+        params: {radius: 6, duration: 3, stop-duration: 0.6, targets: 2}
+      plant_banner:
+        type: PLANT_BANNER
+        legacy: false
+        ui: {role: 生存}
+        name: "<red>立旗"
+        icon: RED_BANNER
+        description: ["<gray>立旗 5 秒，守护 3 格内的你和队友。", "<gray>首次遭普通怪近战攻击时，", "<gray>减免 5 点伤害并推开攻击者 2 格。"]
+        mana: 16
+        cooldown: 18
+        unlock-level: 8
+        params: {radius: 3, duration: 5, reduction: 5, push: 2}
     subclasses:
       berserker:
         name: "<dark_red><bold>狂战士"
@@ -151,6 +178,7 @@ classes:
         skills:
           rage_sanguinaire:
             type: BLOOD_RAGE
+            ui: {role: 生存}
             name: "<dark_red>血怒"
             icon: REDSTONE
             description: ["<gray>以生命为代价：伤害 +30%，", "<gray>并有 25% 吸血，持续 10 秒。"]
@@ -161,6 +189,7 @@ classes:
             params: {duration: 10, lifesteal: 0.25, damage-bonus: 0.3}
           frappe_devastatrice:
             type: SHATTERING_BLOW
+            ui: {role: 输出}
             name: "<dark_red>毁灭一击"
             icon: MACE
             description: ["<gray>你的下一次攻击", "<gray>造成 2.5 倍伤害。"]
@@ -203,6 +232,7 @@ classes:
         skills:
           bouclier_sacre:
             type: HOLY_SHIELD
+            ui: {role: 生存}
             name: "<gold>圣盾"
             icon: SHIELD
             description: ["<gray>给自己和附近的同伴", "<gray>伤害吸收 III。"]
@@ -212,6 +242,7 @@ classes:
             params: {radius: 8, duration: 15, absorption-level: 3}
           jugement:
             type: JUDGMENT
+            ui: {role: 输出}
             name: "<gold>审判"
             icon: LIGHTNING_ROD
             description: ["<gray>一道圣雷劈向目标。", "<gray>对亡灵 1.5 倍。"]
@@ -253,6 +284,7 @@ classes:
     skills:
       projectile_arcanique:
         type: ARCANE_BOLT
+        ui: {role: 输出}
         name: "<light_purple>奥术飞弹"
         icon: AMETHYST_SHARD
         description: ["<gray>向目标射出一团", "<gray>奥术能量。"]
@@ -262,6 +294,9 @@ classes:
         params: {damage: 6, range: 25, speed: 1.5}
       transfert:
         type: BLINK
+        ui: {role: 位移}
+        cooldown-group: movement
+        group-cooldown: 3
         name: "<light_purple>闪现"
         icon: ENDER_PEARL
         description: ["<gray>朝你瞄准的方向", "<gray>瞬移最多 8 格。"]
@@ -271,6 +306,7 @@ classes:
         params: {distance: 8}
       bouclier_de_mana:
         type: MANA_SHIELD
+        ui: {role: 生存}
         name: "<light_purple>法力护盾"
         icon: LAPIS_LAZULI
         description: ["<gray>所受伤害的 50%", "<gray>由法力抵消（10 秒）。"]
@@ -278,6 +314,29 @@ classes:
         cooldown: 30
         unlock-level: 10
         params: {duration: 10, absorb-ratio: 0.5}
+      reflux:
+        type: REFLUX
+        legacy: false
+        ui: {role: 辅助}
+        name: "<light_purple>回流"
+        icon: LAPIS_LAZULI
+        description: ["<gray>站定引导 2 秒，恢复 12 点法力。", "<gray>移动或受击会打断引导。"]
+        mana: 0
+        cooldown: 28
+        unlock-level: 3
+        params: {duration: 2, mana-restore: 12}
+      star_eye:
+        type: STAR_EYE
+        legacy: false
+        ui: {role: 输出}
+        requires-equipped: [projectile_arcanique]
+        name: "<light_purple>星眼"
+        icon: ENDER_EYE
+        description: ["<gray>在 12 格内放置星眼，持续 5 秒。", "<gray>下一发奥术飞弹从星眼射向准星，", "<gray>伤害不变。"]
+        mana: 18
+        cooldown: 12
+        unlock-level: 8
+        params: {range: 12, duration: 5}
     subclasses:
       pyromancien:
         name: "<gold><bold>炎术士"
@@ -302,6 +361,7 @@ classes:
         skills:
           boule_de_feu:
             type: FIREBALL
+            ui: {role: 输出}
             name: "<gold>火球"
             icon: FIRE_CHARGE
             description: ["<gray>命中即爆炸，", "<gray>点燃附近的敌人。"]
@@ -311,6 +371,7 @@ classes:
             params: {damage: 9, radius: 2.5, burn-seconds: 4, speed: 1.2, range: 30}
           pluie_de_meteores:
             type: METEOR_SHOWER
+            ui: {role: 输出}
             name: "<gold>陨火雨"
             icon: MAGMA_BLOCK
             description: ["<gray>向目标区域", "<gray>落下 8 颗陨火。"]
@@ -320,6 +381,7 @@ classes:
             params: {count: 8, area: 5, radius: 2.5, damage: 7, range: 30}
           aura_ardente:
             type: FLAME_AURA
+            ui: {role: 输出}
             name: "<gold>灼热光环"
             icon: BLAZE_POWDER
             description: ["<gray>灼烧你身边的敌人，", "<gray>持续 8 秒。"]
@@ -351,6 +413,7 @@ classes:
         skills:
           nova_de_givre:
             type: FROST_NOVA
+            ui: {role: 控制}
             name: "<aqua>冰霜新星"
             icon: SNOWBALL
             description: ["<gray>冻住周围的敌人，", "<gray>并大幅减速。"]
@@ -360,6 +423,7 @@ classes:
             params: {radius: 5, damage: 4, slow-seconds: 4, slow-level: 3, freeze-seconds: 6}
           lance_de_glace:
             type: ICE_LANCE
+            ui: {role: 输出}
             name: "<aqua>冰枪"
             icon: PRISMARINE_SHARD
             description: ["<gray>飞得快。对减速或冰冻的目标", "<gray>造成 1.8 倍伤害。"]
@@ -401,6 +465,7 @@ classes:
     skills:
       fleche_percante:
         type: PIERCING_ARROW
+        ui: {role: 输出}
         name: "<green>穿透箭"
         icon: SPECTRAL_ARROW
         description: ["<gray>一支不受重力影响的箭，", "<gray>能穿透 4 个敌人。"]
@@ -410,6 +475,7 @@ classes:
         params: {damage: 9, pierce: 4, speed: 3.5}
       volee:
         type: VOLLEY
+        ui: {role: 输出}
         name: "<green>齐射"
         icon: ARROW
         description: ["<gray>扇形射出 7 支箭。"]
@@ -419,6 +485,9 @@ classes:
         params: {arrows: 7, spread: 30, damage: 5, speed: 2.5}
       bond_arriere:
         type: DISENGAGE
+        ui: {role: 位移}
+        cooldown-group: movement
+        group-cooldown: 3
         name: "<green>后跃"
         icon: FEATHER
         description: ["<gray>向后一跳，", "<gray>拉开距离。"]
@@ -426,6 +495,30 @@ classes:
         cooldown: 8
         unlock-level: 10
         params: {power: 1.4, height: 0.6}
+      vault:
+        type: VAULT
+        legacy: false
+        ui: {role: 位移}
+        cooldown-group: movement
+        group-cooldown: 3
+        name: "<green>攀跃"
+        icon: RABBIT_FOOT
+        description: ["<gray>原地高高跃起，越过矮障。", "<gray>获得 2 秒缓降。"]
+        mana: 12
+        cooldown: 14
+        unlock-level: 3
+        params: {power: 0, height: 0.72}
+      tether_arrow:
+        type: TETHER_ARROW
+        legacy: false
+        ui: {role: 控制}
+        name: "<green>缚索箭"
+        icon: LEAD
+        description: ["<gray>将 18 格内一只普通怪拴在命中点 4 秒。", "<gray>一旦跑出 3 格，便将它拉回 2 格，", "<gray>随后绳索断开。"]
+        mana: 16
+        cooldown: 14
+        unlock-level: 8
+        params: {range: 18, duration: 4, radius: 3, pull: 2}
     subclasses:
       chasseur:
         name: "<dark_green><bold>猎手"
@@ -446,6 +539,7 @@ classes:
         skills:
           marque_du_chasseur:
             type: HUNTERS_MARK
+            ui: {role: 辅助}
             name: "<dark_green>猎印"
             icon: TARGET
             description: ["<gray>目标发光，受到的伤害", "<gray>+25%，持续 12 秒。"]
@@ -455,6 +549,7 @@ classes:
             params: {range: 30, duration: 12, damage-bonus: 0.25}
           piege_a_loup:
             type: BEAR_TRAP
+            ui: {role: 控制}
             name: "<dark_green>捕兽夹"
             icon: TRIPWIRE_HOOK
             description: ["<gray>放下一个夹子，定住并伤害", "<gray>第一个踩上的敌人。"]
@@ -483,6 +578,7 @@ classes:
         skills:
           pluie_de_fleches:
             type: ARROW_RAIN
+            ui: {role: 输出}
             name: "<yellow>箭雨"
             icon: DISPENSER
             description: ["<gray>落下 5 波箭", "<gray>落下 8 颗陨火。"]
@@ -492,6 +588,7 @@ classes:
             params: {area: 4, waves: 5, arrows-per-wave: 6, damage: 3, range: 30}
           fleche_explosive:
             type: EXPLOSIVE_ARROW
+            ui: {role: 输出}
             name: "<yellow>爆裂箭"
             icon: TNT
             description: ["<gray>命中即爆炸", "<gray>（不破坏方块）。"]
@@ -530,6 +627,9 @@ classes:
     skills:
       pas_de_l_ombre:
         type: SHADOW_STEP
+        ui: {role: 位移}
+        cooldown-group: movement
+        group-cooldown: 3
         name: "<dark_gray>影步"
         icon: BLACK_DYE
         description: ["<gray>闪到目标身后，", "<gray>出手并击晕 1 秒。"]
@@ -539,6 +639,7 @@ classes:
         params: {range: 15, damage: 6, stun: 1.0}
       disparition:
         type: VANISH
+        ui: {role: 生存}
         name: "<dark_gray>隐没"
         icon: GLASS
         description: ["<gray>隐身并加速 6 秒，", "<gray>怪物会跟丢你。"]
@@ -548,6 +649,7 @@ classes:
         params: {duration: 6, speed-level: 2, radius: 16}
       lame_empoisonnee:
         type: POISON_BLADE
+        ui: {role: 输出}
         name: "<dark_gray>淬毒刃"
         icon: SPIDER_EYE
         description: ["<gray>你接下来的 3 次攻击", "<gray>会让目标中毒。"]
@@ -555,6 +657,32 @@ classes:
         cooldown: 15
         unlock-level: 10
         params: {hits: 3, poison-seconds: 5, poison-level: 2}
+      afterimage:
+        type: AFTERIMAGE
+        legacy: false
+        ui: {role: 位移}
+        cooldown-group: movement
+        group-cooldown: 3
+        name: "<dark_gray>留影"
+        icon: ECHO_SHARD
+        description: ["<gray>在原地留下残影，4 秒内再按可返回。", "<gray>须在同一房间，距离不超过 6 格，", "<gray>且回程畅通。"]
+        mana: 12
+        cooldown: 18
+        unlock-level: 3
+        params: {duration: 4, range: 6}
+      tripwire:
+        type: TRIPWIRE
+        legacy: false
+        ui: {role: 控制}
+        cooldown-group: movement
+        group-cooldown: 3
+        name: "<dark_gray>绊脚"
+        icon: TRIPWIRE_HOOK
+        description: ["<gray>后撤 2 格，在起点拉起 3 格影绳。", "<gray>4 秒内首个越线的追兵停步 1 秒。", "<gray>已有留影时不后撤，沿回程布绳。"]
+        mana: 12
+        cooldown: 14
+        unlock-level: 8
+        params: {retreat: 2, length: 3, duration: 4, stop-seconds: 1}
     subclasses:
       ombre:
         name: "<dark_purple><bold>夜影"
@@ -576,6 +704,7 @@ classes:
         skills:
           voile_d_ombre:
             type: SHADOW_VEIL
+            ui: {role: 控制}
             name: "<dark_purple>影幕"
             icon: INK_SAC
             description: ["<gray>让附近的敌人", "<gray>失明并减速。"]
@@ -585,6 +714,7 @@ classes:
             params: {radius: 6, duration: 5}
           execution:
             type: EXECUTION
+            ui: {role: 输出}
             name: "<dark_purple>处决"
             icon: NETHERITE_SWORD
             description: ["<gray>目标损失的生命越多，", "<gray>伤害越高。"]
@@ -618,6 +748,7 @@ classes:
         skills:
           parade:
             type: PARRY
+            ui: {role: 生存}
             name: "<white>格挡"
             icon: SHIELD
             description: ["<gray>抵消接下来受到的一击", "<gray>（1.5 秒内）并反击。"]
@@ -627,6 +758,9 @@ classes:
             params: {window: 1.5, counter-damage: 8}
           fente:
             type: LUNGE
+            ui: {role: 位移}
+            cooldown-group: movement
+            group-cooldown: 3
             name: "<white>突刺"
             icon: TRIDENT
             description: ["<gray>向前跃出，", "<gray>刺穿一线敌人。"]
@@ -663,6 +797,7 @@ classes:
     skills:
       soin:
         type: HEAL
+        ui: {role: 辅助}
         name: "<yellow>治愈"
         icon: GLISTERING_MELON_SLICE
         description: ["<gray>治疗你瞄准的同伴，", "<gray>或你自己。"]
@@ -672,6 +807,7 @@ classes:
         params: {amount: 8, range: 15}
       benediction:
         type: BLESSING
+        ui: {role: 辅助}
         name: "<yellow>祝福"
         icon: HONEY_BOTTLE
         description: ["<gray>给自己和附近的同伴", "<gray>生命恢复 II。"]
@@ -681,6 +817,7 @@ classes:
         params: {radius: 8, duration: 10, regeneration-level: 2}
       purification:
         type: PURIFY
+        ui: {role: 辅助}
         name: "<yellow>净化"
         icon: MILK_BUCKET
         description: ["<gray>为同伴驱除负面效果、", "<gray>着火和冰冻。"]
@@ -688,6 +825,28 @@ classes:
         cooldown: 20
         unlock-level: 10
         params: {radius: 8}
+      guiding_light:
+        type: GUIDING_LIGHT
+        legacy: false
+        ui: {role: 输出}
+        name: "<yellow>引灯"
+        icon: LANTERN
+        description: ["<gray>射出一道 14 格圣火，伤害首敌 5 点。", "<gray>若先遇到受伤的队友，", "<gray>则改为治疗 3 点并停止。"]
+        mana: 12
+        cooldown: 6
+        unlock-level: 3
+        params: {range: 14, damage: 5, amount: 3}
+      life_line:
+        type: LIFE_LINE
+        legacy: false
+        ui: {role: 辅助}
+        name: "<yellow>续命线"
+        icon: STRING
+        description: ["<gray>为自己或 10 格内一名队友牵线 6 秒。", "<gray>首次被普通怪打伤时，返还实际失血的", "<gray>一半，最多 5 点。致命伤无效。"]
+        mana: 20
+        cooldown: 18
+        unlock-level: 8
+        params: {range: 10, duration: 6, fraction: 0.5, cap: 5}
     subclasses:
       pretre:
         name: "<white><bold>神官"
@@ -711,6 +870,7 @@ classes:
         skills:
           grace_divine:
             type: DIVINE_GRACE
+            ui: {role: 辅助}
             name: "<white>神恩"
             icon: BEACON
             description: ["<gray>大范围治疗，", "<gray>并给同伴伤害吸收。"]
@@ -720,6 +880,7 @@ classes:
             params: {radius: 10, amount: 12, absorption-seconds: 10}
           lumiere_sacree:
             type: HOLY_LIGHT
+            ui: {role: 输出}
             name: "<white>圣光"
             icon: GLOWSTONE_DUST
             description: ["<gray>一道光芒迸发。", "<gray>对亡灵 2.5 倍。"]
@@ -753,6 +914,7 @@ classes:
         skills:
           racines:
             type: ENTANGLING_ROOTS
+            ui: {role: 控制}
             name: "<dark_green>缠根"
             icon: VINE
             description: ["<gray>缠住并伤害", "<gray>你周围的敌人。"]
@@ -762,6 +924,7 @@ classes:
             params: {radius: 6, duration: 4, damage-per-second: 1.5}
           esprit_sauvage:
             type: WILD_SPIRIT
+            ui: {role: 生存}
             name: "<dark_green>野性之灵"
             icon: RABBIT_FOOT
             description: ["<gray>生命上限 +8，并获得力量与", "<gray>抗性，持续 15 秒。"]

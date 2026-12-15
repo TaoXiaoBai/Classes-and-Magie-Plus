@@ -62,6 +62,7 @@ info-stats: "<gray>Mêlée <white><melee></white> · Distance <white><ranged></w
 tree-usage: "<yellow>/class tree invest <tree> <node>"
 stats-usage: "<yellow>/class stats add <attribute> <1|5>"
 help:
+  - "<yellow>/class bar apply ID1 … ID8 <gray>- Save all slots; - for empty"
   - "<yellow>/class bar <gray>- Edit skill bar"
   - "<gold><bold>━━ Classes and Magie ━━"
   - "<yellow>/classe <gray>- ouvre le menu des classes"
@@ -587,7 +588,7 @@ labels:
     unique: "<gold><bold>UNIQUE</bold>"
 
 loadout:
-  usage: "<yellow>/class bar set 1-8 skill_id · /class bar clear 1-8"
+  usage: "<yellow>/class bar apply ID1 … ID8 (-) · /class bar set 1-8 skill_id · /class bar clear 1-8"
   lock-usage: "<yellow>/class admin barlock player on/off [reason]"
   combat: "Wait 10 seconds after combat to change your skill bar."
   locked: "Your skill bar is locked during this activity."
@@ -597,6 +598,10 @@ loadout:
   equip: "<yellow>Equip this skill first with /class bar."
   phase: "<gold>Press again within <seconds>s."
 
+  apply: "<green>Save all eight slots"
+  draft: "<gray>Save after editing. Closing or going back discards changes."
+  stale: "<yellow>Loadout changed. Please reopen the editor."
+  invalid: "<red>Use only learned skills with no duplicates."
 bar-ui:
   title: "<gold>Edit skill bar"
   page: "<yellow>Skill library <white><page> / <pages>"
@@ -608,7 +613,7 @@ bar-ui:
   missing: "<red>Also equip: <skill>"
   equipped: "<green>Equipped in slot <slot>"
   unequipped: "<gray>Not equipped"
-  hint: "<yellow>Choose a slot below, then a skill above."
+  hint: "<yellow>Choose a slot below, then a skill above. Save with the green dye."
   swap: "<gray>Choosing an equipped skill swaps the slots."
   select: "<yellow>Choose a slot below first."
   assign: "<green>Left-click to equip in slot <slot>"

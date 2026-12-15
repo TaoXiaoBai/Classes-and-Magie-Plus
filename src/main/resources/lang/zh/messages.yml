@@ -62,6 +62,7 @@ info-stats: "<gray>近战 <white><melee></white> · 远程 <white><ranged></whit
 tree-usage: "<yellow>/class tree invest 树ID 节点ID"
 stats-usage: "<yellow>/class stats add 属性ID 1或5"
 help:
+  - "<yellow>/class bar apply ID1 … ID8 <gray>- 整套保存，空格填 -"
   - "<yellow>/class bar <gray>- 调整技能栏"
   - "<gold><bold>━━ 战斗职业 ━━"
   - "<yellow>/class <gray>- 打开战斗职业菜单"
@@ -594,7 +595,7 @@ labels:
     unique: "<gold><bold>UNIQUE</bold>"
 
 loadout:
-  usage: "<yellow>/class bar set 1–8 技能ID · /class bar clear 1–8"
+  usage: "<yellow>/class bar apply ID1 … ID8 (-) · /class bar set 1–8 技能ID · /class bar clear 1–8"
   lock-usage: "<yellow>/class admin barlock 玩家 on/off [原因]"
   combat: "脱战满 10 秒后才能调整技能栏。"
   locked: "当前活动中不能调整技能栏。"
@@ -604,6 +605,10 @@ loadout:
   equip: "<yellow>请先用 /class bar 把这招放上技能栏。"
   phase: "<gold>可再按一次，剩余 <seconds> 秒。"
 
+  apply: "<green>保存整套技能栏"
+  draft: "<gray>先换完再保存。未保存就关闭或返回，会放弃修改。"
+  stale: "<yellow>技能栏已经改变，请重新打开。"
+  invalid: "<red>请检查技能是否已学会、是否重复。"
 bar-ui:
   title: "<gold>调整技能栏"
   page: "<yellow>技能库 <white><page> / <pages>"
@@ -615,7 +620,7 @@ bar-ui:
   missing: "<red>还需装备：<skill>"
   equipped: "<green>已放在第 <slot> 格"
   unequipped: "<gray>未放入技能栏"
-  hint: "<yellow>先选下方栏位，再选上方技能。"
+  hint: "<yellow>先选下方栏位，再选上方技能，最后点绿色染料保存。"
   swap: "<gray>选已上栏的技能时，两格互换。"
   select: "<yellow>请先选择下方栏位。"
   assign: "<green>左键放入第 <slot> 格"

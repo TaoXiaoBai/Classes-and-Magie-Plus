@@ -96,6 +96,9 @@ classes:
     skills:
       charge:
         type: CHARGE
+        ui: {role: Movement}
+        cooldown-group: movement
+        group-cooldown: 3
         name: "<red>Charge"
         icon: IRON_HORSE_ARMOR
         # icon-model: "cykclasses:skills/charge"   # <- ton modèle de resource pack
@@ -106,6 +109,7 @@ classes:
         params: {damage: 6, power: 1.6, radius: 1.8}
       cri_de_guerre:
         type: WAR_CRY
+        ui: {role: Support}
         name: "<red>Cri de guerre"
         icon: GOAT_HORN
         description: ["<gray>Donne Force et Résistance", "<gray>à toi et aux alliés proches."]
@@ -115,6 +119,7 @@ classes:
         params: {radius: 8, duration: 10, strength-level: 1, resistance-level: 1}
       tourbillon:
         type: WHIRLWIND
+        ui: {role: Damage}
         name: "<red>Tourbillon"
         icon: IRON_AXE
         description: ["<gray>Tournoie et frappe 3 fois", "<gray>tous les ennemis autour."]
@@ -122,6 +127,28 @@ classes:
         cooldown: 14
         unlock-level: 10
         params: {damage: 5, radius: 4, knockback: 0.8, hits: 3}
+      taunt:
+        type: TAUNT
+        legacy: false
+        ui: {role: Control}
+        name: "<red>Taunt"
+        icon: BELL
+        description: ["<gray>Draw up to two ordinary mobs within 6 blocks", "<gray>to you for 3s, prioritizing those chasing allies.", "<gray>Mobs already chasing you stop for 0.6s."]
+        mana: 10
+        cooldown: 14
+        unlock-level: 3
+        params: {radius: 6, duration: 3, stop-duration: 0.6, targets: 2}
+      plant_banner:
+        type: PLANT_BANNER
+        legacy: false
+        ui: {role: Survival}
+        name: "<red>Plant banner"
+        icon: RED_BANNER
+        description: ["<gray>Plant a banner for 5s. Within 3 blocks,", "<gray>the first melee hit by an ordinary mob on you", "<gray>or an ally deals 5 less damage and knocks", "<gray>the attacker back 2 blocks."]
+        mana: 16
+        cooldown: 18
+        unlock-level: 8
+        params: {radius: 3, duration: 5, reduction: 5, push: 2}
     subclasses:
       berserker:
         name: "<dark_red><bold>Berserker"
@@ -151,6 +178,7 @@ classes:
         skills:
           rage_sanguinaire:
             type: BLOOD_RAGE
+            ui: {role: Survival}
             name: "<dark_red>Rage sanguinaire"
             icon: REDSTONE
             description: ["<gray>Sacrifie de la vie : +30% dégâts", "<gray>et 25% de vol de vie pendant 10s."]
@@ -161,6 +189,7 @@ classes:
             params: {duration: 10, lifesteal: 0.25, damage-bonus: 0.3}
           frappe_devastatrice:
             type: SHATTERING_BLOW
+            ui: {role: Damage}
             name: "<dark_red>Frappe dévastatrice"
             icon: MACE
             description: ["<gray>Ta prochaine attaque", "<gray>inflige x2.5 dégâts."]
@@ -203,6 +232,7 @@ classes:
         skills:
           bouclier_sacre:
             type: HOLY_SHIELD
+            ui: {role: Survival}
             name: "<gold>Bouclier sacré"
             icon: SHIELD
             description: ["<gray>Absorption III pour toi", "<gray>et tes alliés proches."]
@@ -212,6 +242,7 @@ classes:
             params: {radius: 8, duration: 15, absorption-level: 3}
           jugement:
             type: JUDGMENT
+            ui: {role: Damage}
             name: "<gold>Jugement"
             icon: LIGHTNING_ROD
             description: ["<gray>Un éclair sacré frappe ta cible.", "<gray>x1.5 contre les morts-vivants."]
@@ -253,6 +284,7 @@ classes:
     skills:
       projectile_arcanique:
         type: ARCANE_BOLT
+        ui: {role: Damage}
         name: "<light_purple>Projectile arcanique"
         icon: AMETHYST_SHARD
         description: ["<gray>Projette une sphère d'énergie", "<gray>arcanique sur ta cible."]
@@ -262,6 +294,9 @@ classes:
         params: {damage: 6, range: 25, speed: 1.5}
       transfert:
         type: BLINK
+        ui: {role: Movement}
+        cooldown-group: movement
+        group-cooldown: 3
         name: "<light_purple>Transfert"
         icon: ENDER_PEARL
         description: ["<gray>Te téléporte jusqu'à 8 blocs", "<gray>dans la direction visée."]
@@ -271,6 +306,7 @@ classes:
         params: {distance: 8}
       bouclier_de_mana:
         type: MANA_SHIELD
+        ui: {role: Survival}
         name: "<light_purple>Bouclier de mana"
         icon: LAPIS_LAZULI
         description: ["<gray>50% des dégâts subis sont", "<gray>absorbés par ton mana (10s)."]
@@ -278,6 +314,29 @@ classes:
         cooldown: 30
         unlock-level: 10
         params: {duration: 10, absorb-ratio: 0.5}
+      reflux:
+        type: REFLUX
+        legacy: false
+        ui: {role: Support}
+        name: "<light_purple>Reflux"
+        icon: LAPIS_LAZULI
+        description: ["<gray>Stand still for 2s to restore 12 mana.", "<gray>Moving or taking damage interrupts you."]
+        mana: 0
+        cooldown: 28
+        unlock-level: 3
+        params: {duration: 2, mana-restore: 12}
+      star_eye:
+        type: STAR_EYE
+        legacy: false
+        ui: {role: Damage}
+        requires-equipped: [projectile_arcanique]
+        name: "<light_purple>Star eye"
+        icon: ENDER_EYE
+        description: ["<gray>Place an eye within 12 blocks for 5s.", "<gray>Your next Arcane missile fires from the eye", "<gray>toward your crosshair at normal damage."]
+        mana: 18
+        cooldown: 12
+        unlock-level: 8
+        params: {range: 12, duration: 5}
     subclasses:
       pyromancien:
         name: "<gold><bold>Pyromancien"
@@ -302,6 +361,7 @@ classes:
         skills:
           boule_de_feu:
             type: FIREBALL
+            ui: {role: Damage}
             name: "<gold>Boule de feu"
             icon: FIRE_CHARGE
             description: ["<gray>Explose à l'impact et", "<gray>enflamme les ennemis proches."]
@@ -311,6 +371,7 @@ classes:
             params: {damage: 9, radius: 2.5, burn-seconds: 4, speed: 1.2, range: 30}
           pluie_de_meteores:
             type: METEOR_SHOWER
+            ui: {role: Damage}
             name: "<gold>Pluie de météores"
             icon: MAGMA_BLOCK
             description: ["<gray>Fait pleuvoir 8 météores", "<gray>sur la zone visée."]
@@ -320,6 +381,7 @@ classes:
             params: {count: 8, area: 5, radius: 2.5, damage: 7, range: 30}
           aura_ardente:
             type: FLAME_AURA
+            ui: {role: Damage}
             name: "<gold>Aura ardente"
             icon: BLAZE_POWDER
             description: ["<gray>Brûle les ennemis autour de toi", "<gray>pendant 8 secondes."]
@@ -351,6 +413,7 @@ classes:
         skills:
           nova_de_givre:
             type: FROST_NOVA
+            ui: {role: Control}
             name: "<aqua>Nova de givre"
             icon: SNOWBALL
             description: ["<gray>Gèle et ralentit fortement", "<gray>les ennemis autour de toi."]
@@ -360,6 +423,7 @@ classes:
             params: {radius: 5, damage: 4, slow-seconds: 4, slow-level: 3, freeze-seconds: 6}
           lance_de_glace:
             type: ICE_LANCE
+            ui: {role: Damage}
             name: "<aqua>Lance de glace"
             icon: PRISMARINE_SHARD
             description: ["<gray>Projectile rapide. x1.8 dégâts", "<gray>sur une cible ralentie ou gelée."]
@@ -401,6 +465,7 @@ classes:
     skills:
       fleche_percante:
         type: PIERCING_ARROW
+        ui: {role: Damage}
         name: "<green>Flèche perçante"
         icon: SPECTRAL_ARROW
         description: ["<gray>Une flèche sans gravité qui", "<gray>transperce 4 ennemis."]
@@ -410,6 +475,7 @@ classes:
         params: {damage: 9, pierce: 4, speed: 3.5}
       volee:
         type: VOLLEY
+        ui: {role: Damage}
         name: "<green>Volée"
         icon: ARROW
         description: ["<gray>Tire 7 flèches en éventail."]
@@ -419,6 +485,9 @@ classes:
         params: {arrows: 7, spread: 30, damage: 5, speed: 2.5}
       bond_arriere:
         type: DISENGAGE
+        ui: {role: Movement}
+        cooldown-group: movement
+        group-cooldown: 3
         name: "<green>Bond arrière"
         icon: FEATHER
         description: ["<gray>Saute en arrière pour", "<gray>reprendre tes distances."]
@@ -426,6 +495,30 @@ classes:
         cooldown: 8
         unlock-level: 10
         params: {power: 1.4, height: 0.6}
+      vault:
+        type: VAULT
+        legacy: false
+        ui: {role: Movement}
+        cooldown-group: movement
+        group-cooldown: 3
+        name: "<green>Vault"
+        icon: RABBIT_FOOT
+        description: ["<gray>Leap straight up to clear low obstacles.", "<gray>Gain Slow Falling for 2s."]
+        mana: 12
+        cooldown: 14
+        unlock-level: 3
+        params: {power: 0, height: 0.72}
+      tether_arrow:
+        type: TETHER_ARROW
+        legacy: false
+        ui: {role: Control}
+        name: "<green>Tether arrow"
+        icon: LEAD
+        description: ["<gray>Tether an ordinary mob within 18 blocks", "<gray>to the impact point for 4s. If it strays over", "<gray>3 blocks away, the rope pulls it back", "<gray>2 blocks and snaps."]
+        mana: 16
+        cooldown: 14
+        unlock-level: 8
+        params: {range: 18, duration: 4, radius: 3, pull: 2}
     subclasses:
       chasseur:
         name: "<dark_green><bold>Chasseur"
@@ -446,6 +539,7 @@ classes:
         skills:
           marque_du_chasseur:
             type: HUNTERS_MARK
+            ui: {role: Support}
             name: "<dark_green>Marque du chasseur"
             icon: TARGET
             description: ["<gray>La cible brille et subit", "<gray>+25% de dégâts pendant 12s."]
@@ -455,6 +549,7 @@ classes:
             params: {range: 30, duration: 12, damage-bonus: 0.25}
           piege_a_loup:
             type: BEAR_TRAP
+            ui: {role: Control}
             name: "<dark_green>Piège à loup"
             icon: TRIPWIRE_HOOK
             description: ["<gray>Pose un piège qui immobilise", "<gray>et blesse le premier ennemi."]
@@ -483,6 +578,7 @@ classes:
         skills:
           pluie_de_fleches:
             type: ARROW_RAIN
+            ui: {role: Damage}
             name: "<yellow>Pluie de flèches"
             icon: DISPENSER
             description: ["<gray>5 vagues de flèches s'abattent", "<gray>sur la zone visée."]
@@ -492,6 +588,7 @@ classes:
             params: {area: 4, waves: 5, arrows-per-wave: 6, damage: 3, range: 30}
           fleche_explosive:
             type: EXPLOSIVE_ARROW
+            ui: {role: Damage}
             name: "<yellow>Flèche explosive"
             icon: TNT
             description: ["<gray>Explose à l'impact", "<gray>(ne détruit pas les blocs)."]
@@ -530,6 +627,9 @@ classes:
     skills:
       pas_de_l_ombre:
         type: SHADOW_STEP
+        ui: {role: Movement}
+        cooldown-group: movement
+        group-cooldown: 3
         name: "<dark_gray>Pas de l'ombre"
         icon: BLACK_DYE
         description: ["<gray>Apparais dans le dos de ta", "<gray>cible, frappe-la et étourdis-la 1s."]
@@ -539,6 +639,7 @@ classes:
         params: {range: 15, damage: 6, stun: 1.0}
       disparition:
         type: VANISH
+        ui: {role: Survival}
         name: "<dark_gray>Disparition"
         icon: GLASS
         description: ["<gray>Invisibilité et vitesse 6s.", "<gray>Les monstres perdent ta trace."]
@@ -548,6 +649,7 @@ classes:
         params: {duration: 6, speed-level: 2, radius: 16}
       lame_empoisonnee:
         type: POISON_BLADE
+        ui: {role: Damage}
         name: "<dark_gray>Lame empoisonnée"
         icon: SPIDER_EYE
         description: ["<gray>Tes 3 prochaines attaques", "<gray>empoisonnent la cible."]
@@ -555,6 +657,32 @@ classes:
         cooldown: 15
         unlock-level: 10
         params: {hits: 3, poison-seconds: 5, poison-level: 2}
+      afterimage:
+        type: AFTERIMAGE
+        legacy: false
+        ui: {role: Movement}
+        cooldown-group: movement
+        group-cooldown: 3
+        name: "<dark_gray>Afterimage"
+        icon: ECHO_SHARD
+        description: ["<gray>Mark your spot. Cast again within 4s", "<gray>to return from up to 6 blocks away.", "<gray>Requires a clear path in the same room."]
+        mana: 12
+        cooldown: 18
+        unlock-level: 3
+        params: {duration: 4, range: 6}
+      tripwire:
+        type: TRIPWIRE
+        legacy: false
+        ui: {role: Control}
+        cooldown-group: movement
+        group-cooldown: 3
+        name: "<dark_gray>Tripwire"
+        icon: TRIPWIRE_HOOK
+        description: ["<gray>Step back 2 blocks and leave a 3-block wire.", "<gray>The first pursuer to cross within 4s stops for 1s.", "<gray>With Afterimage active, lay the wire along", "<gray>your return path instead of stepping back."]
+        mana: 12
+        cooldown: 14
+        unlock-level: 8
+        params: {retreat: 2, length: 3, duration: 4, stop-seconds: 1}
     subclasses:
       ombre:
         name: "<dark_purple><bold>Ombre"
@@ -576,6 +704,7 @@ classes:
         skills:
           voile_d_ombre:
             type: SHADOW_VEIL
+            ui: {role: Control}
             name: "<dark_purple>Voile d'ombre"
             icon: INK_SAC
             description: ["<gray>Aveugle et ralentit les", "<gray>ennemis proches."]
@@ -585,6 +714,7 @@ classes:
             params: {radius: 6, duration: 5}
           execution:
             type: EXECUTION
+            ui: {role: Damage}
             name: "<dark_purple>Exécution"
             icon: NETHERITE_SWORD
             description: ["<gray>Dégâts augmentés selon les", "<gray>PV manquants de la cible."]
@@ -618,6 +748,7 @@ classes:
         skills:
           parade:
             type: PARRY
+            ui: {role: Survival}
             name: "<white>Parade"
             icon: SHIELD
             description: ["<gray>Annule le prochain coup reçu", "<gray>(1.5s) et riposte."]
@@ -627,6 +758,9 @@ classes:
             params: {window: 1.5, counter-damage: 8}
           fente:
             type: LUNGE
+            ui: {role: Movement}
+            cooldown-group: movement
+            group-cooldown: 3
             name: "<white>Fente"
             icon: TRIDENT
             description: ["<gray>Bondis en avant et", "<gray>transperce les ennemis."]
@@ -663,6 +797,7 @@ classes:
     skills:
       soin:
         type: HEAL
+        ui: {role: Support}
         name: "<yellow>Soin"
         icon: GLISTERING_MELON_SLICE
         description: ["<gray>Soigne l'allié visé,", "<gray>ou toi-même."]
@@ -672,6 +807,7 @@ classes:
         params: {amount: 8, range: 15}
       benediction:
         type: BLESSING
+        ui: {role: Support}
         name: "<yellow>Bénédiction"
         icon: HONEY_BOTTLE
         description: ["<gray>Régénération II pour toi", "<gray>et les alliés proches."]
@@ -681,6 +817,7 @@ classes:
         params: {radius: 8, duration: 10, regeneration-level: 2}
       purification:
         type: PURIFY
+        ui: {role: Support}
         name: "<yellow>Purification"
         icon: MILK_BUCKET
         description: ["<gray>Retire les effets négatifs,", "<gray>le feu et le gel des alliés."]
@@ -688,6 +825,28 @@ classes:
         cooldown: 20
         unlock-level: 10
         params: {radius: 8}
+      guiding_light:
+        type: GUIDING_LIGHT
+        legacy: false
+        ui: {role: Damage}
+        name: "<yellow>Guiding light"
+        icon: LANTERN
+        description: ["<gray>Send a holy flame up to 14 blocks, dealing", "<gray>5 damage to the first enemy. If it reaches", "<gray>a wounded ally first, it heals 3 HP instead", "<gray>and stops."]
+        mana: 12
+        cooldown: 6
+        unlock-level: 3
+        params: {range: 14, damage: 5, amount: 3}
+      life_line:
+        type: LIFE_LINE
+        legacy: false
+        ui: {role: Support}
+        name: "<yellow>Life line"
+        icon: STRING
+        description: ["<gray>Link yourself or one ally within 10 blocks for 6s.", "<gray>The first hit from an ordinary mob restores half", "<gray>the HP lost, up to 5 HP. Fatal hits do not count."]
+        mana: 20
+        cooldown: 18
+        unlock-level: 8
+        params: {range: 10, duration: 6, fraction: 0.5, cap: 5}
     subclasses:
       pretre:
         name: "<white><bold>Prêtre"
@@ -711,6 +870,7 @@ classes:
         skills:
           grace_divine:
             type: DIVINE_GRACE
+            ui: {role: Support}
             name: "<white>Grâce divine"
             icon: BEACON
             description: ["<gray>Gros soin de zone et", "<gray>absorption pour les alliés."]
@@ -720,6 +880,7 @@ classes:
             params: {radius: 10, amount: 12, absorption-seconds: 10}
           lumiere_sacree:
             type: HOLY_LIGHT
+            ui: {role: Damage}
             name: "<white>Lumière sacrée"
             icon: GLOWSTONE_DUST
             description: ["<gray>Explosion de lumière.", "<gray>x2.5 contre les morts-vivants."]
@@ -753,6 +914,7 @@ classes:
         skills:
           racines:
             type: ENTANGLING_ROOTS
+            ui: {role: Control}
             name: "<dark_green>Racines"
             icon: VINE
             description: ["<gray>Immobilise et blesse les", "<gray>ennemis autour de toi."]
@@ -762,6 +924,7 @@ classes:
             params: {radius: 6, duration: 4, damage-per-second: 1.5}
           esprit_sauvage:
             type: WILD_SPIRIT
+            ui: {role: Survival}
             name: "<dark_green>Esprit sauvage"
             icon: RABBIT_FOOT
             description: ["<gray>+8 PV max, Force et", "<gray>Résistance pendant 15s."]

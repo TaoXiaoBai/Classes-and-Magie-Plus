@@ -15,6 +15,8 @@ import java.util.List;
 /** Select a destination first. Only LoadoutService may change the equipped skills. */
 public final class BarGui extends SkillListGui {
     private int selected = -1;
+    private final List<String> draft;
+    private List<String> original;
 
     public BarGui(CykClasses plugin, Player viewer) {
         this(plugin, viewer, 0);
@@ -22,7 +24,12 @@ public final class BarGui extends SkillListGui {
 
     BarGui(CykClasses plugin, Player viewer, int page) {
         super(plugin, viewer, plugin.messages().get("bar-ui.title"), page);
+        original = List.copyOf(plugin.profiles().get(viewer).bar());
+        draft = new java.util.ArrayList<>(original);
     }
+
+    @Override
+    protected int equippedSlot(PlayerProfile p, String id) { return draft.indexOf(id); }
 
     @Override
     protected void skill(int pos, ItemBuilder item, SkillDefinition skill, boolean unlocked) {
@@ -35,7 +42,10 @@ public final class BarGui extends SkillListGui {
         item.lore(plugin.messages().item("bar-ui.assign", Text.ph("slot", target + 1)));
         set(pos, item.build(), e -> {
             if (e.getClick() != ClickType.LEFT) return;
-            if (plugin.loadout().set(viewer, target, skill.id)) selected = -1;
+            int previous = draft.indexOf(skill.id);
+            if (previous >= 0) draft.set(previous, draft.get(target));
+            draft.set(target, skill.id);
+            selected = -1;
             open();
         });
     }
@@ -44,7 +54,7 @@ public final class BarGui extends SkillListGui {
     protected void controls(PlayerProfile p, List<SkillDefinition> skills) {
         for (int i = 0; i < LoadoutService.SIZE; i++) {
             int index = i;
-            String id = plugin.loadout().id(p, index);
+            String id = draft.get(index);
             var equipped = skills.stream().filter(s -> s.id.equals(id)).findFirst().orElse(null);
             var item = new ItemBuilder(equipped == null ? Material.LIGHT_GRAY_STAINED_GLASS_PANE : equipped.icon)
                     .name(plugin.messages().item("bar-ui.slot", Text.ph("slot", index + 1),
@@ -56,7 +66,8 @@ public final class BarGui extends SkillListGui {
                 if (e.getClick() == ClickType.LEFT) {
                     selected = selected == index ? -1 : index;
                 } else if (e.getClick() == ClickType.RIGHT && equipped != null) {
-                    if (plugin.loadout().clear(viewer, index)) selected = -1;
+                    draft.set(index, "");
+                    selected = -1;
                 } else return;
                 open();
             });
@@ -68,5 +79,20 @@ public final class BarGui extends SkillListGui {
                 .lore(plugin.messages().item("bar-ui.swap"));
         if (!reason.isBlank()) guide.lore("<red>" + reason);
         set(49, guide.build(), null);
+        set(44, new ItemBuilder(Material.LIME_DYE).name(plugin.messages().item("loadout.apply"))
+                .lore(plugin.messages().item("loadout.draft")).glow(!draft.equals(original)).build(), e -> {
+            if (e.getClick() != ClickType.LEFT) return;
+            var live = plugin.profiles().getIfLoaded(viewer.getUniqueId());
+            if (live == null || !original.equals(live.bar())) {
+                plugin.messages().send(viewer, "loadout.stale");
+                viewer.closeInventory();
+                return;
+            }
+            if (plugin.loadout().submit(viewer, draft)) {
+                original = List.copyOf(draft);
+                selected = -1;
+            }
+            open();
+        });
     }
 }

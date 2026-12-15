@@ -139,7 +139,10 @@ public final class ClasseCommand implements TabExecutor {
             return;
         }
         int slot = parseInt(args, 2, 0) - 1;
-        if (args.length == 4 && args[1].equalsIgnoreCase("set")) {
+        if (args.length == 10 && args[1].equalsIgnoreCase("apply")) {
+            plugin.loadout().submit(player, java.util.Arrays.stream(args, 2, 10)
+                    .map(id -> id.equals("-") ? "" : id).toList());
+        } else if (args.length == 4 && args[1].equalsIgnoreCase("set")) {
             plugin.loadout().set(player, slot, args[3]);
         } else if (args.length == 3 && args[1].equalsIgnoreCase("clear")) {
             plugin.loadout().clear(player, slot);
@@ -558,9 +561,11 @@ public final class ClasseCommand implements TabExecutor {
         } else if (first.equals("bar") && sender instanceof Player player) {
             var p = plugin.profiles().getIfLoaded(player.getUniqueId());
             if (p == null || !p.hasClass()) return List.of();
-            if (args.length == 2) options.addAll(List.of("set", "clear"));
-            if (args.length == 3) for (int i = 1; i <= 8; i++) options.add(String.valueOf(i));
-            if (args.length == 4 && args[1].equalsIgnoreCase("set")) {
+            if (args.length == 2) options.addAll(List.of("set", "clear", "apply"));
+            boolean apply = args[1].equalsIgnoreCase("apply");
+            if (!apply && args.length == 3) for (int i = 1; i <= 8; i++) options.add(String.valueOf(i));
+            if (apply && args.length >= 3 && args.length <= 10 || args.length == 4 && args[1].equalsIgnoreCase("set")) {
+                if (apply) options.add("-");
                 plugin.skills().skillsOf(p).stream().filter(s -> p.getLevel() >= s.unlockLevel).forEach(s -> options.add(s.id));
             }
         } else if (args.length == 2) {

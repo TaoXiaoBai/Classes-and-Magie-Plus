@@ -205,6 +205,7 @@ public final class CykClasses extends JavaPlugin {
         var pm = Bukkit.getPluginManager();
         pm.registerEvents(new ConnectionListener(this), this);
         pm.registerEvents(new CombatListener(this), this);
+        pm.registerEvents(new fr.cykalos.cykclasses.skill.impl.RefluxListener(this), this);
         pm.registerEvents(new ProgressListener(this), this);
         pm.registerEvents(new CastingListener(this), this);
         pm.registerEvents(new GuiListener(this), this);

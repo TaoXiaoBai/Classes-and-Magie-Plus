@@ -7,6 +7,8 @@ import org.bukkit.util.Vector;
 
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 
 /**
  * Particle-based simulated magic projectile: moves step by step and hits
@@ -25,13 +27,21 @@ final class SpellProjectile {
      */
     static void launch(SkillContext c, Location start, Vector direction, double speed, double range,
                        Consumer<Location> trail, BiConsumer<LivingEntity, Location> onHit) {
+        launch(c, start, direction, speed, range, () -> true,
+                e -> c.combat().isValidTarget(c.player(), e), trail, onHit);
+    }
+
+    static void launch(SkillContext c, Location start, Vector direction, double speed, double range,
+                       BooleanSupplier active, Predicate<LivingEntity> target,
+                       Consumer<Location> trail, BiConsumer<LivingEntity, Location> onHit) {
         Vector dir = direction.clone().normalize();
         Location pos = start.clone();
         double[] travelled = {0};
         boolean[] done = {false};
         int maxTicks = (int) Math.ceil(range / speed) + 1;
         c.repeat(0, 1, maxTicks, tick -> {
-            if (done[0]) {
+            if (done[0] || !active.getAsBoolean()) {
+                done[0] = true;
                 return;
             }
             int steps = Math.max(1, (int) Math.ceil(speed / 0.4));
@@ -46,7 +56,7 @@ final class SpellProjectile {
                     return;
                 }
                 for (LivingEntity e : pos.getNearbyLivingEntities(0.8)) {
-                    if (c.combat().isValidTarget(c.player(), e)) {
+                    if (target.test(e)) {
                         done[0] = true;
                         onHit.accept(e, pos.clone());
                         return;

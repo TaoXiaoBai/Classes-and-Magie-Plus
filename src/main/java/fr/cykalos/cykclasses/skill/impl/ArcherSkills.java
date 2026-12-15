@@ -34,6 +34,8 @@ public final class ArcherSkills {
         s.register("PIERCING_ARROW", ArcherSkills::piercingArrow);
         s.register("VOLLEY", ArcherSkills::volley);
         s.register("DISENGAGE", ArcherSkills::disengage);
+        s.register("VAULT", ArcherSkills::vault);
+        s.register("TETHER_ARROW", ArcherSkills::tetherArrow);
         s.register("HUNTERS_MARK", ArcherSkills::huntersMark);
         s.register("BEAR_TRAP", ArcherSkills::bearTrap);
         s.register("ARROW_RAIN", ArcherSkills::arrowRain);
@@ -88,13 +90,67 @@ public final class ArcherSkills {
     }
 
     private static boolean disengage(SkillContext c) {
+        return disengage(c, c.d("power", 1.4), c.d("height", 0.6));
+    }
+
+    private static boolean vault(SkillContext c) {
         Player p = c.player();
-        Vector back = p.getLocation().getDirection().setY(0).normalize().multiply(-c.d("power", 1.4)).setY(c.d("height", 0.6));
+        var runtime = c.plugin().runtime();
+        double height = c.d("height", 0.72);
+        if (!(height > 0) || !runtime.canMove(p, p.getLocation().add(0, height, 0), height + 1e-6)) return false;
+        runtime.guardMovement(p, 40);
+        return disengage(c, c.d("power", 0), height);
+    }
+
+    private static boolean disengage(SkillContext c, double power, double height) {
+        Player p = c.player();
+        Vector back = p.getLocation().getDirection().setY(0).normalize().multiply(-power).setY(height);
         p.setVelocity(back);
         p.setFallDistance(0);
         p.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 40, 0, false, false, false));
         Fx.particle(p.getLocation(), Particle.CLOUD, 15, 0.3, 0.05);
         c.sound("entity.phantom.flap", 1f, 1.4f);
+        return true;
+    }
+
+    private static boolean tetherArrow(SkillContext c) {
+        Player p = c.player();
+        var runtime = c.plugin().runtime();
+        double range = c.d("range", 18), radius = c.d("radius", 3), pull = c.d("pull", 2);
+        int ticks = (int) (c.d("duration", 4) * 20);
+        if (ticks <= 0 || !(radius > 0 && pull > 0)) return false;
+        LivingEntity target = runtime.aim(p, range, e -> runtime.ordinary(p, e));
+        if (target == null || !runtime.visible(p.getEyeLocation(), target.getEyeLocation(), range)) {
+            c.noTarget();
+            return false;
+        }
+        Location anchor = target.getLocation();
+        Location knot = anchor.clone().add(0, 0.25, 0);
+        Color rope = Color.fromRGB(225, 175, 92);
+        Fx.dustLine(p.getEyeLocation(), target.getEyeLocation(), rope, 0.55);
+        c.sound("item.crossbow.shoot", 0.65f, 1.2f);
+        runtime.window(p, "tether_arrow", ticks, owner -> {
+            if (!runtime.ordinary(owner, target) || !runtime.sameRoom(anchor, target.getLocation())) return false;
+            Location at = target.getLocation();
+            Location end = at.clone().add(0, 0.25, 0);
+            if (!runtime.visible(knot, end, radius + pull)) return false;
+            Vector delta = anchor.toVector().subtract(at.toVector());
+            if (delta.lengthSquared() <= radius * radius) {
+                if (owner.getTicksLived() % 5 == 0) {
+                    Fx.dustCircle(knot, 0.25, rope, 5);
+                    Fx.dustLine(knot, end, rope, 0.35);
+                }
+                return true;
+            }
+            // Crossing spends the tether even if a door closed or teleport was vetoed.
+            Location back = at.clone().add(delta.clone().normalize().multiply(Math.min(pull, delta.length())));
+            if (runtime.visible(owner.getEyeLocation(), target.getEyeLocation(), range + radius + pull)
+                    && runtime.move(target, back, pull + 1e-6)) {
+                Fx.dustLine(end, back.add(0, 0.25, 0), rope, 0.18);
+                c.sound(end, "block.chain.break", 0.7f, 1.35f);
+            }
+            return false;
+        }, null);
         return true;
     }
 

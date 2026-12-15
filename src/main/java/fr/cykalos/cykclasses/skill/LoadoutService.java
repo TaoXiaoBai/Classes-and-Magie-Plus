@@ -118,10 +118,31 @@ public final class LoadoutService {
         int old = slot(p, skill);
         if (old >= 0) next.set(old, next.get(index));
         next.set(index, skill);
+        return submit(player, next);
+    }
+
+    /** Commit only a complete valid snapshot. Empty slots are represented by empty strings. */
+    public boolean submit(Player player, List<String> draft) {
+        String why = reason(player);
+        if (!why.isEmpty()) {
+            player.sendMessage(net.kyori.adventure.text.Component.text(why));
+            return false;
+        }
+        var p = plugin.profiles().getIfLoaded(player.getUniqueId());
+        if (p == null || draft == null || draft.size() != SIZE || draft.stream().anyMatch(Objects::isNull)) {
+            plugin.messages().send(player, "loadout.usage");
+            return false;
+        }
+        List<String> next = draft.stream().map(id -> id.toLowerCase(Locale.ROOT)).toList();
+        Set<String> seen = new HashSet<>();
         for (String id : next) {
             if (id.isEmpty()) continue;
             var equipped = plugin.skills().find(p, id);
-            if (equipped == null || !next.containsAll(equipped.requiresEquipped)) {
+            if (equipped == null || p.getLevel() < equipped.unlockLevel || !seen.add(id)) {
+                plugin.messages().send(player, "loadout.invalid");
+                return false;
+            }
+            if (!next.containsAll(equipped.requiresEquipped)) {
                 plugin.messages().send(player, "loadout.dependency");
                 return false;
             }
