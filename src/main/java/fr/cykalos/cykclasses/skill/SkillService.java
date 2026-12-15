@@ -3,6 +3,7 @@ package fr.cykalos.cykclasses.skill;
 import fr.cykalos.cykclasses.CykClasses;
 import fr.cykalos.cykclasses.api.event.SkillCastEvent;
 import fr.cykalos.cykclasses.data.PlayerProfile;
+import fr.cykalos.cykclasses.content.SkillMod;
 import fr.cykalos.cykclasses.model.RpgClass;
 import fr.cykalos.cykclasses.model.SkillDefinition;
 import fr.cykalos.cykclasses.skill.impl.ArcherSkills;
@@ -93,6 +94,14 @@ public final class SkillService {
         return cast(player, def);
     }
 
+    public static double manaCost(SkillDefinition def, SkillMod mod) {
+        return def.manaCost * mod.manaMultiplier();
+    }
+
+    public static long cooldownMillis(SkillDefinition def, SkillMod mod) {
+        return (long) (def.cooldown * mod.cooldownMultiplier() * 1000);
+    }
+
     public boolean cast(Player player, SkillDefinition def) {
         PlayerProfile profile = plugin.profiles().get(player);
         if (player.isDead()) {
@@ -111,7 +120,7 @@ public final class SkillService {
             return false;
         }
         var skillMod = plugin.stats().skillMod(profile, def.id);
-        SkillCastEvent event = new SkillCastEvent(player, def, def.manaCost * skillMod.manaMultiplier());
+        SkillCastEvent event = new SkillCastEvent(player, def, manaCost(def, skillMod));
         Bukkit.getPluginManager().callEvent(event);
         if (event.isCancelled()) {
             return false;
@@ -149,7 +158,7 @@ public final class SkillService {
         if (def.healthCost > 0) {
             player.setHealth(Math.max(1, player.getHealth() - def.healthCost));
         }
-        profile.setCooldownEnd(def.id, now + (long) (def.cooldown * skillMod.cooldownMultiplier() * 1000));
+        profile.setCooldownEnd(def.id, now + cooldownMillis(def, skillMod));
         var before = plugin.levels().availableSubclasses(player, profile);
         profile.addSkillUse(def.id);
         plugin.levels().checkNewSubclasses(player, profile, before);

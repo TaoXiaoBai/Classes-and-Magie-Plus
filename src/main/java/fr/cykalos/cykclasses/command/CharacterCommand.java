@@ -37,6 +37,12 @@ public final class CharacterCommand implements TabExecutor {
             plugin.messages().send(sender, "player-only");
             return true;
         }
+        boolean tree = command.getName().equalsIgnoreCase("arbre");
+        if (args.length > 0 && (tree && args[0].equalsIgnoreCase("invest")
+                || command.getName().equalsIgnoreCase("attributs") && args[0].equalsIgnoreCase("add"))) {
+            allocate(player, tree, args);
+            return true;
+        }
         PlayerProfile p = plugin.profiles().get(player);
         if (!p.hasClass()) {
             plugin.messages().send(player, "no-class");
@@ -93,6 +99,35 @@ public final class CharacterCommand implements TabExecutor {
         return true;
     }
 
+    // Module gating is shared with the GUI commands in CykClasses.registerCommand.
+    private void allocate(Player player, boolean tree, String[] args) {
+        PlayerProfile p = plugin.profiles().getIfLoaded(player.getUniqueId());
+        if (p == null || !p.hasClass()) {
+            plugin.messages().send(player, "no-class");
+            return;
+        }
+        if (args.length == 3) {
+            if (tree) {
+                for (var t : plugin.stats().treesOf(p)) {
+                    if (!t.classId().equalsIgnoreCase(args[1])) continue;
+                    var node = t.nodes().get(args[2].toLowerCase(Locale.ROOT));
+                    if (node == null) break;
+                    if (plugin.character().invest(player, t, node)) plugin.messages().send(player, "admin-done");
+                    return;
+                }
+            } else {
+                var attr = plugin.content().attribute(args[1]);
+                if (attr != null && (args[2].equals("1") || args[2].equals("5"))) {
+                    if (plugin.character().addAttribute(player, attr, Integer.parseInt(args[2]))) {
+                        plugin.messages().send(player, "admin-done");
+                    }
+                    return;
+                }
+            }
+        }
+        plugin.messages().send(player, tree ? "tree-usage" : "stats-usage");
+    }
+
     private void listTraits(Player player, PlayerProfile p) {
         for (String id : p.getTraits()) {
             Trait t = plugin.content().trait(id);
@@ -104,12 +139,36 @@ public final class CharacterCommand implements TabExecutor {
 
     @Override
     public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String[] args) {
+        boolean tree = command.getName().equalsIgnoreCase("arbre");
+        if (args.length > 0 && (tree || command.getName().equalsIgnoreCase("attributs"))) {
+            if (!(sender instanceof Player player)) return List.of();
+            var p = plugin.profiles().getIfLoaded(player.getUniqueId());
+            String action = tree ? "invest" : "add";
+            List<String> options = new java.util.ArrayList<>();
+            if (args.length == 1) options.add("reset");
+            if (p != null && p.hasClass()) {
+                if (args.length == 1) options.add(action);
+                else if (args[0].equalsIgnoreCase(action)) {
+                    if (tree) {
+                        for (var t : plugin.stats().treesOf(p)) {
+                            if (args.length == 2) options.add(t.classId());
+                            if (args.length == 3 && t.classId().equalsIgnoreCase(args[1])) options.addAll(t.nodes().keySet());
+                        }
+                    } else if (args.length == 2) {
+                        plugin.content().attributes().forEach(a -> options.add(a.id()));
+                    } else if (args.length == 3 && plugin.content().attribute(args[1]) != null) {
+                        options.addAll(List.of("1", "5"));
+                    }
+                }
+            }
+            String last = args[args.length - 1].toLowerCase(Locale.ROOT);
+            return options.stream().filter(o -> o.startsWith(last)).toList();
+        }
         if (args.length != 1) {
             return List.of();
         }
         return switch (command.getName().toLowerCase(Locale.ROOT)) {
             case "traits", "faiblesses" -> List.of(fr.cykalos.cykclasses.config.ConfigFiles.french() ? "relancer" : "reroll");
-            case "arbre", "attributs" -> List.of("reset");
             default -> List.of();
         };
     }

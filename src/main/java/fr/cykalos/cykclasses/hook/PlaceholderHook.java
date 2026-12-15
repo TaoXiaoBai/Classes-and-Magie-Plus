@@ -2,10 +2,14 @@ package fr.cykalos.cykclasses.hook;
 
 import fr.cykalos.cykclasses.CykClasses;
 import fr.cykalos.cykclasses.data.PlayerProfile;
+import fr.cykalos.cykclasses.gui.AttributesGui;
+import fr.cykalos.cykclasses.gui.SubclassGui;
 import fr.cykalos.cykclasses.model.RpgClass;
 import fr.cykalos.cykclasses.party.Party;
+import fr.cykalos.cykclasses.skill.SkillService;
 import fr.cykalos.cykclasses.util.Text;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.OfflinePlayer;
@@ -15,6 +19,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 /**
  * PlaceholderAPI placeholders %cykclasses_<name>% (class, subclass, race, job, level, mana, traits, weaknesses,
@@ -64,7 +69,15 @@ public final class PlaceholderHook extends PlaceholderExpansion {
         }
         RpgClass base = plugin.classes().get(profile.getClassId());
         RpgClass effective = plugin.classes().effective(profile);
-        return switch (params.toLowerCase()) {
+        return switch (lower) {
+            case "effective_id" -> effective == null ? "" : effective.id;
+            case "subclass_id" -> {
+                var sub = plugin.classes().get(profile.getSubclassId());
+                yield sub == null ? "" : sub.id;
+            }
+            case "tree_reset_remaining" -> seconds(plugin.character().treeResetLeft(profile));
+            case "stats_reset_remaining" -> seconds(plugin.character().attributeResetLeft(profile));
+            case "class_reset_remaining" -> seconds(plugin.classService().classResetLeft(profile));
             case "class" -> base == null ? Text.plain(fr.cykalos.cykclasses.config.Messages.text("labels.none")) : Text.plain(base.name);
             case "class_id" -> base == null ? "" : base.id;
             case "subclass" -> {
@@ -118,8 +131,110 @@ public final class PlaceholderHook extends PlaceholderExpansion {
                 var q = profile.questsTracked().isEmpty() ? null : plugin.quests().get(profile.questsTracked().get(0));
                 yield q == null ? "" : Text.plain(q.name);
             }
-            default -> null;
+            default -> character(player, profile, lower);
         };
+    }
+
+    private static final Pattern REQUIREMENT = Pattern.compile("subclass_(.+)_([^_]*)_(progress|goal|met|text)");
+    private static final Pattern NODE = Pattern.compile("tree_(.+)_(rank|max|state|reason)");
+    private static final Pattern ATTRIBUTE = Pattern.compile("attribute_(.+)_(value|max)");
+    private static final Pattern SKILL = Pattern.compile("skill_([^_]*)_(unlocked|level|mana|cooldown|remaining)");
+
+    private static String seconds(long millis) {
+        return String.valueOf(Math.max(0, Math.ceilDiv(millis, 1000L)));
+    }
+
+    private static int index(String number) {
+        try {
+            return Integer.parseInt(number) - 1;
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    private static String number(double value) {
+        return java.math.BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();
+    }
+
+    private String character(OfflinePlayer player, PlayerProfile p, String key) {
+        if (key.startsWith("subclass_") && key.endsWith("_available")) {
+            if (key.length() <= "subclass__available".length()) return "";
+            String id = key.substring("subclass_".length(), key.length() - "_available".length());
+            var sub = plugin.classes().get(id);
+            if (sub == null || !sub.isSubclass()) return "";
+            return plugin.levels().availableSubclasses(player.getPlayer(), p).contains(sub.id) ? "yes" : "no";
+        }
+        var req = REQUIREMENT.matcher(key);
+        if (req.matches()) {
+            var sub = plugin.classes().get(req.group(1));
+            int i = index(req.group(2));
+            if (sub == null || !sub.isSubclass() || i < 0 || i >= sub.requirements().size()) return "";
+            var r = sub.requirements().get(i);
+            Player viewer = player.getPlayer();
+            return switch (req.group(3)) {
+                case "progress" -> number(r.progress(p, viewer));
+                case "goal" -> number(r.goal());
+                case "met" -> r.isMet(p, viewer) ? "yes" : "no";
+                default -> PlainTextComponentSerializer.plainText().serialize(
+                        SubclassGui.requirementLine(plugin, r, p, viewer, r.isMet(p, viewer)));
+            };
+        }
+        var nodeKey = NODE.matcher(key);
+        if (nodeKey.matches()) {
+            if (!p.hasClass() || !plugin.modules().skillTree()) return "";
+            for (var tree : plugin.stats().treesOf(p)) {
+                String prefix = tree.classId() + "_";
+                if (!nodeKey.group(1).startsWith(prefix)) continue;
+                var node = tree.nodes().get(nodeKey.group(1).substring(prefix.length()));
+                if (node == null) continue;
+                int rank = p.getNodeRank(tree.classId() + ":" + node.id());
+                String field = nodeKey.group(2);
+                if (field.equals("rank")) return String.valueOf(rank);
+                if (field.equals("max")) return String.valueOf(node.maxRank());
+                String reason = plugin.character().cannotInvest(p, tree, node);
+                if (field.equals("reason")) return reason == null ? "" : Text.plain(reason);
+                return rank >= node.maxRank() ? "maxed" : rank > 0 ? "invested" : reason == null ? "available" : "locked";
+            }
+            return "";
+        }
+        var attr = ATTRIBUTE.matcher(key);
+        if (attr.matches()) {
+            var a = plugin.content().attribute(attr.group(1));
+            if (a == null || !plugin.modules().attributes()) return "";
+            return String.valueOf(attr.group(2).equals("value") ? p.getAttribute(a.id()) : a.max());
+        }
+        if (key.startsWith("stats_")) {
+            var s = new AttributesGui.Summary(plugin.stats().stats(p), p.getLevel());
+            return switch (key) {
+                case "stats_max_health" -> s.maxHealth();
+                case "stats_max_mana" -> s.maxMana();
+                case "stats_regen" -> s.regen();
+                case "stats_melee" -> s.melee();
+                case "stats_ranged" -> s.ranged();
+                case "stats_magic" -> s.magic();
+                case "stats_taken" -> s.taken();
+                case "stats_crit" -> s.crit();
+                case "stats_crit_multiplier" -> s.multiplier();
+                case "stats_armor" -> s.armor();
+                case "stats_speed" -> s.speed();
+                default -> null;
+            };
+        }
+        var skill = SKILL.matcher(key);
+        if (skill.matches()) {
+            int i = index(skill.group(1));
+            var skills = plugin.skills().skillsOf(p);
+            if (i < 0 || i >= skills.size()) return "";
+            var def = skills.get(i);
+            return switch (skill.group(2)) {
+                case "unlocked" -> p.getLevel() >= def.unlockLevel ? "yes" : "no";
+                case "level" -> String.valueOf(def.unlockLevel);
+                case "mana" -> number(SkillService.manaCost(def, plugin.stats().skillMod(p, def.id)));
+                case "cooldown" -> number(SkillService.cooldownMillis(def, plugin.stats().skillMod(p, def.id)) / 1000.0);
+                default -> seconds(p.getCooldownEnd(def.id) - System.currentTimeMillis());
+            };
+        }
+        return null;
     }
 
     /**

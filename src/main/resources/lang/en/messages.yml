@@ -59,6 +59,8 @@ info-level: "<gray>Level: <white><level></white> <dark_gray>(<xp>/<xp_required> 
 info-mana: "<gray>Mana: <aqua><mana>/<max_mana></aqua> <dark_gray>(+<regen>/s)"
 info-stats: "<gray>Melee <white><melee></white> · Ranged <white><ranged></white> · Magic <white><magic></white> · Damage taken <white><taken></white>"
 
+tree-usage: "<yellow>/class tree invest <tree> <node>"
+stats-usage: "<yellow>/class stats add <attribute> <1|5>"
 help:
   - "<gold><bold>━━ Classes and Magie ━━"
   - "<yellow>/class <gray>- opens the class menu"
@@ -71,6 +73,8 @@ help:
   - "<yellow>/class titles <gray>(<yellow>/titles<gray>) - your titles"
   - "<yellow>/cast <id> <gray>- casts a skill"
   - "<yellow>/class tree <gray>- skill tree · <yellow>/class stats <gray>- attributes"
+  - "<yellow>/class tree invest <tree> <node>"
+  - "<yellow>/class stats add <attribute> <1|5>"
   - "<yellow>/race · /traits · /weaknesses · /metier <gray>- your character"
   - "<yellow>/party <gray>- creates or shows your party · <yellow>/gc <gray>/ <yellow>/global <gray>- chat"
   - "<gray>Tip: press <white>F</white> to enter skill mode, then <white>1-8</white>."

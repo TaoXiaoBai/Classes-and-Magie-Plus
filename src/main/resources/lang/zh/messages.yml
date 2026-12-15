@@ -59,6 +59,8 @@ info-level: "<gray>等级：<white><level></white> <dark_gray>（<xp>/<xp_requir
 info-mana: "<gray>法力：<aqua><mana>/<max_mana></aqua> <dark_gray>（每秒 +<regen>）"
 info-stats: "<gray>近战 <white><melee></white> · 远程 <white><ranged></white> · 法术 <white><magic></white> · 承伤 <white><taken></white>"
 
+tree-usage: "<yellow>/class tree invest 树ID 节点ID"
+stats-usage: "<yellow>/class stats add 属性ID 1或5"
 help:
   - "<gold><bold>━━ 战斗职业 ━━"
   - "<yellow>/class <gray>- 打开战斗职业菜单"
@@ -71,6 +73,8 @@ help:
   - "<yellow>/class titles <gray>（<yellow>/titles<gray>）- 你的称号"
   - "<yellow>/cast <id> <gray>- 施放技能（也可以按 F 进技能栏，再按 1–8）"
   - "<yellow>/class tree <gray>- 天赋树 · <yellow>/class stats <gray>- 属性点"
+  - "<yellow>/class tree invest 树ID 节点ID"
+  - "<yellow>/class stats add 属性ID 1或5"
   - "<yellow>/race · /traits · /weaknesses · /metier <gray>- 你的角色"
   - "<yellow>/party <gray>- 建立或查看队伍 · <yellow>/gc <gray>/ <yellow>/global <gray>- 聊天频道"
   - "<gray>提示：按 <white>F</white> 打开技能栏，再按 <white>1-8</white>。"

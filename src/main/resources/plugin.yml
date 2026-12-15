@@ -12,7 +12,7 @@ libraries:
 commands:
   classe:
     description: Class menu and class management.
-    usage: /class [info|choose|subclass|skills|quests|titles|reset|admin]
+    usage: /class [info|choose|subclass|skills|tree|stats|quests|titles|reset|admin]
     aliases: [class, classes]
   competence:
     description: Casts a skill of your class.
@@ -48,12 +48,12 @@ commands:
     aliases: [metiers]
   arbre:
     description: Skill tree.
-    usage: /class tree [reset]
+    usage: /class tree [reset|invest <tree> <node>]
     # Classes and Magie+: no bare /tree alias (CMI /tree); also reachable as /class tree
     aliases: [skilltree, talents, ctree]
   attributs:
     description: Attribute points.
-    usage: /class stats [reset]
+    usage: /class stats [reset|add <attribute> <1|5>]
     # Classes and Magie+: renamed from /stats, which AuraSkills and CMI register; also reachable as /class stats
     aliases: [cstats]
   titres:

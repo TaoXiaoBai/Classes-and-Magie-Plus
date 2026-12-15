@@ -45,20 +45,20 @@ public final class AttributesGui extends Gui {
                 open();
             });
         }
-        ClassStats s = plugin.stats().stats(p);
+        Summary s = new Summary(plugin.stats().stats(p), p.getLevel());
         ItemBuilder summary = new ItemBuilder(Material.BOOK)
                 .name(plugin.messages().raw("attributes.points").replace("<points>", String.valueOf(plugin.stats().availableAttributePoints(p))))
                 .lore(plugin.messages().raw("attributes.points-desc")
                         .replace("<per_level>", String.valueOf(plugin.getConfig().getInt("progression.attribute-points-per-level", 2))))
                 .lore("")
                 .lore(plugin.messages().raw("gui.stats-header"))
-                .lore("<gray>• " + L("labels.max-health") + ": <white>" + Text.format(Math.ceil(20 + s.bonusHealth(p.getLevel()))))
-                .lore("<gray>• " + L("labels.max-mana") + ": <aqua>" + Text.format(Math.round(s.maxMana(p.getLevel()))) + " <gray>(+" + Text.format(s.regen(p.getLevel())) + "/s)")
-                .lore("<gray>• " + L("labels.melee") + " <white>" + Text.percent(s.meleeDamage) + "</white> · " + L("labels.ranged") + " <white>" + Text.percent(s.rangedDamage)
-                        + "</white> · " + L("labels.magic") + " <white>" + Text.percent(s.magicDamage))
-                .lore("<gray>• " + L("labels.damage-taken") + " <white>" + Text.percent(s.damageTaken) + "</white> · " + L("labels.crit") + " <white>"
-                        + Math.round(s.critChance * 100) + "% <gray>(x" + Text.format(s.critMultiplier) + ")")
-                .lore("<gray>• " + L("labels.armor") + " <white>+" + Text.format(s.armor) + "</white> · " + L("labels.speed") + " <white>" + Text.percent(1 + s.speed));
+                .lore("<gray>• " + L("labels.max-health") + ": <white>" + s.maxHealth())
+                .lore("<gray>• " + L("labels.max-mana") + ": <aqua>" + s.maxMana() + " <gray>(+" + s.regen() + "/s)")
+                .lore("<gray>• " + L("labels.melee") + " <white>" + s.melee() + "</white> · " + L("labels.ranged") + " <white>" + s.ranged()
+                        + "</white> · " + L("labels.magic") + " <white>" + s.magic())
+                .lore("<gray>• " + L("labels.damage-taken") + " <white>" + s.taken() + "</white> · " + L("labels.crit") + " <white>"
+                        + s.crit() + " <gray>(x" + s.multiplier() + ")")
+                .lore("<gray>• " + L("labels.armor") + " <white>+" + s.armor() + "</white> · " + L("labels.speed") + " <white>" + s.speed());
         set(31, summary.build(), null);
         set(27, new ItemBuilder(Material.ARROW).name(plugin.messages().raw("gui.back")).build(), e -> new ClassSelectGui(plugin, viewer).open());
         set(29, new ItemBuilder(Material.TNT).name(plugin.messages().raw("attributes.reset-button"))
@@ -72,6 +72,21 @@ public final class AttributesGui extends Gui {
         });
         set(35, new ItemBuilder(Material.BARRIER).name(plugin.messages().raw("gui.close")).build(), e -> viewer.closeInventory());
         frame();
+    }
+
+    /** Formatted book values shared with PlaceholderAPI. */
+    public record Summary(ClassStats s, int level) {
+        public String maxHealth() { return Text.format(Math.ceil(20 + s.bonusHealth(level))); }
+        public String maxMana() { return Text.format(Math.round(s.maxMana(level))); }
+        public String regen() { return Text.format(s.regen(level)); }
+        public String melee() { return Text.percent(s.meleeDamage); }
+        public String ranged() { return Text.percent(s.rangedDamage); }
+        public String magic() { return Text.percent(s.magicDamage); }
+        public String taken() { return Text.percent(s.damageTaken); }
+        public String crit() { return Math.round(s.critChance * 100) + "%"; }
+        public String multiplier() { return Text.format(s.critMultiplier); }
+        public String armor() { return Text.format(s.armor); }
+        public String speed() { return Text.percent(1 + s.speed); }
     }
 
     private static String L(String key) {

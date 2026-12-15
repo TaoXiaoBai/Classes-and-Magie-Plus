@@ -91,6 +91,11 @@ public final class ClassService {
         return true;
     }
 
+    public long classResetLeft(PlayerProfile profile) {
+        long cd = plugin.getConfig().getLong("reset.cooldown-minutes", 60) * 60_000L;
+        return profile.getLastReset() + cd - System.currentTimeMillis();
+    }
+
     public boolean reset(Player player, boolean admin) {
         PlayerProfile profile = plugin.profiles().get(player);
         if (!admin) {
@@ -102,8 +107,7 @@ public final class ClassService {
                 plugin.messages().send(player, "no-class");
                 return false;
             }
-            long cd = plugin.getConfig().getLong("reset.cooldown-minutes", 60) * 60_000L;
-            long left = profile.getLastReset() + cd - System.currentTimeMillis();
+            long left = classResetLeft(profile);
             if (left > 0) {
                 long minutes = (left + 59_999) / 60_000;
                 plugin.messages().send(player, "reset-cooldown", Text.ph("time", minutes + " min"));

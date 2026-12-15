@@ -21,6 +21,14 @@ public final class SubclassGui extends Gui {
         super(plugin, viewer, 4, plugin.messages().get("gui.subclass-title"));
     }
 
+    public static net.kyori.adventure.text.Component requirementLine(CykClasses plugin, Requirement r,
+            PlayerProfile profile, Player viewer, boolean met) {
+        return met ? plugin.messages().item("gui.requirement-done", Text.ph("desc", r.description))
+                : plugin.messages().item("gui.requirement-todo", Text.ph("desc", r.description),
+                        Text.ph("progress", Text.format(Math.floor(r.progress(profile, viewer)))),
+                        Text.ph("goal", Text.format(r.goal())));
+    }
+
     @Override
     protected void build() {
         PlayerProfile profile = plugin.profiles().get(viewer);
@@ -52,13 +60,7 @@ public final class SubclassGui extends Gui {
                 for (Requirement r : sub.requirements()) {
                     boolean ok = r.isMet(profile, viewer);
                     met &= ok;
-                    if (ok) {
-                        b.lore(plugin.messages().item("gui.requirement-done", Text.ph("desc", r.description)));
-                    } else {
-                        b.lore(plugin.messages().item("gui.requirement-todo", Text.ph("desc", r.description),
-                                Text.ph("progress", Text.format(Math.floor(r.progress(profile, viewer)))),
-                                Text.ph("goal", Text.format(r.goal()))));
-                    }
+                    b.lore(requirementLine(plugin, r, profile, viewer, ok));
                 }
             }
             b.lore(Text.item(""));

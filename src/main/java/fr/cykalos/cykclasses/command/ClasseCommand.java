@@ -480,6 +480,11 @@ public final class ClasseCommand implements TabExecutor {
     public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String[] args) {
         List<String> options = new ArrayList<>();
         String first = args[0].toLowerCase(Locale.ROOT);
+        if (args.length >= 2 && List.of("tree", "arbre", "talents", "stats", "attributs", "attributes").contains(first)) {
+            String target = List.of("tree", "arbre", "talents").contains(first) ? "arbre" : "attributs";
+            var pc = plugin.getCommand(target);
+            return pc == null ? List.of() : pc.tabComplete(sender, target, java.util.Arrays.copyOfRange(args, 1, args.length));
+        }
         if (args.length >= 2 && first.equals("admin")) {
             args = args.clone();
             args[1] = adminAlias(args[1]);

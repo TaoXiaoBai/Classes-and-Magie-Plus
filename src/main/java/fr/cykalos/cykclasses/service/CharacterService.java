@@ -661,11 +661,15 @@ public final class CharacterService {
         return true;
     }
 
+    public long treeResetLeft(PlayerProfile p) {
+        long cd = plugin.getConfig().getLong("progression.tree-reset-cooldown-hours", 24) * 3_600_000L;
+        return p.getLastTreeReset() + cd - System.currentTimeMillis();
+    }
+
     public boolean resetTree(Player player, boolean admin) {
         PlayerProfile p = plugin.profiles().get(player);
         if (!admin) {
-            long cd = plugin.getConfig().getLong("progression.tree-reset-cooldown-hours", 24) * 3_600_000L;
-            long left = p.getLastTreeReset() + cd - System.currentTimeMillis();
+            long left = treeResetLeft(p);
             if (left > 0) {
                 plugin.messages().send(player, "reset-cooldown", Text.ph("time", ((left + 3_599_999) / 3_600_000) + " h"));
                 return false;
@@ -695,11 +699,15 @@ public final class CharacterService {
         return true;
     }
 
+    public long attributeResetLeft(PlayerProfile p) {
+        long cd = plugin.getConfig().getLong("progression.attribute-reset-cooldown-hours", 24) * 3_600_000L;
+        return p.getLastAttributeReset() + cd - System.currentTimeMillis();
+    }
+
     public boolean resetAttributes(Player player, boolean admin) {
         PlayerProfile p = plugin.profiles().get(player);
         if (!admin) {
-            long cd = plugin.getConfig().getLong("progression.attribute-reset-cooldown-hours", 24) * 3_600_000L;
-            long left = p.getLastAttributeReset() + cd - System.currentTimeMillis();
+            long left = attributeResetLeft(p);
             if (left > 0) {
                 plugin.messages().send(player, "reset-cooldown", Text.ph("time", ((left + 3_599_999) / 3_600_000) + " h"));
                 return false;

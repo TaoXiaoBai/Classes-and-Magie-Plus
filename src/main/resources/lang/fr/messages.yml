@@ -59,6 +59,8 @@ info-level: "<gray>Niveau : <white><level></white> <dark_gray>(<xp>/<xp_required
 info-mana: "<gray>Mana : <aqua><mana>/<max_mana></aqua> <dark_gray>(+<regen>/s)"
 info-stats: "<gray>Mêlée <white><melee></white> · Distance <white><ranged></white> · Magie <white><magic></white> · Dégâts subis <white><taken></white>"
 
+tree-usage: "<yellow>/class tree invest <tree> <node>"
+stats-usage: "<yellow>/class stats add <attribute> <1|5>"
 help:
   - "<gold><bold>━━ Classes and Magie ━━"
   - "<yellow>/classe <gray>- ouvre le menu des classes"
@@ -71,6 +73,8 @@ help:
   - "<yellow>/classe titres <gray>(<yellow>/titres<gray>) - tes titres"
   - "<yellow>/competence <id> <gray>- lance une compétence"
   - "<yellow>/arbre <gray>- arbre de compétences · <yellow>/class attributs <gray>- attributs"
+  - "<yellow>/class tree invest <tree> <node>"
+  - "<yellow>/class stats add <attribute> <1|5>"
   - "<yellow>/race · /traits · /metier <gray>- ton personnage"
   - "<yellow>/groupe <gray>- crée ou affiche ton groupe · <yellow>/gc <gray>/ <yellow>/global <gray>- chat"
   - "<gray>Astuce : appuie sur <white>F</white> pour passer en mode compétences puis sur <white>1-8</white>."
