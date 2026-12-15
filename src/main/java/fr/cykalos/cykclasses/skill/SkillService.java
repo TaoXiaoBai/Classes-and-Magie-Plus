@@ -73,11 +73,8 @@ public final class SkillService {
     /** Casts skill number {@code index} (0 = first) of the player's class. */
     public boolean castSlot(Player player, int index) {
         PlayerProfile profile = plugin.profiles().get(player);
-        List<SkillDefinition> skills = skillsOf(profile);
-        if (index < 0 || index >= skills.size()) {
-            return false;
-        }
-        return cast(player, skills.get(index));
+        String id = plugin.loadout().id(profile, index);
+        return !id.isEmpty() && cast(player, id);
     }
 
     public boolean cast(Player player, String id) {
@@ -102,8 +99,22 @@ public final class SkillService {
         return (long) (def.cooldown * mod.cooldownMultiplier() * 1000);
     }
 
+    private static String groupKey(SkillDefinition def) { return "@group:" + def.cooldownGroup; }
+
+    public long groupEnd(PlayerProfile p, SkillDefinition def) {
+        return def.cooldownGroup.isEmpty() ? 0L : p.getCooldownEnd(groupKey(def));
+    }
+
+    public long cooldownEnd(PlayerProfile p, SkillDefinition def) {
+        return Math.max(p.getCooldownEnd(def.id), groupEnd(p, def));
+    }
+
     public boolean cast(Player player, SkillDefinition def) {
         PlayerProfile profile = plugin.profiles().get(player);
+        if (def == null || find(profile, def.id) != def || plugin.loadout().slot(profile, def.id) < 0) {
+            plugin.messages().send(player, "loadout.equip");
+            return false;
+        }
         if (player.isDead()) {
             return false;
         }
@@ -111,8 +122,17 @@ public final class SkillService {
             plugin.messages().actionBar(player, "skill-locked", Text.ph("skill", def.name), Text.ph("level", def.unlockLevel));
             return false;
         }
+        if (plugin.runtime().hasPhase(player, def.id)) {
+            boolean used = plugin.runtime().usePhase(player, def.id);
+            if (used) {
+                profile.touchCastActivity();
+                plugin.skillBar().refresh(player);
+                plugin.skillBar().showCooldown(player, def);
+            }
+            return used;
+        }
         long now = System.currentTimeMillis();
-        long cdEnd = profile.getCooldownEnd(def.id);
+        long cdEnd = cooldownEnd(profile, def);
         if (cdEnd > now) {
             plugin.messages().actionBar(player, "skill-cooldown", Text.ph("skill", def.name),
                     Text.ph("time", Text.format(Math.ceil((cdEnd - now) / 100.0) / 10.0)));
@@ -158,7 +178,11 @@ public final class SkillService {
         if (def.healthCost > 0) {
             player.setHealth(Math.max(1, player.getHealth() - def.healthCost));
         }
+        plugin.runtime().touchCombat(player);
         profile.setCooldownEnd(def.id, now + cooldownMillis(def, skillMod));
+        if (!def.cooldownGroup.isEmpty()) {
+            profile.setCooldownEnd(groupKey(def), now + (long) (def.groupCooldown * 1000));
+        }
         var before = plugin.levels().availableSubclasses(player, profile);
         profile.addSkillUse(def.id);
         plugin.levels().checkNewSubclasses(player, profile, before);

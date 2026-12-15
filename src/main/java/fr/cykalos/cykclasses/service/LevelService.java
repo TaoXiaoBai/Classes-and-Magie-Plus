@@ -80,6 +80,7 @@ public final class LevelService {
         profile.setXp(xp);
         if (level != oldLevel) {
             profile.setLevel(level);
+            plugin.loadout().reconcile(player);
             onLevelUp(player, profile, rc, oldLevel, level);
         }
         plugin.hud().showXp(player, amount, rc, profile);
@@ -90,6 +91,7 @@ public final class LevelService {
         PlayerProfile profile = plugin.profiles().get(player);
         int old = profile.getLevel();
         profile.setLevel(Math.min(level, maxLevel()));
+        plugin.loadout().reconcile(player);
         profile.setXp(0);
         plugin.stats().apply(player);
         if (profile.getLevel() > old) {

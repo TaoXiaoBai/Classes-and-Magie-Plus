@@ -12,11 +12,11 @@ libraries:
 commands:
   classe:
     description: Class menu and class management.
-    usage: /class [info|choose|subclass|skills|tree|stats|quests|titles|reset|admin]
+    usage: /class [info|choose|subclass|skills|bar|tree|stats|quests|titles|reset|admin]
     aliases: [class, classes]
   competence:
     description: Casts a skill of your class.
-    usage: /cast <id|number>
+    usage: /cast <equipped-id|slot 1-8>
     # Classes and Magie+: no /skill alias (AuraSkills registers /skill, /skills, /sk)
     aliases: [cast]
   groupe:

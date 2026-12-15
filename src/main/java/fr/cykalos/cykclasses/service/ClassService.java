@@ -67,6 +67,11 @@ public final class ClassService {
         if (event.isCancelled() && !force) {
             return false;
         }
+        if (!rc.isSubclass() || !rc.parent.id.equals(profile.getClassId())) {
+            plugin.runtime().clear(player);
+            profile.saveBar(java.util.Collections.nCopies(8, ""), java.util.List.of());
+            profile.clearCooldowns();
+        }
         if (rc.isSubclass()) {
             profile.setClassId(rc.parent.id);
             profile.setSubclassId(rc.id);
@@ -80,7 +85,7 @@ public final class ClassService {
                     Text.ph("player", player.getName()), Text.ph("class", rc.name)));
             player.playSound(Sound.sound(Key.key("block.enchantment_table.use"), Sound.Source.PLAYER, 1f, 1f));
         }
-        profile.clearCooldowns();
+        plugin.loadout().reconcile(player);
         plugin.stats().apply(player);
         profile.setMana(plugin.stats().maxMana(profile));
         plugin.character().giveKit(player, rc.id);
@@ -120,6 +125,8 @@ public final class ClassService {
         if (event.isCancelled() && !admin) {
             return false;
         }
+        plugin.runtime().clear(player);
+        plugin.skillBar().exit(player, false);
         profile.resetClass(plugin.getConfig().getBoolean("reset.keep-level", false));
         if (!plugin.getConfig().getBoolean("reset.keep-race", true)) {
             profile.setRaceId(null);

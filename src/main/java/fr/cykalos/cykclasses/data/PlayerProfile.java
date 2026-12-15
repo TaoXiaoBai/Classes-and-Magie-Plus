@@ -64,7 +64,9 @@ public final class PlayerProfile {
     private String equippedTitle;
     private Map<String, Double> titleProgress = new HashMap<>();
 
-    private transient Map<String, Long> cooldowns = new HashMap<>();
+    private List<String> bar = List.of();
+    private List<String> knownSkills = List.of();
+    private Map<String, Long> cooldowns = new HashMap<>();
     private transient boolean castMode;
     private transient long lastCastActivity;
     private transient long lastCombat;
@@ -85,6 +87,8 @@ public final class PlayerProfile {
         if (kills == null) kills = new HashMap<>();
         if (skillUses == null) skillUses = new HashMap<>();
         if (counters == null) counters = new HashMap<>();
+        if (bar == null) bar = List.of();
+        if (knownSkills == null) knownSkills = List.of();
         if (cooldowns == null) cooldowns = new HashMap<>();
         if (traits == null) traits = new ArrayList<>();
         if (weaknesses == null) weaknesses = new ArrayList<>();
@@ -266,9 +270,18 @@ public final class PlayerProfile {
     public boolean isPartyChat() { return partyChat; }
     public void setPartyChat(boolean partyChat) { this.partyChat = partyChat; }
 
+    public List<String> bar() { return java.util.Collections.unmodifiableList(bar); }
+    public List<String> knownSkills() { return java.util.Collections.unmodifiableList(knownSkills); }
+    public void saveBar(List<String> slots, List<String> learned) {
+        if (bar.equals(slots) && knownSkills.equals(learned)) return;
+        bar = List.copyOf(slots);
+        knownSkills = List.copyOf(learned);
+        markDirty();
+    }
+
     public long getCooldownEnd(String skill) { return cooldowns.getOrDefault(skill, 0L); }
-    public void setCooldownEnd(String skill, long end) { cooldowns.put(skill, end); }
-    public void clearCooldowns() { cooldowns.clear(); }
+    public void setCooldownEnd(String skill, long end) { cooldowns.put(skill, end); markDirty(); }
+    public void clearCooldowns() { cooldowns.clear(); markDirty(); }
 
     public boolean isCastMode() { return castMode; }
     public void setCastMode(boolean castMode) { this.castMode = castMode; this.lastCastActivity = System.currentTimeMillis(); }
@@ -294,6 +307,8 @@ public final class PlayerProfile {
         cooldowns.clear();
         castMode = false;
         treeNodes.clear();
+        bar = List.of();
+        knownSkills = List.of();
         attributes.clear();
         markDirty();
     }
@@ -303,6 +318,12 @@ public final class PlayerProfile {
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
         map.put("uuid", uuid.toString());
+        map.put("bar", new ArrayList<>(bar));
+        map.put("known-skills", new ArrayList<>(knownSkills));
+        long now = System.currentTimeMillis();
+        Map<String, Long> active = new HashMap<>();
+        cooldowns.forEach((id, end) -> { if (end > now) active.put(id, end); });
+        map.put("cooldowns", active);
         map.put("name", name);
         map.put("class", classId);
         map.put("subclass", subclassId);
@@ -353,6 +374,11 @@ public final class PlayerProfile {
     public static PlayerProfile fromMap(UUID uuid, Map<String, Object> map) {
         PlayerProfile p = new PlayerProfile(uuid);
         p.name = (String) map.get("name");
+        if (map.get("bar") instanceof List<?> l) p.bar = l.stream().map(String::valueOf).toList();
+        if (map.get("known-skills") instanceof List<?> l) p.knownSkills = l.stream().map(String::valueOf).toList();
+        if (map.get("cooldowns") instanceof Map<?, ?> m) {
+            m.forEach((k, v) -> { if (v instanceof Number n) p.cooldowns.put(String.valueOf(k), n.longValue()); });
+        }
         p.classId = (String) map.get("class");
         p.subclassId = (String) map.get("subclass");
         p.level = map.get("level") instanceof Number n ? n.intValue() : 1;

@@ -2,7 +2,6 @@ package fr.cykalos.cykclasses.command;
 
 import fr.cykalos.cykclasses.CykClasses;
 import fr.cykalos.cykclasses.gui.SkillsGui;
-import fr.cykalos.cykclasses.model.SkillDefinition;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -54,8 +53,14 @@ public final class CompetenceCommand implements TabExecutor {
             return List.of();
         }
         List<String> ids = new ArrayList<>();
-        for (SkillDefinition s : plugin.skills().skillsOf(plugin.profiles().get(player))) {
-            ids.add(s.id);
+        var p = plugin.profiles().getIfLoaded(player.getUniqueId());
+        if (p == null) return List.of();
+        for (int i = 0; i < 8; i++) {
+            String id = plugin.loadout().id(p, i);
+            if (!id.isEmpty()) {
+                ids.add(id);
+                ids.add(String.valueOf(i + 1));
+            }
         }
         String last = args[0].toLowerCase(Locale.ROOT);
         return ids.stream().filter(i -> i.startsWith(last)).collect(Collectors.toList());

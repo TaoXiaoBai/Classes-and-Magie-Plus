@@ -3,11 +3,9 @@ package fr.cykalos.cykclasses.config;
 import fr.cykalos.cykclasses.CykClasses;
 import fr.cykalos.cykclasses.data.PlayerProfile;
 import fr.cykalos.cykclasses.model.RpgClass;
-import fr.cykalos.cykclasses.model.SkillDefinition;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
-import java.io.File;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -29,7 +27,7 @@ public final class ClassRegistry {
     public void load() {
         baseClasses.clear();
         allClasses.clear();
-        YamlConfiguration yaml = ConfigFiles.load(plugin, "classes.yml");
+        YamlConfiguration yaml = ProgressionValidation.load(plugin, "classes.yml", plugin.skills()::hasType);
         ConfigurationSection root = yaml.getConfigurationSection("classes");
         if (root == null) {
             plugin.getLogger().severe("classes.yml has no 'classes' section!");
@@ -44,18 +42,7 @@ public final class ClassRegistry {
             baseClasses.put(rc.id, rc);
             allClasses.put(rc.id, rc);
             for (RpgClass sub : rc.subclasses().values()) {
-                if (allClasses.containsKey(sub.id)) {
-                    plugin.getLogger().warning("Duplicate subclass id: " + sub.id);
-                }
                 allClasses.put(sub.id, sub);
-            }
-        }
-        // Checks that every skill type exists.
-        for (RpgClass rc : allClasses.values()) {
-            for (SkillDefinition def : rc.ownSkills().values()) {
-                if (!plugin.skills().hasType(def.type)) {
-                    plugin.getLogger().warning("Skill '" + def.id + "' (" + rc.id + "): unknown type " + def.type);
-                }
             }
         }
     }

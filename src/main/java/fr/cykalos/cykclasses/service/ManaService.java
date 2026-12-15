@@ -128,16 +128,16 @@ public final class ManaService {
     }
 
     public Component castBar(Player player, PlayerProfile profile, RpgClass rc) {
-        List<SkillDefinition> skills = new ArrayList<>(rc.skills().values());
         Component line = Component.empty();
         long now = System.currentTimeMillis();
-        for (int i = 0; i < Math.min(9, skills.size()); i++) {
-            SkillDefinition s = skills.get(i);
+        for (int i = 0; i < 8; i++) {
+            SkillDefinition s = rc.skills().get(plugin.loadout().id(profile, i));
+            if (s == null) continue;
             Component entry;
             if (profile.getLevel() < s.unlockLevel) {
                 entry = plugin.messages().get("cast-mode-entry-locked", Text.ph("slot", i + 1));
             } else {
-                long cd = profile.getCooldownEnd(s.id) - now;
+                long cd = plugin.skills().cooldownEnd(profile, s) - now;
                 if (cd > 0) {
                     entry = plugin.messages().get("cast-mode-entry-cooldown", Text.ph("slot", i + 1),
                             Text.ph("name", Text.plain(s.name)), Text.ph("time", Text.format(Math.ceil(cd / 100.0) / 10.0)));
@@ -146,7 +146,7 @@ public final class ManaService {
                             Text.ph("name", s.name), Text.ph("mana", Text.format(s.manaCost)));
                 }
             }
-            line = i == 0 ? entry : line.append(Text.mm(" <dark_gray>|</dark_gray> ")).append(entry);
+            line = line.equals(Component.empty()) ? entry : line.append(Text.mm(" <dark_gray>|</dark_gray> ")).append(entry);
         }
         return plugin.messages().get("cast-mode-bar", Text.phc("skills", line));
     }

@@ -256,7 +256,6 @@ public final class SkillBar {
             exit(player, false);
             return;
         }
-        List<SkillDefinition> skills = new ArrayList<>(rc.skills().values());
         PlayerInventory inv = player.getInventory();
         for (int i = 0; i < SKILL_SLOTS; i++) {
             ItemStack current = inv.getItem(i);
@@ -264,7 +263,8 @@ public final class SkillBar {
                 continue; // picked-up item: overwrite nothing
             }
             // Slot without a skill: filler, so that picked-up loot goes to the inventory
-            ItemStack icon = i < skills.size() ? icon(profile, skills.get(i), i) : filler();
+            SkillDefinition def = rc.skills().get(plugin.loadout().id(profile, i));
+            ItemStack icon = def == null ? filler() : icon(player, profile, def, i);
             if (icon == null ? current == null || current.isEmpty()
                     : current != null && current.isSimilar(icon) && current.getAmount() == icon.getAmount()) {
                 continue; // unchanged: avoids sending useless packets
@@ -282,11 +282,14 @@ public final class SkillBar {
         return item;
     }
 
-    private ItemStack icon(PlayerProfile profile, SkillDefinition s, int index) {
+    private ItemStack icon(Player player, PlayerProfile profile, SkillDefinition s, int index) {
         long now = System.currentTimeMillis();
         boolean locked = profile.getLevel() < s.unlockLevel;
-        long cd = profile.getCooldownEnd(s.id) - now;
-        boolean noMana = profile.getMana() < s.manaCost;
+        long phase = plugin.runtime().phaseRemaining(player, s.id);
+        long cd = phase > 0 ? 0 : plugin.skills().cooldownEnd(profile, s) - now;
+        var mod = plugin.stats().skillMod(profile, s.id);
+        double cost = phase > 0 ? 0 : SkillService.manaCost(s, mod);
+        boolean noMana = profile.getMana() < cost;
 
         Material mat = locked ? material("casting.locked-icon", Material.GRAY_DYE) : s.icon;
         ItemStack item = new ItemStack(mat, cd > 0 && !locked ? (int) Math.min(64, Math.max(1, Math.ceil(cd / 1000.0))) : 1);
@@ -298,18 +301,21 @@ public final class SkillBar {
         meta.displayName(Text.item("<white>" + (index + 1) + ". </white>" + prefix + (locked ? Text.plain(s.name) : s.name)));
         List<Component> lore = new ArrayList<>(Text.itemLore(s.description));
         lore.add(Component.empty());
-        if (s.manaCost > 0) {
-            lore.add(plugin.messages().item(noMana ? "skillbar.mana-missing" : "gui.skill-mana", Text.ph("mana", Text.format(s.manaCost))));
+        if (cost > 0) {
+            lore.add(plugin.messages().item(noMana ? "skillbar.mana-missing" : "gui.skill-mana", Text.ph("mana", Text.format(cost))));
         }
         if (s.healthCost > 0) {
             lore.add(plugin.messages().item("gui.skill-health", Text.ph("health", Text.format(s.healthCost / 2) + "❤")));
         }
-        if (locked) {
+        if (phase > 0) {
+            lore.add(plugin.messages().item("loadout.phase", Text.ph("seconds", phase)));
+            meta.displayName(Text.item("<gold>↩ " + (index + 1) + ". " + Text.plain(s.name) + " · " + phase + "s"));
+        } else if (locked) {
             lore.add(plugin.messages().item("gui.skill-locked", Text.ph("level", s.unlockLevel)));
         } else if (cd > 0) {
             lore.add(plugin.messages().item("skillbar.cooldown", Text.ph("time", Text.format(Math.ceil(cd / 100.0) / 10.0))));
         } else {
-            lore.add(plugin.messages().item("gui.skill-cooldown", Text.ph("cooldown", Text.format(s.cooldown))));
+            lore.add(plugin.messages().item("gui.skill-cooldown", Text.ph("cooldown", Text.format(SkillService.cooldownMillis(s, mod) / 1000.0))));
         }
         meta.lore(lore);
         meta.addItemFlags(ItemFlag.values());
@@ -341,35 +347,20 @@ public final class SkillBar {
 
     /** Shows the cooldown animation on the skill icon. */
     public void showCooldown(Player player, SkillDefinition s) {
-        if (!isActive(player) || s.cooldown <= 0) {
-            return;
-        }
-        PlayerProfile profile = plugin.profiles().get(player);
-        RpgClass rc = plugin.classes().effective(profile);
-        if (rc == null) {
-            return;
-        }
-        List<SkillDefinition> skills = new ArrayList<>(rc.skills().values());
-        int index = skills.indexOf(s);
-        if (index < 0 || index >= SKILL_SLOTS) {
-            return;
-        }
-        ItemStack icon = player.getInventory().getItem(index);
-        if (isIcon(icon)) {
-            double mult = plugin.stats().skillMod(profile, s.id).cooldownMultiplier();
-            player.setCooldown(icon, (int) Math.round(s.cooldown * mult * 20));
-        }
+        if (!isActive(player)) return;
+        PlayerProfile p = plugin.profiles().get(player);
+        var rc = plugin.classes().effective(p);
+        if (rc != null) applyCooldownOverlays(player, p, rc);
     }
 
     private void applyCooldownOverlays(Player player, PlayerProfile profile, RpgClass rc) {
         long now = System.currentTimeMillis();
-        List<SkillDefinition> skills = new ArrayList<>(rc.skills().values());
-        for (int i = 0; i < Math.min(SKILL_SLOTS, skills.size()); i++) {
-            long cd = profile.getCooldownEnd(skills.get(i).id) - now;
+        for (int i = 0; i < SKILL_SLOTS; i++) {
+            var def = rc.skills().get(plugin.loadout().id(profile, i));
+            if (def == null || plugin.runtime().hasPhase(player, def.id)) continue;
+            long cd = plugin.skills().cooldownEnd(profile, def) - now;
             ItemStack icon = player.getInventory().getItem(i);
-            if (cd > 0 && isIcon(icon)) {
-                player.setCooldown(icon, (int) Math.ceil(cd / 50.0));
-            }
+            if (cd > 0 && isIcon(icon)) player.setCooldown(icon, (int) Math.ceil(cd / 50.0));
         }
     }
 

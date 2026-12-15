@@ -97,6 +97,7 @@ public final class ClasseCommand implements TabExecutor {
                 }
                 plugin.classService().reset(player, false);
             }
+            case "bar" -> bar(sender, args);
             case "admin" -> admin(sender, args);
             // Classes and Magie+: /class stats and /class tree (the bare /stats and /tree belong to other plugins)
             case "stats", "attributs", "attributes", "tree", "arbre", "talents" -> {
@@ -123,6 +124,28 @@ public final class ClasseCommand implements TabExecutor {
             default -> plugin.messages().sendList(sender, "help");
         }
         return true;
+    }
+
+    private void bar(CommandSender sender, String[] args) {
+        Player player = requirePlayer(sender);
+        if (player == null) return;
+        var p = plugin.profiles().getIfLoaded(player.getUniqueId());
+        if (p == null || !p.hasClass()) {
+            plugin.messages().send(player, "no-class");
+            return;
+        }
+        if (args.length == 1) {
+            new fr.cykalos.cykclasses.gui.BarGui(plugin, player).open();
+            return;
+        }
+        int slot = parseInt(args, 2, 0) - 1;
+        if (args.length == 4 && args[1].equalsIgnoreCase("set")) {
+            plugin.loadout().set(player, slot, args[3]);
+        } else if (args.length == 3 && args[1].equalsIgnoreCase("clear")) {
+            plugin.loadout().clear(player, slot);
+        } else {
+            plugin.messages().send(player, "loadout.usage");
+        }
     }
 
     private Player requirePlayer(CommandSender sender) {
@@ -241,6 +264,18 @@ public final class ClasseCommand implements TabExecutor {
         }
         PlayerProfile profile = plugin.profiles().get(target);
         switch (action) {
+            case "barlock" -> {
+                if (args.length < 4 || !(args[3].equalsIgnoreCase("on") || args[3].equalsIgnoreCase("off"))) {
+                    plugin.messages().send(sender, "loadout.lock-usage");
+                    return;
+                }
+                boolean enable = args[3].equalsIgnoreCase("on");
+                String reason = args.length > 4 ? String.join(" ", java.util.Arrays.copyOfRange(args, 4, args.length))
+                        : Text.plain(plugin.messages().raw("loadout.locked"));
+                plugin.loadout().lock(target.getUniqueId(), enable ? reason : null);
+                if (!enable) plugin.runtime().clear(target);
+                plugin.messages().send(sender, "admin-done");
+            }
             case "setlevel" -> {
                 int level = parseInt(args, 3, 1);
                 plugin.levels().setLevel(target, level);
@@ -502,6 +537,7 @@ public final class ClasseCommand implements TabExecutor {
             return new TitresCommand(plugin).adminTab(java.util.Arrays.copyOfRange(args, 1, args.length));
         }
         if (args.length == 1) {
+            options.add("bar");
             options.addAll(fr() ? List.of("aide", "info", "choisir", "sous-classe", "competences", "reset")
                     : List.of("help", "info", "choose", "subclass", "skills", "reset"));
             if (plugin.modules().attributes()) {
@@ -519,6 +555,14 @@ public final class ClasseCommand implements TabExecutor {
             if (sender.hasPermission("cykclasses.admin")) {
                 options.add("admin");
             }
+        } else if (first.equals("bar") && sender instanceof Player player) {
+            var p = plugin.profiles().getIfLoaded(player.getUniqueId());
+            if (p == null || !p.hasClass()) return List.of();
+            if (args.length == 2) options.addAll(List.of("set", "clear"));
+            if (args.length == 3) for (int i = 1; i <= 8; i++) options.add(String.valueOf(i));
+            if (args.length == 4 && args[1].equalsIgnoreCase("set")) {
+                plugin.skills().skillsOf(p).stream().filter(s -> p.getLevel() >= s.unlockLevel).forEach(s -> options.add(s.id));
+            }
         } else if (args.length == 2) {
             switch (args[0].toLowerCase(Locale.ROOT)) {
                 case "choisir", "choose" -> plugin.classes().baseClasses().forEach(c -> options.add(completionName(c)));
@@ -533,7 +577,7 @@ public final class ClasseCommand implements TabExecutor {
                 case "info" -> Bukkit.getOnlinePlayers().forEach(p -> options.add(p.getName()));
                 case "admin" -> {
                     if (sender.hasPermission("cykclasses.admin")) {
-                        options.addAll(List.of("setlevel", "addxp", "setclass", "reset", "mana", "reload", "setrace",
+                        options.addAll(List.of("barlock", "setlevel", "addxp", "setclass", "reset", "mana", "reload", "setrace",
                                 "resetrace", "resettraits", "setjob", "addpoints", "resettree", "resetstats", "kit", "forge", "gear",
                                 "jobxp", "setjoblevel", "resetspec"));
                         options.addAll(fr() ? List.of("gemme", "libererunique", "faiblesse", "quete", "titre")
@@ -551,6 +595,7 @@ public final class ClasseCommand implements TabExecutor {
             }
         } else if (args.length == 4 && args[0].equalsIgnoreCase("admin")) {
             switch (args[1].toLowerCase(Locale.ROOT)) {
+                case "barlock" -> options.addAll(List.of("on", "off"));
                 case "setclass", "kit" -> plugin.classes().all().forEach(c -> options.add(c.id));
                 case "setrace" -> plugin.content().races().forEach(r -> options.add(r.id()));
                 case "setjob" -> plugin.content().jobs().forEach(j -> options.add(j.id()));

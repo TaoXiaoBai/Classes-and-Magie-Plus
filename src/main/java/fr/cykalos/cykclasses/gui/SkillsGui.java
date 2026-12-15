@@ -9,59 +9,34 @@ import fr.cykalos.cykclasses.util.Text;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
-import java.util.ArrayList;
 import java.util.List;
 
-/**
- * List of the player's skills. Clicking one casts it.
- */
-public final class SkillsGui extends Gui {
-
+/** Skill library: navigation only, never casts or changes the loadout. */
+public final class SkillsGui extends SkillListGui {
     public SkillsGui(CykClasses plugin, Player viewer) {
-        super(plugin, viewer, 4, title(plugin, viewer));
+        this(plugin, viewer, 0);
+    }
+
+    SkillsGui(CykClasses plugin, Player viewer, int page) {
+        super(plugin, viewer, title(plugin, viewer), page);
     }
 
     private static net.kyori.adventure.text.Component title(CykClasses plugin, Player viewer) {
-        RpgClass rc = plugin.classes().effective(plugin.profiles().get(viewer));
+        var p = plugin.profiles().getIfLoaded(viewer.getUniqueId());
+        RpgClass rc = p == null ? null : plugin.classes().effective(p);
         return plugin.messages().get("gui.skills-title", Text.ph("class", rc == null ? "?" : Text.plain(rc.name)));
     }
 
     @Override
-    protected void build() {
-        PlayerProfile profile = plugin.profiles().get(viewer);
-        RpgClass rc = plugin.classes().effective(profile);
-        if (rc == null) {
-            viewer.closeInventory();
-            return;
-        }
-        List<SkillDefinition> skills = new ArrayList<>(rc.skills().values());
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25};
-        for (int i = 0; i < skills.size() && i < slots.length; i++) {
-            SkillDefinition s = skills.get(i);
-            boolean unlocked = profile.getLevel() >= s.unlockLevel;
-            ItemBuilder b = new ItemBuilder(unlocked ? s.icon : Material.GRAY_DYE)
-                    .name("<white>" + (i + 1) + ". </white>" + s.name)
-                    .lore(Text.itemLore(s.description))
-                    .lore(Text.item(""));
-            if (s.manaCost > 0) {
-                b.lore(plugin.messages().item("gui.skill-mana", Text.ph("mana", Text.format(s.manaCost))));
-            }
-            if (s.healthCost > 0) {
-                b.lore(plugin.messages().item("gui.skill-health", Text.ph("health", Text.format(s.healthCost / 2) + "❤")));
-            }
-            b.lore(plugin.messages().item("gui.skill-cooldown", Text.ph("cooldown", Text.format(s.cooldown))));
-            b.lore(plugin.messages().item(unlocked ? "gui.skill-unlock" : "gui.skill-locked", Text.ph("level", s.unlockLevel)));
-            if (unlocked) {
-                b.lore(plugin.messages().item("gui.skill-click"));
-            }
-            set(slots[i], b.build(), e -> {
-                viewer.closeInventory();
-                plugin.skills().cast(viewer, s);
-            });
-        }
-        set(27, new ItemBuilder(Material.ARROW).name(plugin.messages().raw("gui.back")).build(),
+    protected void skill(int pos, ItemBuilder item, SkillDefinition skill, boolean unlocked) {
+        set(pos, item.build(), null);
+    }
+
+    @Override
+    protected void controls(PlayerProfile p, List<SkillDefinition> skills) {
+        set(45, new ItemBuilder(Material.ARROW).name(plugin.messages().item("gui.back")).build(),
                 e -> new ClassSelectGui(plugin, viewer).open());
-        set(35, new ItemBuilder(Material.BARRIER).name(plugin.messages().raw("gui.close")).build(), e -> viewer.closeInventory());
-        frame();
+        set(49, new ItemBuilder(Material.WRITABLE_BOOK).name(plugin.messages().item("bar-ui.title"))
+                .lore(plugin.messages().item("bar-ui.hint")).build(), e -> new BarGui(plugin, viewer, page).open());
     }
 }

@@ -23,6 +23,11 @@ public final class SkillDefinition {
     public final Material icon;
     public final double manaCost;
     public final double cooldown;
+    public final String cooldownGroup;
+    public final double groupCooldown;
+    public final String role;
+    public final List<String> requiresEquipped;
+    public final boolean legacy;
     public final int unlockLevel;
     /** Health cost (in half-hearts) instead of, or on top of, mana. */
     public final double healthCost;
@@ -35,6 +40,20 @@ public final class SkillDefinition {
     public SkillDefinition(String id, String type, String name, List<String> description, Material icon,
                            double manaCost, double cooldown, int unlockLevel, double healthCost,
                            String iconModel, Float customModelData, Map<String, Object> params) {
+        this(id, type, name, description, icon, manaCost, cooldown, unlockLevel, healthCost, iconModel,
+                customModelData, params, "", 3, "", List.of(), true);
+    }
+
+    private SkillDefinition(String id, String type, String name, List<String> description, Material icon,
+                            double manaCost, double cooldown, int unlockLevel, double healthCost,
+                            String iconModel, Float customModelData, Map<String, Object> params,
+                            String cooldownGroup, double groupCooldown, String role, List<String> requiresEquipped,
+                            boolean legacy) {
+        this.cooldownGroup = cooldownGroup;
+        this.groupCooldown = groupCooldown;
+        this.role = role;
+        this.requiresEquipped = List.copyOf(requiresEquipped);
+        this.legacy = legacy;
         this.id = id;
         this.type = type;
         this.name = name;
@@ -68,7 +87,12 @@ public final class SkillDefinition {
                 s.getDouble("health-cost", 0),
                 s.getString("icon-model"),
                 s.isSet("custom-model-data") ? (float) s.getDouble("custom-model-data") : null,
-                params
+                params,
+                s.getString("cooldown-group", "").trim().toLowerCase(Locale.ROOT),
+                s.getDouble("group-cooldown", 3),
+                s.getString("ui.role", s.getString("role", "")),
+                s.getStringList("requires-equipped").stream().map(v -> v.toLowerCase(Locale.ROOT)).distinct().toList(),
+                s.getBoolean("legacy", true)
         );
     }
 

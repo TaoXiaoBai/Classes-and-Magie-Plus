@@ -82,7 +82,7 @@ public final class ContentRegistry {
             }
         }
         loadJobs(jobsConfig);
-        treeConfig = yaml("skilltree.yml");
+        treeConfig = fr.cykalos.cykclasses.config.ProgressionValidation.load(plugin, "skilltree.yml", plugin.skills()::hasType);
         loadTrees(treeConfig);
         attributesConfig = yaml("attributes.yml");
         loadAttributes(attributesConfig);

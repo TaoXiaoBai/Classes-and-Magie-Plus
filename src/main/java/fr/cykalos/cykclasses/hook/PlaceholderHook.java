@@ -138,7 +138,7 @@ public final class PlaceholderHook extends PlaceholderExpansion {
     private static final Pattern REQUIREMENT = Pattern.compile("subclass_(.+)_([^_]*)_(progress|goal|met|text)");
     private static final Pattern NODE = Pattern.compile("tree_(.+)_(rank|max|state|reason)");
     private static final Pattern ATTRIBUTE = Pattern.compile("attribute_(.+)_(value|max)");
-    private static final Pattern SKILL = Pattern.compile("skill_([^_]*)_(unlocked|level|mana|cooldown|remaining)");
+    private static final Pattern SKILL = Pattern.compile("skill_([^_]*)_(unlocked|level|mana|cooldown|remaining|id|slot|group_remaining|phase|phase_remaining|missing)");
 
     private static String seconds(long millis) {
         return String.valueOf(Math.max(0, Math.ceilDiv(millis, 1000L)));
@@ -220,6 +220,15 @@ public final class PlaceholderHook extends PlaceholderExpansion {
                 default -> null;
             };
         }
+        if (key.equals("bar_can_edit") || key.equals("bar_reason")) {
+            Player online = player.getPlayer();
+            if (online == null) return "";
+            String reason = plugin.loadout().reason(online);
+            return key.equals("bar_reason") ? reason : reason.isEmpty() ? "yes" : "no";
+        }
+        if (key.startsWith("bar_") && key.endsWith("_id") && key.length() > 7) {
+            return plugin.loadout().id(p, index(key.substring(4, key.length() - 3)));
+        }
         var skill = SKILL.matcher(key);
         if (skill.matches()) {
             int i = index(skill.group(1));
@@ -227,6 +236,15 @@ public final class PlaceholderHook extends PlaceholderExpansion {
             if (i < 0 || i >= skills.size()) return "";
             var def = skills.get(i);
             return switch (skill.group(2)) {
+                case "id" -> def.id;
+                case "slot" -> String.valueOf(plugin.loadout().slot(p, def.id) + 1);
+                case "missing" -> String.join(",", def.requiresEquipped.stream().filter(id -> plugin.loadout().slot(p, id) < 0).toList());
+                case "group_remaining" -> seconds(plugin.skills().groupEnd(p, def) - System.currentTimeMillis());
+                case "phase", "phase_remaining" -> {
+                    Player online = player.getPlayer();
+                    long left = online == null ? 0 : plugin.runtime().phaseRemaining(online, def.id);
+                    yield skill.group(2).equals("phase") ? (left > 0 ? "yes" : "no") : String.valueOf(left);
+                }
                 case "unlocked" -> p.getLevel() >= def.unlockLevel ? "yes" : "no";
                 case "level" -> String.valueOf(def.unlockLevel);
                 case "mana" -> number(SkillService.manaCost(def, plugin.stats().skillMod(p, def.id)));

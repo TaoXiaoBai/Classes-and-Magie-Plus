@@ -37,6 +37,8 @@ import fr.cykalos.cykclasses.service.ManaService;
 import fr.cykalos.cykclasses.service.StatsService;
 import fr.cykalos.cykclasses.skill.SkillBar;
 import fr.cykalos.cykclasses.skill.SkillService;
+import fr.cykalos.cykclasses.skill.LoadoutService;
+import fr.cykalos.cykclasses.skill.runtime.SkillRuntime;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.command.TabExecutor;
@@ -54,6 +56,8 @@ public final class CykClasses extends JavaPlugin {
 
     private Messages messages;
     private SkillService skills;
+    private LoadoutService loadout;
+    private SkillRuntime runtime;
     private ClassRegistry classes;
     private ProfileManager profiles;
     private StatsService stats;
@@ -168,6 +172,8 @@ public final class CykClasses extends JavaPlugin {
         flaws = new FlawService(this);
         classService = new ClassService(this);
         skillBar = new SkillBar(this);
+        loadout = new LoadoutService(this);
+        runtime = new SkillRuntime(this);
         parties = new PartyManager(this);
         hud = new HudService(this);
         hud.load();
@@ -256,6 +262,7 @@ public final class CykClasses extends JavaPlugin {
                 p.setName(player.getName());
                 profiles.put(p);
                 skillBar.recover(player);
+                loadout.reconcile(player);
                 stats.apply(player);
             }
         }
@@ -284,6 +291,7 @@ public final class CykClasses extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (runtime != null) runtime.close();
         if (skillBar != null) {
             skillBar.exitAll();
         }
@@ -319,6 +327,7 @@ public final class CykClasses extends JavaPlugin {
     public void reload() {
         loadMainConfig();
         migrateConfig();
+        runtime.clearAll();
         modules.load(getConfig());
         skillBar.exitAll();
         messages.load();
@@ -335,10 +344,13 @@ public final class CykClasses extends JavaPlugin {
         titles.start();
         flaws.start();
         for (Player player : Bukkit.getOnlinePlayers()) {
+            loadout.reconcile(player);
             stats.apply(player);
         }
     }
 
+    public LoadoutService loadout() { return loadout; }
+    public SkillRuntime runtime() { return runtime; }
     public Messages messages() { return messages; }
     public SkillService skills() { return skills; }
     public ClassRegistry classes() { return classes; }

@@ -60,6 +60,7 @@ public final class ConnectionListener implements Listener {
             }
         });
         plugin.skillBar().recover(player);
+        plugin.loadout().reconcile(player);
         plugin.stats().apply(player);
 
         if (plugin.getConfig().getBoolean("force-class-selection", true)) {
