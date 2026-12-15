@@ -109,13 +109,22 @@ public final class CombatService {
      * @return the damage actually requested, or 0 if the target is invalid.
      */
     public double damage(Player caster, LivingEntity target, double base, DamageKind kind) {
+        return damage(caster, target, base, kind, true);
+    }
+
+    /** New single-hit skills respect the target's vanilla hurt immunity. Never re-award kill XP here. */
+    public double hit(Player caster, LivingEntity target, double base, DamageKind kind) {
+        return damage(caster, target, base, kind, false);
+    }
+
+    private double damage(Player caster, LivingEntity target, double base, DamageKind kind, boolean legacy) {
         if (!isValidTarget(caster, target)) {
             return 0;
         }
         double amount = base * multiplier(caster, kind);
         skillDamage.add(caster.getUniqueId());
         try {
-            target.setNoDamageTicks(0);
+            if (legacy) target.setNoDamageTicks(0);
             target.damage(amount, caster);
         } finally {
             skillDamage.remove(caster.getUniqueId());

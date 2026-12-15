@@ -188,7 +188,7 @@ public final class SentinelSkills implements Listener {
             c.combat().heal(owner, ally, c.d("amount", 3));
             Fx.particle(end, Particle.HEART, 3, 0.25, 0);
         } else {
-            c.combat().damage(owner, target, c.d("damage", 5), DamageKind.MAGIC);
+            c.combat().hit(owner, target, c.d("damage", 5), DamageKind.MAGIC);
             Fx.particle(end, Particle.FLAME, 8, 0.2, 0.025);
         }
         c.sound(end, "block.amethyst_block.chime", 0.8f, 1.5f);

@@ -52,6 +52,9 @@ public final class SkillRuntime implements Listener, AutoCloseable {
 
     private final CykClasses plugin;
     private final SkillSpace space;
+    private final DungeonRoster roster;
+    private static final String TEMP = "cam_skill_display";
+    private final Set<UUID> displays = new HashSet<>();
     private final BukkitTask task;
     private volatile long tick;
     private final Map<Key, Lease> leases = new LinkedHashMap<>();
@@ -67,11 +70,33 @@ public final class SkillRuntime implements Listener, AutoCloseable {
     public SkillRuntime(CykClasses plugin) {
         this.plugin = plugin;
         this.space = new SkillSpace(plugin);
+        this.roster = new DungeonRoster(plugin.getLogger());
+        for (var world : Bukkit.getWorlds()) sweep(world.getEntitiesByClass(org.bukkit.entity.Display.class));
         Bukkit.getPluginManager().registerEvents(this, plugin);
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::pulse, 1L, 1L);
     }
 
     public boolean sameRoom(Location from, Location to) { return space.sameRoom(from, to); }
+
+    /** Optional visual only. All first-batch anchors use particles and need no entity. */
+    public void display(Player owner, String id, org.bukkit.entity.Display visual, int ticks) {
+        visual.setPersistent(false);
+        visual.addScoreboardTag(TEMP);
+        displays.add(visual.getUniqueId());
+        put(owner, id, visual.getLocation(), ticks, () -> {
+            displays.remove(visual.getUniqueId());
+            visual.remove();
+        });
+    }
+
+    @EventHandler public void loaded(org.bukkit.event.world.EntitiesLoadEvent event) { sweep(event.getEntities()); }
+
+    private void sweep(Iterable<? extends Entity> entities) {
+        for (Entity e : entities) {
+            if (e instanceof org.bukkit.entity.Display && e.getScoreboardTags().contains(TEMP)
+                    && !displays.contains(e.getUniqueId())) e.remove();
+        }
+    }
     public boolean inRoom(Player player) { return space.inRoom(player.getLocation()); }
     public boolean visible(Location from, Location to, double range) { return space.visible(from, to, range); }
     public boolean canMove(LivingEntity entity, Location to, double range) {
@@ -128,15 +153,22 @@ public final class SkillRuntime implements Listener, AutoCloseable {
         if (e instanceof Boss || e.getScoreboardTags().contains("cam_boss")) return true;
         String id = mythic(e);
         return id.startsWith("TownBoss") || DUNGEON_BOSSES.contains(id)
-                || plugin.getConfig().getStringList("skill-runtime.bosses").contains(id);
+                || plugin.getConfig().getStringList("skill-runtime.bosses").contains(id)
+                || space.inRoom(e.getLocation()) && roster.status(null, e) == DungeonRoster.Status.BOSS;
     }
 
     public boolean enemy(Player owner, Entity target) {
         if (!(target instanceof Mob mob) || !alive(owner) || !mob.isValid() || mob.isDead() || mob.isInvulnerable()
                 || mob.hasMetadata("NPC") || mob instanceof Tameable tame && tame.isTamed()
                 || !sameRoom(owner.getLocation(), mob.getLocation())) return false;
-        // The mold golem uses a normally friendly entity type. Do not treat every MM entity as hostile.
-        return mob instanceof Enemy || boss(mob) || mob.getScoreboardTags().contains("cam_enemy");
+        if (space.inRoom(mob.getLocation())) {
+            switch (roster.status(owner, mob)) {
+                case STALE -> { return false; }
+                case MEMBER, BOSS -> { return true; }
+                case UNMARKED -> { }
+            }
+        }
+        return mob instanceof Enemy || !mythic(mob).isEmpty() || boss(mob) || mob.getScoreboardTags().contains("cam_enemy");
     }
 
     public boolean ordinary(Player owner, Entity target) { return enemy(owner, target) && !boss(target); }

@@ -156,7 +156,8 @@ public final class MageSkills {
                     }
                     Fx.particle(loc, Particle.WITCH, 20, 0.3, 0.1);
                     if (target != null) {
-                        c.combat().damage(p, target, damage, DamageKind.MAGIC);
+                        if (star == null) c.combat().damage(p, target, damage, DamageKind.MAGIC);
+                        else c.combat().hit(p, target, damage, DamageKind.MAGIC);
                         c.sound(loc, "entity.evoker.cast_spell", 1f, 1.8f);
                     }
                 });
