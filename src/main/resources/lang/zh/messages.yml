@@ -30,6 +30,7 @@ class-exit:
   points: "<gray>天赋和属性洗点，按等级重算，保留额外奖励点。"
   skills: "<gray>清除进阶和技能栏搭配。"
   race: "<gray>同时清除种族。"
+  keep-race: "<gray>保留种族。"
   cooldown: "<gray>可立即重选，<time> 分钟后才能再次退出。"
   warning: "<red>左键确认，无法撤销。"
   preview: "<white>点击查看确认页。"

@@ -26,7 +26,7 @@ public final class ClassExitGui extends Gui {
                 .lore(msg.item(config.getBoolean("reset.keep-level", false) ? "class-exit.keep" : "class-exit.clear"))
                 .lore(msg.item("class-exit.points"))
                 .lore(msg.item("class-exit.skills"));
-        if (!config.getBoolean("reset.keep-race", true)) item.lore(msg.item("class-exit.race"));
+        item.lore(msg.item(config.getBoolean("reset.keep-race", true) ? "class-exit.keep-race" : "class-exit.race"));
         long minutes = config.getLong("reset.cooldown-minutes", 60);
         if (minutes > 0) item.lore(msg.item("class-exit.cooldown", Text.ph("time", Long.toString(minutes))));
         return item.lore(msg.item(confirm ? "class-exit.warning" : "class-exit.preview")).build();

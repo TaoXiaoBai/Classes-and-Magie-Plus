@@ -30,6 +30,7 @@ class-exit:
   points: "<gray>Talents et attributs réinitialisés selon le niveau, bonus conservés."
   skills: "<gray>Sous-classe et barre de compétences effacées."
   race: "<gray>Ta race sera aussi effacée."
+  keep-race: "<gray>Tu conserves ta race."
   cooldown: "<gray>Choisis à nouveau maintenant. Prochaine réinitialisation dans <time> minutes."
   warning: "<red>Clic gauche pour confirmer. Action irréversible."
   preview: "<white>Clique pour vérifier."

@@ -30,6 +30,7 @@ class-exit:
   points: "<gray>Talents and attributes reset to level-based points plus bonuses."
   skills: "<gray>Clear subclass and skill loadout."
   race: "<gray>Your race will also be cleared."
+  keep-race: "<gray>Keep your race."
   cooldown: "<gray>Choose again now. Next reset in <time> minutes."
   warning: "<red>Left-click to confirm. This cannot be undone."
   preview: "<white>Click to review."
