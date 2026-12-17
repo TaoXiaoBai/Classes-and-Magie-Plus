@@ -50,7 +50,7 @@ public final class JobGui extends Gui {
             if (!mods.isEmpty() || !job.effects().isEmpty()) {
                 b.lore("").lore(plugin.messages().raw("job.perks"));
                 mods.forEach(l -> b.lore("<gray>• " + l));
-                job.effects().forEach(e -> b.lore("<gray>• <aqua>" + e.type().getKey().getKey().replace('_', ' ') + " " + (e.amplifier() + 1)));
+                job.effects().forEach(e -> b.lore("<gray>• <aqua>" + plugin.messages().displayName("effects", e.type().getKey().getKey(), e.type().getKey().getKey().replace('_', ' ')) + " " + (e.amplifier() + 1)));
             }
             int level = p.getJobLevel(job.id());
             b.lore("").lore(plugin.messages().raw("job.level-line").replace("<level>", String.valueOf(level))

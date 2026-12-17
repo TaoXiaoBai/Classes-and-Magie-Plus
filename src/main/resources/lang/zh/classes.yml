@@ -173,8 +173,8 @@ classes:
             description: "受到的治疗 -30%"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: KILLS, target: any, amount: 200, description: "Kill 200 creatures"}
-          - {type: COUNTER, target: damage_dealt, amount: 5000, description: "Deal 5000 damage"}
+          - {type: KILLS, target: any, amount: 200, description: "击杀 200 只生物"}
+          - {type: COUNTER, target: damage_dealt, amount: 5000, description: "造成 5000 点伤害"}
         skills:
           rage_sanguinaire:
             type: BLOOD_RAGE
@@ -227,8 +227,8 @@ classes:
             description: "重甲：摔落伤害 +50%"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: KILLS, target: zombie, amount: 100, description: "Purify 100 zombies"}
-          - {type: KILLS, target: skeleton, amount: 50, description: "Purify 50 skeletons"}
+          - {type: KILLS, target: zombie, amount: 100, description: "净化 100 只僵尸"}
+          - {type: KILLS, target: skeleton, amount: 50, description: "净化 50 只骷髅"}
         skills:
           bouclier_sacre:
             type: HOLY_SHIELD
@@ -356,8 +356,8 @@ classes:
             description: "受到的冰冻与溺水伤害 +50%"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: SKILL_USES, target: projectile_arcanique, amount: 300, description: "Cast 300 arcane missiles"}
-          - {type: KILLS, target: blaze, amount: 15, description: "Defeat 15 blazes"}
+          - {type: SKILL_USES, target: projectile_arcanique, amount: 300, description: "施放 300 次奥术飞弹"}
+          - {type: KILLS, target: blaze, amount: 15, description: "击败 15 只烈焰人"}
         skills:
           boule_de_feu:
             type: FIREBALL
@@ -408,8 +408,8 @@ classes:
             description: "在黑暗中不回复法力"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: KILLS, target: stray, amount: 30, description: "Defeat 30 strays"}
-          - {type: COUNTER, target: mana_spent, amount: 5000, description: "Spend 5000 mana"}
+          - {type: KILLS, target: stray, amount: 30, description: "击败 30 只流浪者"}
+          - {type: COUNTER, target: mana_spent, amount: 5000, description: "消耗 5000 点法力"}
         skills:
           nova_de_givre:
             type: FROST_NOVA
@@ -535,7 +535,7 @@ classes:
             description: "饥饿加快 40%"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: KILLS, target: any, amount: 300, description: "Hunt 300 creatures"}
+          - {type: KILLS, target: any, amount: 300, description: "猎杀 300 只生物"}
         skills:
           marque_du_chasseur:
             type: HUNTERS_MARK
@@ -573,8 +573,8 @@ classes:
             description: "受到的近战伤害 +20%"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: SKILL_USES, target: volee, amount: 150, description: "Use Volley 150 times"}
-          - {type: KILLS, target: creeper, amount: 40, description: "Shoot down 40 creepers"}
+          - {type: SKILL_USES, target: volee, amount: 150, description: "使用 150 次齐射"}
+          - {type: KILLS, target: creeper, amount: 40, description: "射杀 40 只苦力怕"}
         skills:
           pluie_de_fleches:
             type: ARROW_RAIN
@@ -699,8 +699,8 @@ classes:
             description: "受到的治疗 -25%"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: KILLS, target: player, amount: 10, description: "Kill 10 players"}
-          - {type: SKILL_USES, target: pas_de_l_ombre, amount: 100, description: "Use Shadow step 100 times"}
+          - {type: KILLS, target: player, amount: 10, description: "击杀 10 名玩家"}
+          - {type: SKILL_USES, target: pas_de_l_ombre, amount: 100, description: "使用 100 次影步"}
         skills:
           voile_d_ombre:
             type: SHADOW_VEIL
@@ -743,8 +743,8 @@ classes:
             description: "不能用盾，不能穿下界合金甲"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: COUNTER, target: damage_taken, amount: 2000, description: "Take 2000 damage"}
-          - {type: KILLS, target: vindicator, amount: 10, description: "Defeat 10 vindicators"}
+          - {type: COUNTER, target: damage_taken, amount: 2000, description: "承受 2000 点伤害"}
+          - {type: KILLS, target: vindicator, amount: 10, description: "击败 10 名卫道士"}
         skills:
           parade:
             type: PARRY
@@ -866,7 +866,7 @@ classes:
             description: "受到的物理伤害 +15%"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: COUNTER, target: healing_done, amount: 1500, description: "Heal 1500 health"}
+          - {type: COUNTER, target: healing_done, amount: 1500, description: "恢复 1500 点生命"}
         skills:
           grace_divine:
             type: DIVINE_GRACE
@@ -909,8 +909,8 @@ classes:
             description: "受到的火焰伤害 +40%"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: COUNTER, target: blocks_mined, amount: 2000, description: "Harvest/mine 2000 blocks"}
-          - {type: KILLS, target: any, amount: 150, description: "Kill 150 creatures"}
+          - {type: COUNTER, target: blocks_mined, amount: 2000, description: "采集或挖掘 2000 个方块"}
+          - {type: KILLS, target: any, amount: 150, description: "击杀 150 只生物"}
         skills:
           racines:
             type: ENTANGLING_ROOTS

@@ -20,11 +20,11 @@ quests:
       - text:
           - "<gold>布兰 <dark_gray>» <gray><i>「想加入公会？先去把洞里清一清。」</i>"
         objectives:
-          - {type: KILL, targets: [SPIDER, CAVE_SPIDER], amount: 4, display: "Kill spiders"}
+          - {type: KILL, targets: [SPIDER, CAVE_SPIDER], amount: 4, display: "击杀蜘蛛"}
       - text:
           - "<gold>布兰 <dark_gray>» <gray><i>「把蛛丝带回来，公会的绳子就靠它了。」</i>"
         objectives:
-          - {type: COLLECT, targets: [STRING], amount: 6, take: true, display: "Bring back string"}
+          - {type: COLLECT, targets: [STRING], amount: 6, take: true, display: "带回蛛丝"}
     rewards:
       xp: 120
       items:
@@ -39,8 +39,8 @@ quests:
     icon: GUNPOWDER
     start: AUTO
     description:
-      - "<gray>苦力怕在威胁商人的"
-      - "<gray>roads."
+      - "<gray>苦力怕出没，"
+      - "<gray>商路不再安全。"
     requirements:
       level: 6
       quests: [guilde_recrue]
@@ -49,9 +49,9 @@ quests:
           - "<gold>布兰 <dark_gray>» <gray><i>「商人们抱怨林子里老有爆炸。去看看。」</i>"
         objectives:
           - {type: BIOME, targets: ["*FOREST*"], display: "巡查森林"}
-          - {type: KILL, targets: [CREEPER], amount: 3, display: "Kill creepers"}
+          - {type: KILL, targets: [CREEPER], amount: 3, display: "击杀苦力怕"}
       - objectives:
-          - {type: COLLECT, targets: [GUNPOWDER], amount: 5, take: true, display: "Bring back gunpowder"}
+          - {type: COLLECT, targets: [GUNPOWDER], amount: 5, take: true, display: "带回火药"}
     rewards:
       xp: 300
       attribute-points: 1
@@ -74,11 +74,11 @@ quests:
       - text:
           - "<gold>布兰 <dark_gray>» <gray><i>「爬上去，从高处找到他们的营地。」</i>"
         objectives:
-          - {type: CONDITION, conditions: {y-above: 120}, display: "Reach a peak (above layer 120)"}
+          - {type: CONDITION, conditions: {y-above: 120}, display: "登上山峰（高度超过 120 格）"}
       - text:
           - "<gold>布兰 <dark_gray>» <gray><i>「看见了？那就去把他们收拾掉。」</i>"
         objectives:
-          - {type: KILL, targets: [PILLAGER, VINDICATOR], amount: 6, display: "Hunt pillagers"}
+          - {type: KILL, targets: [PILLAGER, VINDICATOR], amount: 6, display: "猎杀掠夺者或卫道士"}
     rewards:
       xp: 650
       skill-points: 1
@@ -100,10 +100,10 @@ quests:
       - text:
           - "<gold>布兰 <dark_gray>» <gray><i>「我们的船再也没回来。潜下去看看出了什么事。」</i>"
         objectives:
-          - {type: CONDITION, conditions: {in-water: true, y-below: 45}, display: "Dive into deep water (below layer 45)"}
-          - {type: KILL, targets: [DROWNED], amount: 8, display: "Kill drowned"}
+          - {type: CONDITION, conditions: {in-water: true, y-below: 45}, display: "潜入深水（高度低于 45 格）"}
+          - {type: KILL, targets: [DROWNED], amount: 8, display: "击杀溺尸"}
       - objectives:
-          - {type: KILL, targets: [GUARDIAN], amount: 3, display: "Kill guardians"}
+          - {type: KILL, targets: [GUARDIAN], amount: 3, display: "击杀守卫者"}
     rewards:
       xp: 1100
       attribute-points: 2
@@ -126,10 +126,10 @@ quests:
       - text:
           - "<gold>布兰 <dark_gray>» <gray><i>「公会出钱组织一趟下界远征。算你一个。」</i>"
         objectives:
-          - {type: CONDITION, conditions: {dimensions: [NETHER]}, display: "Enter the Nether"}
+          - {type: CONDITION, conditions: {dimensions: [NETHER]}, display: "进入下界"}
       - objectives:
-          - {type: KILL, targets: [GHAST], amount: 2, display: "Shoot down ghasts"}
-          - {type: COLLECT, targets: [QUARTZ], amount: 16, take: true, display: "Bring back Nether quartz"}
+          - {type: KILL, targets: [GHAST], amount: 2, display: "射杀恶魂"}
+          - {type: COLLECT, targets: [QUARTZ], amount: 16, take: true, display: "带回下界石英"}
     rewards:
       xp: 2600
       skill-points: 1
@@ -154,8 +154,8 @@ quests:
       - text:
           - "<gold>布兰 <dark_gray>» <gray><i>「还剩一道考验。造就传奇的那一道。」</i>"
         objectives:
-          - {type: KILL, targets: [ELDER_GUARDIAN], amount: 1, display: "Defeat an elder guardian"}
-          - {type: KILL, targets: [WITHER], amount: 1, display: "Defeat the Wither"}
+          - {type: KILL, targets: [ELDER_GUARDIAN], amount: 1, display: "击败远古守卫者"}
+          - {type: KILL, targets: [WITHER], amount: 1, display: "击败凋灵"}
     rewards:
       xp: 8000
       skill-points: 2

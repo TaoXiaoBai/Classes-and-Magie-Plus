@@ -90,14 +90,14 @@ quests:
           - "<gray>角色在 <white>/class</white> 里管理：档案、技能、种族、特质、副业。"
           - "<gray>任务在<white>任务日志</white>和屏幕右侧的侧栏里查看。"
         objectives:
-          - {type: COMMAND, targets: [classe], display: "Open your class menu (/class)"}
-          - {type: COMMAND, targets: [quetes], display: "Open the quest journal (/quests)"}
+          - {type: COMMAND, targets: [classe], display: "打开职业菜单（/class）"}
+          - {type: COMMAND, targets: [quetes], display: "打开任务日志（/quests）"}
       - text:
           - "<gold>✦ <white>教程 <dark_gray>— <gray>第 2 步"
           - "<gray>按 <white>F</white>：快捷栏会换成你的技能，按 <white>1 到 8</white> 施放。"
           - "<gray>再按一次 <white>F</white>，换回平常的快捷栏。"
         objectives:
-          - {type: SKILL, amount: 2, display: "Cast 2 skills (F, then 1 to 8)"}
+          - {type: SKILL, amount: 2, display: "施放 2 次技能（先按 F，再按 1 至 8）"}
       - text:
           - "<gold>✦ <white>教程 <dark_gray>— <gray>第 3 步"
           - "<gray>打怪能拿职业经验。每升一级都有点数可分配。"
@@ -110,14 +110,14 @@ quests:
           - "<gold>✦ <white>教程 <dark_gray>— <gray>第 4 步"
           - "<gray>把点数花在<white>天赋树</white>和<white>属性点</white>上，再选一个<white>副业</white>。"
         objectives:
-          - {type: COMMAND, targets: [arbre], module: skill-tree, display: "Open the skill tree (/tree)"}
-          - {type: COMMAND, targets: [stats], module: attributes, display: "Open the attributes (/stats)"}
-          - {type: COMMAND, targets: [metier], module: jobs, display: "Look at the jobs (/job)"}
+          - {type: COMMAND, targets: [arbre], module: skill-tree, display: "打开天赋树（/tree）"}
+          - {type: COMMAND, targets: [stats], module: attributes, display: "打开属性面板（/stats）"}
+          - {type: COMMAND, targets: [metier], module: jobs, display: "查看副业（/job）"}
       - text:
           - "<gold>✦ <white>教程 <dark_gray>— <gray>第 5 步"
           - "<gray>结伴更安全：<white>队伍</white>共享经验和治疗。"
         objectives:
-          - {type: COMMAND, targets: [groupe], module: parties, display: "Discover parties (/party)"}
+          - {type: COMMAND, targets: [groupe], module: parties, display: "了解队伍（/party）"}
     rewards:
       xp: 150
       attribute-points: 1

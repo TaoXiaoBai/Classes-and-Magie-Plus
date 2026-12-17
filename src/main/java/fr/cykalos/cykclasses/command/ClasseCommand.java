@@ -3,6 +3,7 @@ package fr.cykalos.cykclasses.command;
 import fr.cykalos.cykclasses.CykClasses;
 import fr.cykalos.cykclasses.data.PlayerProfile;
 import fr.cykalos.cykclasses.gui.ClassSelectGui;
+import fr.cykalos.cykclasses.gui.ClassExitGui;
 import fr.cykalos.cykclasses.gui.SkillsGui;
 import fr.cykalos.cykclasses.gui.SubclassGui;
 import fr.cykalos.cykclasses.model.ClassStats;
@@ -91,11 +92,7 @@ public final class ClasseCommand implements TabExecutor {
             case "reset" -> {
                 Player player = requirePlayer(sender);
                 if (player == null) return true;
-                if (!player.hasPermission("cykclasses.reset")) {
-                    plugin.messages().send(player, "no-permission");
-                    return true;
-                }
-                plugin.classService().reset(player, false);
+                ClassExitGui.request(plugin, player);
             }
             case "bar" -> bar(sender, args);
             case "admin" -> admin(sender, args);

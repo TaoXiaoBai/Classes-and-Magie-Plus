@@ -609,7 +609,7 @@ public final class HudService {
         ConfigurationSection pb = cfg.getConfigurationSection("party-board");
         if (party != null && pb != null && pb.getBoolean("enabled", true)) {
             lines.addAll(partyLines(party, pb));
-            title = Text.mm(pb.getString("title", "Party"));
+            title = Text.mm(pb.getString("title", plugin.messages().raw("ui.party")));
         }
         ConfigurationSection qt = cfg.getConfigurationSection("quest-tracker");
         if (plugin.quests() != null && qt != null && qt.getBoolean("enabled", true)) {
@@ -625,7 +625,7 @@ public final class HudService {
                             lines.add(Text.mm(sep));
                         }
                     } else {
-                        title = Text.mm(qt.getString("title", "Quests"));
+                        title = Text.mm(qt.getString("title", plugin.messages().raw("ui.quests")));
                     }
                     lines.addAll(q);
                 }

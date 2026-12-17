@@ -45,7 +45,13 @@ public final class Messages {
 
     public String raw(String key) {
         String value = yaml.getString(key);
-        return value != null ? value : "<red>[missing message: " + key + "]";
+        return value != null ? value : yaml.getString("ui.missing", "<red>[") + key + "]";
+    }
+
+    /** Localize bundled IDs without changing custom job patterns or registry keys. */
+    public String displayName(String group, String id, String fallback) {
+        String key = id.toLowerCase(java.util.Locale.ROOT).replace("*", "all");
+        return key.matches("[a-z0-9_]+") ? yaml.getString(group + "." + key, fallback) : fallback;
     }
 
     public List<String> rawList(String key) {

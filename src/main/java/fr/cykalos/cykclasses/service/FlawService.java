@@ -125,7 +125,7 @@ public final class FlawService {
             HashMap<Integer, ItemStack> left = inv.addItem(item);
             left.values().forEach(rest -> player.getWorld().dropItemNaturally(player.getLocation(), rest));
             plugin.messages().send(player, "flaw-forbidden-armor",
-                    Text.ph("item", item.getType().getKey().getKey().replace('_', ' ')));
+                    Text.phc("item", net.kyori.adventure.text.Component.translatable(item.getType().translationKey())));
         }
     }
 }

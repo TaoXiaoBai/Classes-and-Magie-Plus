@@ -829,7 +829,7 @@ public final class GearService {
                     }
                     lore.add(Text.item(gems.getString("socket-filled", "<white>◆ ") + desc));
                 } else {
-                    lore.add(Text.item(gems.getString("socket-empty", "<dark_gray>◇ Free gem socket")));
+                    lore.add(Text.item(gems.getString("socket-empty", plugin.messages().raw("ui.socket"))));
                 }
             }
         }
@@ -898,7 +898,7 @@ public final class GearService {
     public ItemStack createRawGem(Gem gem, int amount) {
         ItemStack it = new ItemStack(gem.material(), Math.max(1, amount));
         ItemMeta meta = it.getItemMeta();
-        meta.displayName(Text.item(gems.getString("raw-name", "<gray>Raw <gem>").replace("<gem>", Text.plain(gem.name()))));
+        meta.displayName(Text.item(gems.getString("raw-name", plugin.messages().raw("ui.raw")).replace("<gem>", Text.plain(gem.name()))));
         List<Component> lore = new ArrayList<>(Text.itemLore(gem.description()));
         lore.add(Component.empty());
         lore.add(plugin.messages().item("gems.raw-line"));

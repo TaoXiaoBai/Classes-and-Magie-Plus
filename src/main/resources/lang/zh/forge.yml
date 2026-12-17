@@ -104,7 +104,7 @@ rarities:
   # UNIQUE: gives one of the unique items below that has never been forged (a single copy on the whole server).
   # If none is left for this type of item, the item becomes Legendary.
   UNIQUE:
-    name: "<gold><bold>UNIQUE</bold>"
+    name: "<gold><bold>唯一</bold>"
     color: "<gold>"
     weight: 0.02
     weight-per-level: 0.02

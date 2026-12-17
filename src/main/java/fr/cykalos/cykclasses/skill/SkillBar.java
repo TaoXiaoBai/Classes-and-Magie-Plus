@@ -309,7 +309,7 @@ public final class SkillBar {
         }
         if (phase > 0) {
             lore.add(plugin.messages().item("loadout.phase", Text.ph("seconds", phase)));
-            meta.displayName(Text.item("<gold>↩ " + (index + 1) + ". " + Text.plain(s.name) + " · " + phase + "s"));
+            meta.displayName(Text.item("<gold>↩ " + (index + 1) + ". " + Text.plain(s.name) + " · " + phase + plugin.messages().raw("ui.second")));
         } else if (locked) {
             lore.add(plugin.messages().item("gui.skill-locked", Text.ph("level", s.unlockLevel)));
         } else if (cd > 0) {

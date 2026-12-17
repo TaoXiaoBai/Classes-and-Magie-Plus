@@ -123,7 +123,7 @@ public final class WeaknessGui extends Gui {
         if (!mods.isEmpty() || !w.flaws().isEmpty() || !w.effects().isEmpty()) {
             b.lore("");
             mods.forEach(l -> b.lore("<gray>• " + l));
-            w.effects().forEach(e -> b.lore("<gray>• <aqua>" + e.type().getKey().getKey().replace('_', ' ') + " " + (e.amplifier() + 1)));
+            w.effects().forEach(e -> b.lore("<gray>• <aqua>" + plugin.messages().displayName("effects", e.type().getKey().getKey(), e.type().getKey().getKey().replace('_', ' ')) + " " + (e.amplifier() + 1)));
             flaws(b, w.flaws());
         }
         return b.lore("").lore(origin).build();

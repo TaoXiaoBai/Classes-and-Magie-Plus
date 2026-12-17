@@ -95,7 +95,7 @@ titles:
     icon: MAP
     description: ["<gray>随时准备接任务。"]
     unlock:
-      - {type: QUEST, amount: 3, display: "Complete 3 quests"}
+      - {type: QUEST, amount: 3, display: "完成 3 个任务"}
 
   veteran:
     name: "<green>老手"
@@ -122,7 +122,7 @@ titles:
     icon: BONE
     description: ["<gray>怪物都学会怕他了。"]
     unlock:
-      - {type: KILLS_TOTAL, targets: [zombie, husk, drowned, zombie_villager, skeleton, stray, bogged, spider, cave_spider, creeper, witch, slime, enderman, phantom, pillager, vindicator, silverfish], amount: 500, display: "Kill 500 monsters"}
+      - {type: KILLS_TOTAL, targets: [zombie, husk, drowned, zombie_villager, skeleton, stray, bogged, spider, cave_spider, creeper, witch, slime, enderman, phantom, pillager, vindicator, silverfish], amount: 500, display: "击杀 500 只怪物"}
     stats: {melee-damage: 1.02, ranged-damage: 1.02}
 
   exterminateur:
@@ -131,7 +131,7 @@ titles:
     icon: IRON_AXE
     description: ["<gray>在一些人口中是传说，在另一些人眼里是噩梦。"]
     unlock:
-      - {type: KILLS_TOTAL, targets: [zombie, husk, drowned, zombie_villager, skeleton, stray, bogged, spider, cave_spider, creeper, witch, slime, enderman, phantom, pillager, vindicator, silverfish], amount: 5000, display: "Kill 5,000 monsters"}
+      - {type: KILLS_TOTAL, targets: [zombie, husk, drowned, zombie_villager, skeleton, stray, bogged, spider, cave_spider, creeper, witch, slime, enderman, phantom, pillager, vindicator, silverfish], amount: 5000, display: "击杀 5000 只怪物"}
     stats: {melee-damage: 1.04, ranged-damage: 1.04, magic-damage: 1.04}
 
   fleau_des_morts:
@@ -140,7 +140,7 @@ titles:
     icon: ZOMBIE_HEAD
     description: ["<gray>亡灵重归尘土。"]
     unlock:
-      - {type: KILLS_TOTAL, targets: [zombie, husk, drowned, zombie_villager, skeleton, stray, bogged, wither_skeleton, phantom, zombified_piglin, zoglin], amount: 1000, display: "Kill 1,000 undead"}
+      - {type: KILLS_TOTAL, targets: [zombie, husk, drowned, zombie_villager, skeleton, stray, bogged, wither_skeleton, phantom, zombified_piglin, zoglin], amount: 1000, display: "击杀 1000 只亡灵生物"}
     flaws:
       - type: DAMAGE_DEALT
         targets: [ZOMBIE, HUSK, DROWNED, ZOMBIE_VILLAGER, SKELETON, STRAY, BOGGED, WITHER_SKELETON, PHANTOM, ZOMBIFIED_PIGLIN, ZOGLIN, WITHER]
@@ -153,7 +153,7 @@ titles:
     icon: SHIELD
     description: ["<gray>挨打，再挨打。"]
     unlock:
-      - {type: COUNTER, targets: [damage_taken], amount: 20000, display: "Take 20,000 damage"}
+      - {type: COUNTER, targets: [damage_taken], amount: 20000, display: "承受 20000 点伤害"}
     stats: {health: 2, damage-taken: 0.97}
 
   tueur_de_dragons:
@@ -162,7 +162,7 @@ titles:
     icon: DRAGON_HEAD
     description: ["<gray>末地之主倒在他手下。"]
     unlock:
-      - {type: KILLS_TOTAL, targets: [ender_dragon], amount: 1, display: "Defeat the Ender Dragon"}
+      - {type: KILLS_TOTAL, targets: [ender_dragon], amount: 1, display: "击败末影龙"}
     flaws:
       - type: DAMAGE_DEALT
         targets: [ENDER_DRAGON, ENDERMAN, SHULKER, ENDERMITE]
@@ -175,7 +175,7 @@ titles:
     icon: WITHER_SKELETON_SKULL
     description: ["<gray>虚空再也吓不到他。"]
     unlock:
-      - {type: KILLS_TOTAL, targets: [wither], amount: 1, display: "Defeat the Wither"}
+      - {type: KILLS_TOTAL, targets: [wither], amount: 1, display: "击败凋灵"}
     flaws:
       - type: DAMAGE_TAKEN
         causes: [WITHER]
@@ -188,7 +188,7 @@ titles:
     icon: TOTEM_OF_UNDYING
     description: ["<gray>倒下，爬起，再来。"]
     unlock:
-      - {type: STATISTIC, targets: [DEATHS], amount: 25, display: "Die 25 times"}
+      - {type: STATISTIC, targets: [DEATHS], amount: 25, display: "死亡 25 次"}
 
   # ─────────────────────────────── Classes
   lame_affutee:
@@ -199,7 +199,7 @@ titles:
     requirements:
       classes: [guerrier]
     unlock:
-      - {type: SKILL_USES_TOTAL, amount: 1000, display: "Cast 1,000 skills"}
+      - {type: SKILL_USES_TOTAL, amount: 1000, display: "施放 1000 次技能"}
     stats: {crit-chance: 0.02}
 
   archimage:
@@ -210,7 +210,7 @@ titles:
     requirements:
       classes: [mage]
     unlock:
-      - {type: SKILL_USES_TOTAL, amount: 5000, display: "Cast 5,000 skills"}
+      - {type: SKILL_USES_TOTAL, amount: 5000, display: "施放 5000 次技能"}
     stats: {mana: 20, magic-damage: 1.03}
 
   oeil_de_lynx:
@@ -251,7 +251,7 @@ titles:
     requirements:
       classes: [clerc]
     unlock:
-      - {type: COUNTER, targets: [healing_done], amount: 10000, display: "Heal 10,000 health"}
+      - {type: COUNTER, targets: [healing_done], amount: 10000, display: "恢复 10000 点生命"}
     stats: {mana-regen: 0.5}
 
   # ─────────────────────────────── Jobs and exploration
@@ -261,7 +261,7 @@ titles:
     icon: DIAMOND_PICKAXE
     description: ["<gray>岩石对他再无秘密。"]
     unlock:
-      - {type: COUNTER, targets: [blocks_mined], amount: 20000, display: "Mine 20,000 blocks"}
+      - {type: COUNTER, targets: [blocks_mined], amount: 20000, display: "挖掘 20000 个方块"}
     effects: ["haste:1"]
 
   pecheur_patient:
@@ -270,7 +270,7 @@ titles:
     icon: FISHING_ROD
     description: ["<gray>上钩前的平静。"]
     unlock:
-      - {type: STATISTIC, targets: [FISH_CAUGHT], amount: 300, display: "Catch 300 fish"}
+      - {type: STATISTIC, targets: [FISH_CAUGHT], amount: 300, display: "钓到 300 条鱼"}
     effects: ["luck:1"]
 
   maitre_artisan:
@@ -279,7 +279,7 @@ titles:
     icon: SMITHING_TABLE
     description: ["<gray>手艺的巅峰。"]
     unlock:
-      - {type: JOB_LEVEL, amount: 50, display: "Reach level 50 in a job"}
+      - {type: JOB_LEVEL, amount: 50, display: "任一副业达到 50 级"}
 
   voyageur:
     name: "<green>旅人"
@@ -287,7 +287,7 @@ titles:
     icon: LEATHER_BOOTS
     description: ["<gray>路就是他的家。"]
     unlock:
-      - {type: STATISTIC, targets: [WALK_ONE_CM, SPRINT_ONE_CM], amount: 2000000, display: "Travel 20 km on foot"}
+      - {type: STATISTIC, targets: [WALK_ONE_CM, SPRINT_ONE_CM], amount: 2000000, display: "步行或奔跑 20 千米"}
     stats: {speed: 0.02}
 
   explorateur_des_biomes:
@@ -305,7 +305,7 @@ titles:
     icon: CLOCK
     description: ["<gray>一直都在，从最开始就在。"]
     unlock:
-      - {type: PLAYTIME, amount: 100, display: "Play 100 hours"}
+      - {type: PLAYTIME, amount: 100, display: "游玩 100 小时"}
 
   collectionneur:
     name: "<light_purple>收藏家"
@@ -313,7 +313,7 @@ titles:
     icon: BOOKSHELF
     description: ["<gray>称号？他全都要。"]
     unlock:
-      - {type: TITLES, amount: 15, display: "Unlock 15 titles"}
+      - {type: TITLES, amount: 15, display: "解锁 15 个称号"}
 
   # ─────────────────────────────── Adventurers' Guild (example story)
   membre_de_la_guilde:
@@ -322,7 +322,7 @@ titles:
     icon: STRING
     description: ["<gray>被冒险者们接纳。"]
     unlock:
-      - {type: QUEST, targets: [guilde_recrue], display: "Complete \"Rank I — Recruit\""}
+      - {type: QUEST, targets: [guilde_recrue], display: "完成「第一阶 — 新兵」"}
 
   legende_de_la_guilde:
     name: "<gradient:#f5d76e:#ff8c3a>公会传奇</gradient>"
@@ -330,7 +330,7 @@ titles:
     icon: NETHER_STAR
     description: ["<gray>冒险者公会的最高阶。"]
     unlock:
-      - {type: QUEST, targets: [guilde_legende], display: "Complete \"Rank VI — Legend\""}
+      - {type: QUEST, targets: [guilde_legende], display: "完成「第六阶 — 传奇」"}
     stats: {health: 4, melee-damage: 1.05, ranged-damage: 1.05, magic-damage: 1.05}
 
   # ─────────────────────────────── Unique (a single player on the server)
@@ -340,7 +340,7 @@ titles:
     icon: GOLDEN_HELMET
     description: ["<gray>第一个达到公会传奇阶的人。"]
     unlock:
-      - {type: QUEST, targets: [guilde_legende], display: "Be the first to reach the Legend rank"}
+      - {type: QUEST, targets: [guilde_legende], display: "全服首个升至传奇阶的玩家"}
     stats: {health: 2, crit-chance: 0.02}
 
   le_pionnier:
@@ -349,7 +349,7 @@ titles:
     icon: BEACON
     description: ["<gray>第一个达到 50 级的玩家。"]
     unlock:
-      - {type: LEVEL, amount: 50, display: "Be the first to reach level 50"}
+      - {type: LEVEL, amount: 50, display: "全服首个达到 50 级的玩家"}
     stats: {mana: 10, health: 2}
 
   # ─────────────────────────────── Secret

@@ -815,10 +815,12 @@ public final class QuestService {
         return out;
     }
 
-    private static String prettyItem(String id) {
+    private String prettyItem(String id) {
         String s = id.contains(":") ? id.substring(id.lastIndexOf(':') + 1) : id;
-        s = s.replace('_', ' ').toLowerCase(Locale.ROOT);
-        return s.isEmpty() ? id : Character.toUpperCase(s.charAt(0)) + s.substring(1);
+        String label = s.replace('_', ' ').toLowerCase(Locale.ROOT);
+        String fallback = label.isEmpty() ? id : Character.toUpperCase(label.charAt(0)) + label.substring(1);
+        return id.contains(":") && !id.startsWith("minecraft:") ? fallback
+                : plugin.messages().displayName("targets", s, fallback);
     }
 
     // ------------------------------------------------------------ Periodic check

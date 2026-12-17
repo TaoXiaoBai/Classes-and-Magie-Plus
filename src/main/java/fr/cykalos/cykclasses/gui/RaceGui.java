@@ -55,7 +55,7 @@ public final class RaceGui extends Gui {
                 bonus.forEach(l -> b.lore("<gray>• " + l));
             }
             if (!race.effects().isEmpty()) {
-                race.effects().forEach(e -> b.lore("<gray>• <aqua>" + e.type().getKey().getKey().replace('_', ' ') + " " + (e.amplifier() + 1)));
+                race.effects().forEach(e -> b.lore("<gray>• <aqua>" + plugin.messages().displayName("effects", e.type().getKey().getKey(), e.type().getKey().getKey().replace('_', ' ')) + " " + (e.amplifier() + 1)));
             }
             // Weaknesses: race flaws + imposed weaknesses, under a single heading
             var imposed = plugin.modules().weaknesses()

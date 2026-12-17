@@ -116,7 +116,7 @@ party-board:
   leader-symbol: "<gold>★ "
   bar-length: 6
   # Information line under the list (empty to hide). Placeholders: <xp_mode>, <friendly_fire>
-  footer: "<gray>XP: <white><xp_mode></white>"
+  footer: "<gray>经验：<white><xp_mode></white>"
 
 # Quest tracker sidebar (/quests tracker to hide it)
 # Minecraft only shows one sidebar: in a party, quests are shown under the members.

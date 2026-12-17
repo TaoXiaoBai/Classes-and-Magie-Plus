@@ -278,6 +278,7 @@ public final class CykClasses extends JavaPlugin {
         if (cmd == null) {
             return;
         }
+        cmd.setDescription(messages.raw("commands." + name));
         // Command of a module disabled in config.yml → modules: message instead of running it.
         cmd.setExecutor((sender, command, label, args) -> {
             if (!modules.commandEnabled(name)) {
@@ -332,6 +333,10 @@ public final class CykClasses extends JavaPlugin {
         modules.load(getConfig());
         skillBar.exitAll();
         messages.load();
+        for (String name : getDescription().getCommands().keySet()) {
+            PluginCommand command = getCommand(name);
+            if (command != null) command.setDescription(messages.raw("commands." + name));
+        }
         hud.load();
         content.load();
         gear.load();

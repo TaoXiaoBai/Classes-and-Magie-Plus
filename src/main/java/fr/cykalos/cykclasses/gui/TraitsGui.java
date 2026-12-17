@@ -63,7 +63,7 @@ public final class TraitsGui extends Gui {
             if (!mods.isEmpty() || !t.flaws().isEmpty() || !t.effects().isEmpty()) {
                 b.lore("");
                 mods.forEach(l -> b.lore("<gray>• " + l));
-                t.effects().forEach(e -> b.lore("<gray>• <aqua>" + e.type().getKey().getKey().replace('_', ' ') + " " + (e.amplifier() + 1)));
+                t.effects().forEach(e -> b.lore("<gray>• <aqua>" + plugin.messages().displayName("effects", e.type().getKey().getKey(), e.type().getKey().getKey().replace('_', ' ')) + " " + (e.amplifier() + 1)));
                 for (Flaw f : t.flaws()) {
                     b.lore("<red>• </red><gray>" + f.description);
                 }

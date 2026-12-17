@@ -101,28 +101,38 @@ public final class ClassService {
         return profile.getLastReset() + cd - System.currentTimeMillis();
     }
 
-    public boolean reset(Player player, boolean admin) {
-        PlayerProfile profile = plugin.profiles().get(player);
-        if (!admin) {
-            if (!plugin.getConfig().getBoolean("reset.enabled", true)) {
-                plugin.messages().send(player, "reset-disabled");
-                return false;
-            }
-            if (!profile.hasClass()) {
-                plugin.messages().send(player, "no-class");
-                return false;
-            }
-            long left = classResetLeft(profile);
-            if (left > 0) {
-                long minutes = (left + 59_999) / 60_000;
-                plugin.messages().send(player, "reset-cooldown", Text.ph("time", minutes + " min"));
-                return false;
-            }
+    /** Check both when opening the confirmation and when committing it. */
+    public boolean canReset(Player player) {
+        if (!player.hasPermission("cykclasses.reset")) {
+            plugin.messages().send(player, "no-permission");
+            return false;
         }
+        if (!plugin.getConfig().getBoolean("reset.enabled", true)) {
+            plugin.messages().send(player, "reset-disabled");
+            return false;
+        }
+        PlayerProfile profile = plugin.profiles().get(player);
+        if (!profile.hasClass()) {
+            plugin.messages().send(player, "no-class");
+            return false;
+        }
+        long left = classResetLeft(profile);
+        if (left > 0) {
+            long minutes = (left + 59_999) / 60_000;
+            plugin.messages().send(player, "reset-cooldown", Text.ph("time", minutes + plugin.messages().raw("class-exit.minutes")));
+            return false;
+        }
+        return true;
+    }
+
+    public boolean reset(Player player, boolean admin) {
+        if (!admin && !canReset(player)) return false;
+        PlayerProfile profile = plugin.profiles().get(player);
         RpgClass old = plugin.classes().effective(profile);
         PlayerClassChangeEvent event = new PlayerClassChangeEvent(player, old, null);
         Bukkit.getPluginManager().callEvent(event);
         if (event.isCancelled() && !admin) {
+            plugin.messages().send(player, "class-exit.blocked");
             return false;
         }
         plugin.runtime().clear(player);

@@ -131,7 +131,7 @@ public final class TitlesGui extends Gui {
         if (t.hasEffects()) {
             b.lore(plugin.messages().item("titles.gui.effects"));
             t.modifiers().describe().forEach(l -> b.lore(Text.item("<gray> • " + l)));
-            t.effects().forEach(e -> b.lore(Text.item("<gray> • <aqua>" + e.type().getKey().getKey().replace('_', ' ') + " " + (e.amplifier() + 1))));
+            t.effects().forEach(e -> b.lore(Text.item("<gray> • <aqua>" + plugin.messages().displayName("effects", e.type().getKey().getKey(), e.type().getKey().getKey().replace('_', ' ')) + " " + (e.amplifier() + 1))));
             for (Flaw f : t.flaws()) {
                 if (f.description != null && !f.description.isBlank()) {
                     b.lore(Text.item("<gray> • " + f.description));

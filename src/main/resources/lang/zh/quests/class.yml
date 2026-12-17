@@ -17,7 +17,7 @@ quests:
     stages:
       - objectives:
           - {type: DAMAGE, amount: 300, conditions: {holding: ["*_SWORD", "*_AXE", "MACE"]}, display: "造成近战伤害"}
-          - {type: SKILL, targets: [tourbillon], amount: 5, display: "Use Whirlwind"}
+          - {type: SKILL, targets: [tourbillon], amount: 5, display: "使用旋风斩"}
     rewards:
       xp: 250
       attribute-points: 1
@@ -35,8 +35,8 @@ quests:
       quests: [guerrier_mur_de_boucliers]
     stages:
       - objectives:
-          - {type: SKILL, targets: [charge], amount: 15, display: "Use Charge"}
-          - {type: KILL, targets: [RAVAGER], amount: 1, display: "Bring down a ravager"}
+          - {type: SKILL, targets: [charge], amount: 15, display: "使用冲锋"}
+          - {type: KILL, targets: [RAVAGER], amount: 1, display: "击败劫掠兽"}
     rewards:
       xp: 1200
       skill-points: 1
@@ -54,8 +54,8 @@ quests:
       level: 3
     stages:
       - objectives:
-          - {type: SKILL, targets: [bouclier_de_mana], amount: 5, display: "Use Mana shield"}
-          - {type: KILL, targets: [SLIME, MAGMA_CUBE], amount: 6, display: "Kill slimes"}
+          - {type: SKILL, targets: [bouclier_de_mana], amount: 5, display: "使用法力护盾"}
+          - {type: KILL, targets: [SLIME, MAGMA_CUBE], amount: 6, display: "击杀史莱姆"}
     rewards:
       xp: 250
       attribute-points: 1
@@ -73,8 +73,8 @@ quests:
       quests: [mage_etincelles]
     stages:
       - objectives:
-          - {type: ENCHANT, amount: 5, display: "Enchant items"}
-          - {type: SKILL, targets: [projectile_arcanique], amount: 40, display: "Cast Arcane missile"}
+          - {type: ENCHANT, amount: 5, display: "给物品附魔"}
+          - {type: SKILL, targets: [projectile_arcanique], amount: 40, display: "施放奥术飞弹"}
     rewards:
       xp: 1200
       skill-points: 1
@@ -92,8 +92,8 @@ quests:
       level: 3
     stages:
       - objectives:
-          - {type: KILL, targets: [SKELETON, STRAY, BOGGED], amount: 8, conditions: {holding: [BOW, CROSSBOW]}, display: "Shoot down skeletons from a distance"}
-          - {type: SKILL, targets: [bond_arriere], amount: 5, display: "Use Backflip"}
+          - {type: KILL, targets: [SKELETON, STRAY, BOGGED], amount: 8, conditions: {holding: [BOW, CROSSBOW]}, display: "远距离射杀骷髅"}
+          - {type: SKILL, targets: [bond_arriere], amount: 5, display: "使用后跃"}
     rewards:
       xp: 250
       attribute-points: 1
@@ -111,8 +111,8 @@ quests:
       quests: [archer_tir_de_precision]
     stages:
       - objectives:
-          - {type: KILL, targets: [BLAZE], amount: 5, conditions: {holding: [BOW, CROSSBOW]}, display: "Shoot down blazes from a distance"}
-          - {type: SKILL, targets: [fleche_percante], amount: 20, display: "Use Piercing arrow"}
+          - {type: KILL, targets: [BLAZE], amount: 5, conditions: {holding: [BOW, CROSSBOW]}, display: "远距离射杀烈焰人"}
+          - {type: SKILL, targets: [fleche_percante], amount: 20, display: "使用穿透箭"}
     rewards:
       xp: 1200
       skill-points: 1
@@ -130,8 +130,8 @@ quests:
       level: 3
     stages:
       - objectives:
-          - {type: KILL, targets: [ZOMBIE, HUSK, DROWNED, ZOMBIE_VILLAGER, SKELETON, STRAY, BOGGED, SPIDER, CAVE_SPIDER, CREEPER, WITCH, SLIME, ENDERMAN, PHANTOM, PILLAGER, VINDICATOR, SILVERFISH], amount: 10, conditions: {time: NIGHT}, display: "Kill monsters at night"}
-          - {type: SKILL, targets: [lame_empoisonnee], amount: 5, display: "Use Poisoned blade"}
+          - {type: KILL, targets: [ZOMBIE, HUSK, DROWNED, ZOMBIE_VILLAGER, SKELETON, STRAY, BOGGED, SPIDER, CAVE_SPIDER, CREEPER, WITCH, SLIME, ENDERMAN, PHANTOM, PILLAGER, VINDICATOR, SILVERFISH], amount: 10, conditions: {time: NIGHT}, display: "在夜间击杀怪物"}
+          - {type: SKILL, targets: [lame_empoisonnee], amount: 5, display: "使用淬毒刃"}
     rewards:
       xp: 250
       attribute-points: 1
@@ -149,8 +149,8 @@ quests:
       quests: [assassin_lame_nocturne]
     stages:
       - objectives:
-          - {type: KILL, targets: [WITCH], amount: 5, conditions: {sneaking: true}, display: "Kill witches while sneaking"}
-          - {type: SKILL, targets: [pas_de_l_ombre], amount: 15, display: "Use Shadow step"}
+          - {type: KILL, targets: [WITCH], amount: 5, conditions: {sneaking: true}, display: "潜行时击杀女巫"}
+          - {type: SKILL, targets: [pas_de_l_ombre], amount: 15, display: "使用影步"}
     rewards:
       xp: 1200
       skill-points: 1
@@ -168,8 +168,8 @@ quests:
       level: 3
     stages:
       - objectives:
-          - {type: SKILL, targets: [benediction], amount: 8, display: "Use Blessing"}
-          - {type: KILL, targets: [SKELETON, STRAY], amount: 8, display: "Kill skeletons"}
+          - {type: SKILL, targets: [benediction], amount: 8, display: "使用祝福"}
+          - {type: KILL, targets: [SKELETON, STRAY], amount: 8, display: "击杀骷髅"}
     rewards:
       xp: 250
       attribute-points: 1
@@ -187,8 +187,8 @@ quests:
       quests: [clerc_premiers_soins]
     stages:
       - objectives:
-          - {type: SKILL, targets: [soin], amount: 40, display: "Use Heal"}
-          - {type: KILL, targets: [WITHER_SKELETON], amount: 5, display: "Kill wither skeletons"}
+          - {type: SKILL, targets: [soin], amount: 40, display: "使用治愈"}
+          - {type: KILL, targets: [WITHER_SKELETON], amount: 5, display: "击杀凋灵骷髅"}
     rewards:
       xp: 1200
       skill-points: 1

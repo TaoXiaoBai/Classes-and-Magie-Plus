@@ -48,10 +48,11 @@ public final class SpecGui extends Gui {
                     .name(sp.name()).lore(Text.itemLore(sp.description())).glow(chosen);
             b.lore("").lore(plugin.messages().raw("spec.bonuses"));
             sp.modifiers().describe().forEach(l -> b.lore("<gray>• " + l));
-            sp.effects().forEach(ef -> b.lore("<gray>• <aqua>" + ef.type().getKey().getKey().replace('_', ' ') + " " + (ef.amplifier() + 1)));
+            sp.effects().forEach(ef -> b.lore("<gray>• <aqua>" + plugin.messages().displayName("effects", ef.type().getKey().getKey(), ef.type().getKey().getKey().replace('_', ' ')) + " " + (ef.amplifier() + 1)));
             for (Job.Bonus bo : sp.bonuses()) {
                 String on = bo.targets().isEmpty() ? plugin.messages().raw("spec.on-all") : bo.targets().stream().limit(3)
                         .map(pt -> pt.pattern().replace(".*", "*").replace("\\.", ".").toLowerCase(java.util.Locale.ROOT))
+                        .map(id -> plugin.messages().displayName("targets", id, id))
                         .reduce((a, c) -> a + ", " + c).orElse("");
                 if (bo.rarityLevels() != 0) b.lore("<gray>• <green>+" + bo.rarityLevels() + " " + plugin.messages().raw("spec.rarity") + " <dark_gray>(" + on + ")");
                 if (bo.power() != 0) b.lore("<gray>• <green>+" + Math.round(bo.power() * 100) + "% " + plugin.messages().raw("spec.power") + " <dark_gray>(" + on + ")");

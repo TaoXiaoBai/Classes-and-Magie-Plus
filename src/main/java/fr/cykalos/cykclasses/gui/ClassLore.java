@@ -27,7 +27,7 @@ final class ClassLore {
         lore.add(Text.item("<gray>• " + L("labels.health") + ": <white>" + (s.health >= 0 ? "+" : "") + Text.format(s.health)
                 + "</white> <dark_gray>(+" + Text.format(s.healthPerLevel) + L("labels.per-level") + ")"));
         lore.add(Text.item("<gray>• " + L("labels.mana") + ": <aqua>" + Text.format(s.mana) + "</aqua> <dark_gray>(+" + Text.format(s.manaPerLevel)
-                + L("labels.per-level") + ", " + Text.format(s.manaRegen) + "/s)"));
+                + L("labels.per-level") + ", " + Text.format(s.manaRegen) + "/" + L("ui.second") + ")"));
         // The label takes the colour of its value (green = bonus, red = penalty, white = neutral)
         lore.add(Text.item("<gray>• " + color(L("labels.melee"), s.meleeDamage) + " <dark_gray>·</dark_gray> " + color(L("labels.ranged"), s.rangedDamage)
                 + " <dark_gray>·</dark_gray> " + color(L("labels.magic"), s.magicDamage)));

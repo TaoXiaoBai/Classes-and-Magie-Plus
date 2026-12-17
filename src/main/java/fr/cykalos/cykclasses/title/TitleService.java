@@ -99,7 +99,7 @@ public final class TitleService implements Listener {
             }
         }
         if (rarities.isEmpty()) {
-            rarities.put("COMMON", new Rarity("COMMON", "<gray>Common", 0, false, false, false));
+            rarities.put("COMMON", new Rarity("COMMON", plugin.messages().raw("labels.rarity.common"), 0, false, false, false));
         }
         List<PlayerTitle> loaded = new ArrayList<>();
         ConfigurationSection ts = cfg.getConfigurationSection("titles");

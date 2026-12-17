@@ -10,7 +10,7 @@ quests:
     description: ["<gray>村里的烤炉缺麦子。"]
     stages:
       - objectives:
-          - {type: COLLECT, targets: [WHEAT], amount: 32, take: true, display: "Bring back wheat"}
+          - {type: COLLECT, targets: [WHEAT], amount: 32, take: true, display: "带回小麦"}
     rewards:
       xp: 80
       money: 40
@@ -25,7 +25,7 @@ quests:
     description: ["<gray>夜里要冷了。"]
     stages:
       - objectives:
-          - {type: COLLECT, targets: [OAK_LOG, BIRCH_LOG, SPRUCE_LOG], amount: 32, take: true, display: "Bring back logs"}
+          - {type: COLLECT, targets: [OAK_LOG, BIRCH_LOG, SPRUCE_LOG], amount: 32, take: true, display: "带回原木"}
     rewards:
       xp: 120
       job-xp: 100
@@ -40,7 +40,7 @@ quests:
     description: ["<gray>每天都能再做。"]
     stages:
       - objectives:
-          - {type: FISH, amount: 10, display: "Fish 10 times"}
+          - {type: FISH, amount: 10, display: "钓鱼 10 次"}
     rewards:
       xp: 150
       money: 50
@@ -55,7 +55,7 @@ quests:
     description: ["<gray>每天都能再做。"]
     stages:
       - objectives:
-          - {type: KILL, targets: [ZOMBIE, HUSK, DROWNED, ZOMBIE_VILLAGER, SKELETON, STRAY, BOGGED, SPIDER, CAVE_SPIDER, CREEPER, WITCH, SLIME, ENDERMAN, PHANTOM, PILLAGER, VINDICATOR, SILVERFISH], amount: 20, conditions: {time: NIGHT}, display: "Kill 20 monsters at night"}
+          - {type: KILL, targets: [ZOMBIE, HUSK, DROWNED, ZOMBIE_VILLAGER, SKELETON, STRAY, BOGGED, SPIDER, CAVE_SPIDER, CREEPER, WITCH, SLIME, ENDERMAN, PHANTOM, PILLAGER, VINDICATOR, SILVERFISH], amount: 20, conditions: {time: NIGHT}, display: "在夜间击杀 20 只怪物"}
     rewards:
       xp: 350
       money: 100

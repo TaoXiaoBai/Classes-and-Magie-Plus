@@ -53,7 +53,7 @@ public final class AttributesGui extends Gui {
                 .lore("")
                 .lore(plugin.messages().raw("gui.stats-header"))
                 .lore("<gray>• " + L("labels.max-health") + ": <white>" + s.maxHealth())
-                .lore("<gray>• " + L("labels.max-mana") + ": <aqua>" + s.maxMana() + " <gray>(+" + s.regen() + "/s)")
+                .lore("<gray>• " + L("labels.max-mana") + ": <aqua>" + s.maxMana() + " <gray>(+" + s.regen() + "/" + L("ui.second") + ")")
                 .lore("<gray>• " + L("labels.melee") + " <white>" + s.melee() + "</white> · " + L("labels.ranged") + " <white>" + s.ranged()
                         + "</white> · " + L("labels.magic") + " <white>" + s.magic())
                 .lore("<gray>• " + L("labels.damage-taken") + " <white>" + s.taken() + "</white> · " + L("labels.crit") + " <white>"

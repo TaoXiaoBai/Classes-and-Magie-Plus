@@ -133,6 +133,9 @@ public final class ClassSelectGui extends Gui {
         placeRow(1, classRow);
         placeRow(2, charRow);
         placeRow(3, progressRow);
+        if (plugin.getConfig().getBoolean("reset.enabled", true) && viewer.hasPermission("cykclasses.reset")) {
+            set(43, ClassExitGui.button(plugin, false), e -> ClassExitGui.request(plugin, viewer));
+        }
         set(40, new ItemBuilder(Material.BARRIER).name(plugin.messages().raw("gui.close")).build(), e -> viewer.closeInventory());
     }
 
