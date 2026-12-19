@@ -106,8 +106,11 @@ public final class CykClasses extends JavaPlugin {
         reloadConfig();
         try (java.io.InputStream in = getResource(fr.cykalos.cykclasses.config.ConfigFiles.resource("config.yml"))) {
             if (in != null) {
-                getConfig().setDefaults(org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
-                        new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)));
+                var defaults = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                        new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
+                // Optional rule: seed new files, but never recreate a deliberately deleted multiplier.
+                defaults.set("mob-xp-tag-multipliers", null);
+                getConfig().setDefaults(defaults);
             }
         } catch (java.io.IOException ignored) {
             // no defaults: the values written in the file are used as they are

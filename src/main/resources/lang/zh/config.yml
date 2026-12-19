@@ -135,6 +135,10 @@ party:
     on-change: ""
     on-disband: ""
 
+# 按怪物记分板标签折算战斗职业经验。按顺序取首个匹配，删除整段即关闭。
+mob-xp-tag-multipliers:
+  town_dun_easy: 0.5
+
 # MythicMobs (if installed)
 mythicmobs:
   # XP per MythicMobs mob (internal name). Missing = default-xp

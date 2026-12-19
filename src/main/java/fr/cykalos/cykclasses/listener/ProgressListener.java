@@ -70,6 +70,18 @@ public final class ProgressListener implements Listener {
             plugin.levels().checkNewSubclasses(killer, profile, before);
             return;
         }
+        if (!(dead instanceof Player) && !dead.getScoreboardTags().isEmpty()) {
+            var factors = plugin.getConfig().getConfigurationSection("mob-xp-tag-multipliers");
+            if (factors != null) {
+                for (var rule : factors.getValues(false).entrySet()) {
+                    if (!dead.getScoreboardTags().contains(rule.getKey()) || !(rule.getValue() instanceof Number n)) continue;
+                    double scaled = xp * n.doubleValue();
+                    if (!Double.isFinite(scaled) || scaled < 0) continue;
+                    xp = Math.max(1, Math.floor(scaled));
+                    break; // first configured match, never stack multiple tags
+                }
+            }
+        }
         Map<Player, Double> shares = plugin.parties().xpShares(killer, dead.getLocation(), xp);
         for (Map.Entry<Player, Double> e : shares.entrySet()) {
             Player p = e.getKey();
