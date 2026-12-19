@@ -126,7 +126,8 @@ public final class CombatListener implements Listener {
                         }
                         if (st.poisonCharges > 0 && event.getEntity() instanceof LivingEntity victim) {
                             st.poisonCharges--;
-                            victim.addPotionEffect(new PotionEffect(PotionEffectType.POISON, st.poisonTicks, st.poisonAmplifier, false, true, true));
+                            fr.cykalos.cykclasses.skill.impl.MidSkills.poison(plugin, attacker, victim,
+                                    new PotionEffect(PotionEffectType.POISON, st.poisonTicks, st.poisonAmplifier, false, true, true));
                         }
                     }
                 }

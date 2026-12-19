@@ -201,6 +201,9 @@ mythicmobs:
     UltimateBoneStandard: 70
     # 每周首领（town_weekly_bosses）
     TownBossBellWraith: 800
+    TownDunOldGatekeeper: 250
+    TownDunMoldGolem: 450
+    TownDunSiftWarden: 650
     TownBossMireCrone: 650
     TownBossFrostReeve: 650
     TownBossRoadCrusher: 900

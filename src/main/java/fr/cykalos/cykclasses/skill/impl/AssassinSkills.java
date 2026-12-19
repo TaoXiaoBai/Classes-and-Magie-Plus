@@ -170,6 +170,7 @@ public final class AssassinSkills {
     private static boolean poisonBlade(SkillContext c) {
         Player p = c.player();
         Status st = c.combat().status(p);
+        if (c.plugin().runtime().hasPhase(p, "sheath_blade")) return false;
         st.poisonCharges = c.i("hits", 3);
         st.poisonTicks = (int) (c.d("poison-seconds", 5) * 20);
         st.poisonAmplifier = c.i("poison-level", 2) - 1;

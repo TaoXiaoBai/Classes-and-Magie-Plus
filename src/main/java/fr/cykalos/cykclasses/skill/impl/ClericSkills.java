@@ -46,7 +46,10 @@ public final class ClericSkills {
         if (target == null) {
             target = p;
         }
-        c.combat().heal(p, target, c.d("amount", 8));
+        double before = target.getHealth();
+        double budget = c.d("amount", 8) * c.combat().multiplier(p, DamageKind.MAGIC);
+        c.combat().healExact(p, target, budget);
+        MidSkills.distribute(c, target, budget - (target.getHealth() - before));
         Fx.particle(target.getLocation().add(0, 1, 0), Particle.HEART, 6, 0.4, 0);
         Fx.dust(target.getLocation().add(0, 1, 0), Color.fromRGB(255, 255, 180), 1.2f, 20, 0.5);
         if (!target.equals(p)) {

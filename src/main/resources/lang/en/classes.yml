@@ -149,6 +149,28 @@ classes:
         cooldown: 18
         unlock-level: 8
         params: {radius: 3, duration: 5, reduction: 5, push: 2}
+      split_ranks:
+        type: SPLIT_RANKS
+        legacy: false
+        ui: {role: 控制}
+        name: "<red>分进"
+        icon: IRON_BARS
+        description: ["<gray>把前方 3 格内的普通怪向两侧推开 2 格。", "<gray>最多推开两只。不造成伤害。"]
+        mana: 12
+        cooldown: 12
+        unlock-level: 13
+        params: {range: 3, push: 2}
+      hold_ground:
+        type: HOLD_GROUND
+        legacy: false
+        ui: {role: 生存}
+        name: "<red>压阵"
+        icon: IRON_BOOTS
+        description: ["<gray>站稳 3 秒，挡住下一次普通怪近战的击退。", "<gray>移动会结束压阵。仍会受伤。"]
+        mana: 16
+        cooldown: 18
+        unlock-level: 16
+        params: {duration: 3}
     subclasses:
       berserker:
         name: "<dark_red><bold>Berserker"
@@ -337,6 +359,29 @@ classes:
         cooldown: 12
         unlock-level: 8
         params: {range: 12, duration: 5}
+      dispel_shell:
+        type: DISPEL_SHELL
+        legacy: false
+        ui: {role: 辅助}
+        requires-equipped: [bouclier_de_mana]
+        name: "<light_purple>散魔"
+        icon: GLASS_BOTTLE
+        description: ["<gray>拆掉自己的法力护盾。", "<gray>每剩 1 整秒回 1 点法力，最多回 6 点。", "<gray>回流期间和完成后 1 秒内不能用。"]
+        mana: 0
+        cooldown: 18
+        unlock-level: 13
+        params: {cap: 6}
+      refraction:
+        type: REFRACTION
+        legacy: false
+        ui: {role: 输出}
+        name: "<light_purple>折光"
+        icon: PRISMARINE_CRYSTALS
+        description: ["<gray>射出光束，碰墙反射一次。", "<gray>共走 16 格。首个敌人受 8 点基础伤害。"]
+        mana: 24
+        cooldown: 12
+        unlock-level: 16
+        params: {range: 16, damage: 8}
     subclasses:
       pyromancien:
         name: "<gold><bold>Pyromancer"
@@ -519,6 +564,30 @@ classes:
         cooldown: 14
         unlock-level: 8
         params: {range: 18, duration: 4, radius: 3, pull: 2}
+      woodland_step:
+        type: WOODLAND_STEP
+        legacy: false
+        ui: {role: 位移}
+        cooldown-group: movement
+        group-cooldown: 3
+        name: "<green>穿林"
+        icon: OAK_LEAVES
+        description: ["<gray>按住左移或右移，沿平地侧闪 3 格。", "<gray>不能跨过缺口。没有缓降。"]
+        mana: 10
+        cooldown: 12
+        unlock-level: 13
+        params: {distance: 3}
+      cut_string:
+        type: CUT_STRING
+        legacy: false
+        ui: {role: 控制}
+        name: "<green>断弦"
+        icon: STRING
+        description: ["<gray>瞄准 18 格内的普通射手。", "<gray>让它在 3 秒内射出的下一支普通箭失效。", "<gray>别让它离开视线。"]
+        mana: 18
+        cooldown: 16
+        unlock-level: 16
+        params: {range: 18, duration: 3}
     subclasses:
       chasseur:
         name: "<dark_green><bold>Hunter"
@@ -683,6 +752,30 @@ classes:
         cooldown: 14
         unlock-level: 8
         params: {retreat: 2, length: 3, duration: 4, stop-seconds: 1}
+      sheath_blade:
+        type: SHEATH_BLADE
+        legacy: false
+        ui: {role: 生存}
+        requires-equipped: [lame_empoisonnee]
+        name: "<dark_purple>藏刃"
+        icon: FLINT
+        description: ["<gray>收起淬毒刃 4 秒，保留剩余次数。", "<gray>再按一次可提前拔刃。"]
+        mana: 8
+        cooldown: 14
+        unlock-level: 13
+        params: {duration: 4}
+      sever_vein:
+        type: SEVER_VEIN
+        legacy: false
+        ui: {role: 输出}
+        requires-equipped: [lame_empoisonnee]
+        name: "<dark_purple>切脉"
+        icon: IRON_NUGGET
+        description: ["<gray>瞄准 3 格内的敌人，抽走自己下的毒。", "<gray>每剩 1 整秒造成 2 点基础伤害。", "<gray>最多 8 点。"]
+        mana: 16
+        cooldown: 12
+        unlock-level: 16
+        params: {range: 3, damage-per-second: 2, cap: 8}
     subclasses:
       ombre:
         name: "<dark_purple><bold>Shadow"
@@ -847,6 +940,29 @@ classes:
         cooldown: 18
         unlock-level: 8
         params: {range: 10, duration: 6, fraction: 0.5, cap: 5}
+      share_burden:
+        type: SHARE_BURDEN
+        legacy: false
+        ui: {role: 辅助}
+        name: "<yellow>分忧"
+        icon: FERMENTED_SPIDER_EYE
+        description: ["<gray>瞄准 10 格内的队友。", "<gray>替他承受中毒或缓慢，最多 3 秒。", "<gray>自己已有的效果不能接。"]
+        mana: 12
+        cooldown: 12
+        unlock-level: 13
+        params: {range: 10, duration: 3}
+      overflow:
+        type: OVERFLOW
+        legacy: false
+        ui: {role: 辅助}
+        requires-equipped: [soin]
+        name: "<yellow>余光"
+        icon: GLOWSTONE_DUST
+        description: ["<gray>5 秒内用一次治愈。", "<gray>多出的治疗会转给受治者身边 5 格内", "<gray>最近的另一名伤员，最多回 4 点血。"]
+        mana: 18
+        cooldown: 18
+        unlock-level: 16
+        params: {radius: 5, duration: 5, cap: 4}
     subclasses:
       pretre:
         name: "<white><bold>Priest"

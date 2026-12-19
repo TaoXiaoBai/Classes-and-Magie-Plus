@@ -67,6 +67,7 @@ public final class MageSkills {
         }, () -> {
             double max = c.plugin().stats().maxMana(c.profile());
             c.profile().setMana(Math.min(max, c.profile().getMana() + mana));
+            r.window(p, "reflux:paid", 20, null, null);
             Fx.particle(p.getLocation().add(0, 1, 0), Particle.END_ROD, 8, 0.3, 0.03);
             c.sound("block.amethyst_block.chime", 0.8f, 1.8f);
         });
@@ -199,7 +200,11 @@ public final class MageSkills {
         double duration = c.d("duration", 10);
         st.manaShieldUntil = System.currentTimeMillis() + (long) (duration * 1000);
         st.manaShieldRatio = c.d("absorb-ratio", 0.5);
-        c.repeat(0, 4, (int) (duration * 5), tick -> Fx.circle(p.getLocation().add(0, 1, 0), 0.8, Particle.ENCHANT, 8));
+        long end = st.manaShieldUntil;
+        c.repeat(0, 4, (int) (duration * 5), tick -> {
+            if (p.isOnline() && !p.isDead() && st.manaShieldUntil == end && System.currentTimeMillis() < end)
+                Fx.circle(p.getLocation().add(0, 1, 0), 0.8, Particle.ENCHANT, 8);
+        });
         c.sound("block.beacon.activate", 0.8f, 1.8f);
         return true;
     }

@@ -10,6 +10,7 @@ import fr.cykalos.cykclasses.skill.impl.ArcherSkills;
 import fr.cykalos.cykclasses.skill.impl.AssassinSkills;
 import fr.cykalos.cykclasses.skill.impl.ClericSkills;
 import fr.cykalos.cykclasses.skill.impl.MageSkills;
+import fr.cykalos.cykclasses.skill.impl.MidSkills;
 import fr.cykalos.cykclasses.skill.impl.MythicSkills;
 import fr.cykalos.cykclasses.skill.impl.SentinelSkills;
 import fr.cykalos.cykclasses.skill.impl.WarriorSkills;
@@ -44,6 +45,7 @@ public final class SkillService {
         ClericSkills.register(this);
         MythicSkills.register(this);
         SentinelSkills.register(this, plugin);
+        MidSkills.register(this, plugin);
     }
 
     /** Lets other plugins add their own skill types. */
