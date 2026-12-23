@@ -272,7 +272,8 @@ public final class WarriorRoutes implements Listener {
         var r = c.plugin().runtime();
         Player p = c.player();
         long left = c.combat().status(p).rageUntil - System.currentTimeMillis();
-        var targets = r.nearby(p, p.getLocation(), 3).stream().limit(3).toList();
+        var targets = r.nearby(p, p.getLocation(), 3).stream()
+                .filter(m -> r.visible(p.getEyeLocation(), m.getEyeLocation(), 6)).limit(3).toList();
         if (left <= 0 || !r.active(p, RAGE) || targets.isEmpty()) {
             c.noTarget();
             return false;
@@ -306,6 +307,7 @@ public final class WarriorRoutes implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void loseSpeed(EntityPotionEffectEvent event) {
         if (event.getEntity() instanceof Player p && event.getModifiedType().equals(PotionEffectType.SPEED)) {
+            if (event.getAction() == EntityPotionEffectEvent.Action.CHANGED && !event.isOverride()) return;
             var speed = plugin.runtime().mark(p, "rage:speed", boolean[].class);
             if (speed != null) speed.value[0] = false;
         }
