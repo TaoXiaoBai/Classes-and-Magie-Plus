@@ -5,6 +5,7 @@ import fr.cykalos.cykclasses.service.CombatService.DamageKind;
 import fr.cykalos.cykclasses.skill.SkillContext;
 import fr.cykalos.cykclasses.skill.SkillService;
 import fr.cykalos.cykclasses.skill.runtime.SkillRuntime;
+import fr.cykalos.cykclasses.skill.runtime.LineCrossing;
 import fr.cykalos.cykclasses.util.Fx;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -45,6 +46,34 @@ public final class ClericRoutes implements Listener {
         s.register("DAWN_PRAYER", ClericRoutes::dawn);
         s.register("SEED_DROP", ClericRoutes::seed);
         s.register("SPROUT_STEP", ClericRoutes::sprout);
+        s.register("BRANCH_WALL", ClericRoutes::wall);
+    }
+
+    private static boolean wall(SkillContext c) {
+        var r = c.plugin().runtime();
+        Player p = c.player();
+        var roots = r.mark(p, ROOT, Roots.class);
+        if (roots == null) return false;
+        Location center = roots.value.origin.clone().add(0, .35, 0);
+        Location facing = p.getLocation();
+        facing.setPitch(0);
+        var side = facing.getDirection().rotateAroundY(Math.PI / 2).multiply(2.5);
+        Location a = center.clone().subtract(side), b = center.clone().add(side);
+        if (!r.visible(p.getEyeLocation(), center, 10) || !r.visible(a, b, 5.00001)
+                || !finish(c.plugin(), p, roots)) return false;
+        LineCrossing line = new LineCrossing(a, b);
+        Set<UUID> caught = new HashSet<>();
+        r.window(p, "branch_wall", 80, owner -> {
+            if (r.now() % 5 == 0) Fx.dustLine(a, b, Color.GREEN, .25);
+            return line.sample(r, owner, m -> {
+                if (roots.value.original.contains(m.getUniqueId()) || caught.contains(m.getUniqueId())
+                        || !r.ordinary(owner, m) || c.plugin().mythic() != null && c.plugin().mythic().info(m).isPresent()
+                        || !r.stop(owner, m, 30)) return false;
+                caught.add(m.getUniqueId());
+                return caught.size() == 2;
+            });
+        }, null);
+        return true;
     }
 
     private static boolean sprout(SkillContext c) {
