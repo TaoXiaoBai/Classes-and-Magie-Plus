@@ -63,7 +63,6 @@ public final class AssassinRoutes implements Listener {
         Location end;
         Vector axis;
         long launched;
-        boolean returning;
 
         boolean sample(Location here, long tick) {
             if (start == null || here.getWorld() != start.getWorld()) return false;
@@ -112,7 +111,8 @@ public final class AssassinRoutes implements Listener {
         var r = plugin.runtime();
         Player p = event.getPlayer();
         var mark = r.mark(p, RETURN, Path.class);
-        if (mark != null && mark.value.start != null && !mark.value.returning) r.remove(p, RETURN);
+        // consume() hides the reserved token during our own return teleport.
+        if (mark != null && mark.value.start != null) r.remove(p, RETURN);
     }
 
     private static boolean riposte(SkillContext c) {
@@ -125,18 +125,19 @@ public final class AssassinRoutes implements Listener {
         if (path.start == null || r.now() <= path.launched + 8 || !path.sample(from, r.now())
                 || from.distanceSquared(path.start) < .25 || !r.canLand(p, path.start, 8.5)) return false;
         return r.consume(p, RETURN, mark, () -> {
-            path.returning = true;
-            try {
-                if (!r.land(p, path.start, 8.5)) return false;
-            } finally { path.returning = false; }
+            if (!r.land(p, path.start, 8.5)) return false;
+            if (!r.active(p, RETURN) || !r.sameRoom(p.getLocation(), path.start)
+                    || p.getLocation().distanceSquared(path.start) > .01) return true;
             p.setVelocity(new Vector());
             p.setFallDistance(0);
             Vector line = from.toVector().subtract(path.start.toVector());
             int count = 0;
             for (Mob foe : r.nearby(p, path.start, 10)) {
+                if (!r.active(p, RETURN)) break;
+                if (!r.enemy(p, foe)) continue;
                 Vector d = foe.getLocation().toVector().subtract(path.start.toVector());
                 if (AssassinMath.distanceSquared(d.getX(), d.getY(), d.getZ(), line.getX(), line.getY(), line.getZ()) > 1.7 * 1.7
-                        || !r.enemy(p, foe) || !r.visible(p.getEyeLocation(), foe.getEyeLocation(), 12)) continue;
+                        || !r.visible(p.getEyeLocation(), foe.getEyeLocation(), 12)) continue;
                 c.combat().hit(p, foe, c.d("damage", 7), DamageKind.MELEE);
                 if (++count == 3) break;
             }
@@ -183,11 +184,15 @@ public final class AssassinRoutes implements Listener {
         if (r.active(p, key + ":chase")) return;
         double[] last = {m.getLocation().distanceSquared(p.getLocation())};
         r.window(p, key + ":chase", 72000, owner -> {
-            if (!owner.equals(m.getTarget()) || !ordinary(owner, m) || !melee(m)) return false;
+            if (!owner.equals(m.getTarget()) || !ordinary(owner, m) || !melee(m)) {
+                r.remove(owner, key);
+                return false;
+            }
             Vector delta = owner.getLocation().toVector().subtract(m.getLocation().toVector());
             double current = delta.lengthSquared();
             delta.setY(0);
             double cosine = delta.lengthSquared() < 1e-6 ? -1 : forward(m.getLocation()).dot(delta.normalize());
+            if (current > 9) r.remove(owner, key);
             if (AssassinMath.entered(last[0], current, cosine)
                     && r.visible(owner.getEyeLocation(), m.getEyeLocation(), 5)) {
                 r.mark(owner, key, m, "disarm_turn", AssassinMath.ticks(.6), Boolean.TRUE, null);
@@ -327,7 +332,13 @@ public final class AssassinRoutes implements Listener {
             r.consume(owner, SNUFF, mark, () -> {
                 if (ordinary(owner, mob) && r.nearby(owner, center, 6).contains(mob)
                         && r.forget(owner, mob, AssassinMath.ticks(1))) {
-                    face(mob, center.toVector().subtract(mob.getLocation().toVector()));
+                    face(mob, center.toVector().subtract(mob.getLocation().toVector()).setY(0));
+                    r.window(owner, "assassin:face", AssassinMath.ticks(1) - 1, caster -> {
+                        if (mob.getTarget() != null || !ordinary(caster, mob)
+                                || !r.visible(center.clone().add(0, 1, 0), mob.getEyeLocation(), 8)) return false;
+                        face(mob, center.toVector().subtract(mob.getLocation().toVector()).setY(0));
+                        return true;
+                    }, null);
                 }
                 return true; // first relock spends this seal even if another focus won
             });
