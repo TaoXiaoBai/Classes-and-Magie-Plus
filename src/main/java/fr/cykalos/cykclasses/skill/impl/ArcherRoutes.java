@@ -42,6 +42,7 @@ public final class ArcherRoutes implements Listener {
     public static void register(SkillService s, CykClasses plugin) {
         s.register("MOVE_TRAP", ArcherRoutes::moveTrap);
         s.register("TRAIL_SNARE", ArcherRoutes::trail);
+        s.register("REEL_NET", ArcherRoutes::net);
     }
 
     private static Location ground(SkillContext c, double range) {
@@ -93,9 +94,13 @@ public final class ArcherRoutes implements Listener {
         Trap trap = lease.value;
         if (!r.enemy(p, mob) || !r.visible(p.getEyeLocation(), mob.getEyeLocation(), 32)) return false;
         return r.consume(p, TRAP, lease, () -> {
+            Hunt marked = remote ? null : hunt(c);
             double before = mob.getHealth() + mob.getAbsorptionAmount();
             c.combat().hit(p, mob, trap.damage, DamageKind.RANGED);
-            if (!r.enemy(p, mob) || mob.getHealth() + mob.getAbsorptionAmount() >= before) return true;
+            if (!r.active(p, TRAP) || !r.enemy(p, mob) || mob.getHealth() + mob.getAbsorptionAmount() >= before) return true;
+            if (marked != null && marked.target.equals(mob) && hunt(c) == marked) {
+                r.mark(p, NET, mob, TRAP, ticks(4), new Catch(marked, trap.at.clone()), null);
+            }
             if (r.ordinary(p, mob)) {
                 if (remote) r.stop(p, mob, Math.min(40, trap.root));
                 else {
@@ -119,6 +124,34 @@ public final class ArcherRoutes implements Listener {
         lease.value.at = dest;
         Fx.dustCircle(dest, .9, Color.GRAY, 10);
         return true;
+    }
+
+    private record Catch(Hunt hunt, Location at) {}
+    private static boolean net(SkillContext c) {
+        Player p = c.player();
+        var r = c.plugin().runtime();
+        var lease = r.mark(p, NET, Catch.class);
+        Hunt hunt = hunt(c);
+        if (hunt == null || lease == null || hunt != lease.value.hunt
+                || !r.visible(p.getEyeLocation(), hunt.target.getEyeLocation(), 30)
+                || !r.visible(lease.value.at, hunt.target.getEyeLocation(), 8)) return false;
+        return r.consume(p, NET, lease, () -> {
+            if (!c.combat().unmark(hunt.target, hunt.mark)) return false;
+            r.remove(p, MARK);
+            Location center = hunt.target.getLocation();
+            c.combat().hit(p, hunt.target, c.d("damage", 9), DamageKind.RANGED);
+            int pulled = 0;
+            for (Mob other : r.nearby(p, center, 3)) {
+                if (!r.active(p, NET) || pulled == 2) break;
+                if (other.equals(hunt.target) || !r.ordinary(p, other)
+                        || !r.visible(p.getEyeLocation(), other.getEyeLocation(), 33)) continue;
+                Location from = other.getLocation();
+                Vector delta = lease.value.at.toVector().subtract(from.toVector()).setY(0);
+                double distance = ArcherMath.pull(delta.length());
+                if (distance > .01 && r.land(other, from.clone().add(delta.normalize().multiply(distance)), 2.001)) pulled++;
+            }
+            return true;
+        });
     }
 
     private record Hunt(Mob target, CombatService.Mark mark) {}
