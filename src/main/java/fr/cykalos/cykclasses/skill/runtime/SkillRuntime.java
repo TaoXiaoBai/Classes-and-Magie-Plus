@@ -377,6 +377,13 @@ public final class SkillRuntime implements Listener, AutoCloseable {
         if (!java.util.Objects.equals(desired, event.getTarget())) event.setCancelled(true);
     }
 
+    public void releaseForget(Player owner, Mob mob) {
+        Focus state = focus.get(mob.getUniqueId());
+        if (state != null && state.owner.equals(owner.getUniqueId()) && state.forget && !state.stop) {
+            release(mob.getUniqueId());
+        }
+    }
+
     private void release(UUID id) {
         Focus state = focus.remove(id);
         if (state == null || !(Bukkit.getEntity(id) instanceof Mob mob) || mob.isDead() || boss(mob)) return;
