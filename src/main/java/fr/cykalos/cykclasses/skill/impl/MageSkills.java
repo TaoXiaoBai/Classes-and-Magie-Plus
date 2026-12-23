@@ -275,12 +275,13 @@ public final class MageSkills {
         int seconds = (int) c.d("duration", 8);
         p.addPotionEffect(new PotionEffect(PotionEffectType.FIRE_RESISTANCE, seconds * 20 + 20, 0, false, false, true));
         c.sound("item.firecharge.use", 1f, 0.8f);
-        c.repeat(0, 10, seconds * 2, tick -> {
+        MageRoutes.aura(c, seconds * 20, tick -> {
             Location loc = p.getLocation().add(0, 0.3, 0);
             Fx.circle(loc, radius, Particle.FLAME, 24);
             Fx.circle(loc.add(0, 0.8, 0), radius * 0.6, Particle.SMALL_FLAME, 12);
             if (tick % 2 == 0) {
                 for (LivingEntity e : c.combat().enemiesAround(p, p.getLocation(), radius)) {
+                    if (!c.plugin().runtime().active(p, "aura_ardente")) break;
                     c.combat().damage(p, e, damage, DamageKind.MAGIC);
                     MageRoutes.ignite(c, e, 40, false);
                 }

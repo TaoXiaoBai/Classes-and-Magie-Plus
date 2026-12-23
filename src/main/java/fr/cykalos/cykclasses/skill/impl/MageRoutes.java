@@ -50,6 +50,106 @@ public final class MageRoutes implements Listener {
         s.register("FROST_SEAL", MageRoutes::seal);
         s.register("SHATTER_FROST", MageRoutes::shatter);
         s.register("DRAW_FLAME", MageRoutes::draw);
+        s.register("EMBER_TRAIL", MageRoutes::trail);
+    }
+
+    private static final String AURA = "aura_ardente", TRAIL = "ember_trail";
+
+    private static final class Path {
+        final List<Location> points = new ArrayList<>(); // newest first
+
+        void step(SkillRuntime r, Location feet) {
+            Location point = feet.clone().add(0, .15, 0);
+            if (!points.isEmpty() && !r.visible(point, points.getFirst(), 1.5)) points.clear();
+            if (!points.isEmpty() && point.distanceSquared(points.getFirst()) < .0025) return;
+            points.addFirst(point);
+            double remaining = 6;
+            for (int i = 1; i < points.size(); ++i) {
+                Location a = points.get(i - 1), b = points.get(i);
+                double length = a.distance(b);
+                if (length >= remaining) {
+                    points.set(i, a.clone().add(b.toVector().subtract(a.toVector()).multiply(MageMath.fraction(length, remaining))));
+                    points.subList(i + 1, points.size()).clear();
+                    break;
+                }
+                remaining -= length;
+            }
+        }
+
+        boolean valid(SkillRuntime r, Player p) {
+            if (points.size() < 2 || !r.visible(p.getEyeLocation(), points.getFirst(), 32)) return false;
+            for (int i = 1; i < points.size(); i++) if (!r.visible(points.get(i - 1), points.get(i), 1.501)) return false;
+            return true;
+        }
+
+        boolean contains(SkillRuntime r, Mob m) {
+            Location at = m.getLocation().add(0, .15, 0);
+            for (int i = 1; i < points.size(); ++i) {
+                Location a = points.get(i - 1);
+                Vector delta = points.get(i).toVector().subtract(a.toVector());
+                if (delta.lengthSquared() < 1e-10) continue;
+                double t = at.toVector().subtract(a.toVector()).dot(delta) / delta.lengthSquared();
+                Location nearest = a.clone().add(delta.multiply(Math.clamp(t, 0, 1)));
+                if (at.distanceSquared(nearest) <= .5625 && r.visible(nearest, m.getEyeLocation(), 4)) return true;
+            }
+            return false;
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void teleport(PlayerTeleportEvent event) {
+        var aura = plugin.runtime().mark(event.getPlayer(), AURA, Path.class);
+        if (aura != null) aura.value.points.clear();
+    }
+
+    static void aura(SkillContext c, int ticks, java.util.function.IntConsumer pulse) {
+        var r = c.plugin().runtime();
+        Player p = c.player();
+        Path path = new Path();
+        path.step(r, p.getLocation());
+        var mark = r.mark(p, AURA, p, AURA, ticks, path, () -> r.remove(p, AURA + ":pulse"));
+        r.window(p, AURA + ":pulse", ticks, owner -> {
+            if (r.mark(owner, AURA, Path.class) != mark) return false;
+            path.step(r, owner.getLocation());
+            int age = (int) (r.now() - mark.start - 1);
+            if (age % 10 == 0) pulse.accept(age / 10);
+            return true;
+        }, null);
+    }
+
+    private static boolean trail(SkillContext c) {
+        var r = c.plugin().runtime();
+        Player p = c.player();
+        var aura = r.mark(p, AURA, Path.class);
+        if (aura == null) return false;
+        Path path = aura.value;
+        path.step(r, p.getLocation());
+        if (!path.valid(r, p) || !r.consume(p, AURA, aura, () -> true)) return false;
+        Set<UUID> seen = new HashSet<>(), paid = new HashSet<>();
+        Map<UUID, Long> entered = new HashMap<>();
+        r.window(p, TRAIL, 100, owner -> {
+            if (!path.valid(r, owner)) return false;
+            if (r.now() % 5 == 0) {
+                for (int i = 1; i < path.points.size(); ++i)
+                    Fx.line(path.points.get(i - 1), path.points.get(i), Particle.FLAME, .3);
+            }
+            Set<UUID> inside = new HashSet<>();
+            for (Mob m : r.nearby(owner, path.points.getFirst(), 7)) {
+                UUID id = m.getUniqueId();
+                if (!r.active(owner, TRAIL)) return false;
+                if (seen.size() >= 3 && !seen.contains(id) || !path.contains(r, m)) continue;
+                inside.add(id);
+                long since = entered.computeIfAbsent(id, k -> r.now());
+                boolean first = seen.add(id);
+                double amount = MageMath.trailDamage(first, r.now() - since, paid.contains(id));
+                if (amount <= 0) continue;
+                if (!first) paid.add(id);
+                c.combat().hit(owner, m, amount, DamageKind.MAGIC);
+            }
+            entered.keySet().retainAll(inside);
+            return true;
+        }, null);
+        return true;
     }
 
     private static String fireKey(LivingEntity mob) { return "fireball:burn:" + mob.getUniqueId(); }
