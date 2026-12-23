@@ -1,11 +1,14 @@
 package fr.cykalos.cykclasses.skill.impl;
 
 import fr.cykalos.cykclasses.CykClasses;
+import fr.cykalos.cykclasses.service.CombatService.DamageKind;
 import fr.cykalos.cykclasses.skill.SkillContext;
 import fr.cykalos.cykclasses.skill.SkillService;
 import fr.cykalos.cykclasses.skill.runtime.SkillRuntime;
 import fr.cykalos.cykclasses.util.Fx;
 import org.bukkit.Color;
+import org.bukkit.Location;
+import org.bukkit.entity.Mob;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -13,11 +16,16 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityPotionEffectEvent;
+import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 import java.util.HashMap;
 import java.util.Comparator;
 import java.util.Map;
+import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.UUID;
 
 /** Runtime leases own all state; holder index only routes a melee event to a single seal. */
@@ -35,6 +43,103 @@ public final class ClericRoutes implements Listener {
         s.register("PRAYER_SEAL", routes::seal);
         s.register("ABSOLUTION", ClericRoutes::absolve);
         s.register("DAWN_PRAYER", ClericRoutes::dawn);
+        s.register("SEED_DROP", ClericRoutes::seed);
+    }
+
+    private static final String ROOT = "racines", SEED = "seed_drop";
+    private static final class Roots {
+        final Location origin;
+        final Set<UUID> original = new HashSet<>();
+        final Map<Mob, Set<PotionEffectType>> owned = new HashMap<>();
+        boolean seeded;
+
+        Roots(Location origin) { this.origin = origin; }
+
+        void bind(Mob mob, PotionEffectType type, int duration, int strength, boolean particles) {
+            if (!mob.hasPotionEffect(type) && mob.addPotionEffect(new PotionEffect(type, duration, strength, false, particles, particles))) {
+                owned.computeIfAbsent(mob, ignored -> new HashSet<>()).add(type);
+            }
+        }
+
+        void release(Mob mob) {
+            var effects = owned.remove(mob);
+            if (effects != null && mob.isValid()) effects.forEach(mob::removePotionEffect);
+        }
+    }
+
+    // Never dispel another caster's replacement on an early break, even at the same amplifier.
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void replaced(EntityPotionEffectEvent e) {
+        if (!(e.getEntity() instanceof Mob mob) || e.getOldEffect() == null
+                || e.getModifiedType() != PotionEffectType.SLOWNESS && e.getModifiedType() != PotionEffectType.JUMP_BOOST
+                || e.getAction() == EntityPotionEffectEvent.Action.CHANGED && !e.isOverride()) return;
+        for (Player p : mob.getWorld().getPlayers()) {
+            var mark = plugin.runtime().mark(p, ROOT, Roots.class);
+            if (mark == null) continue;
+            var effects = mark.value.owned.get(mob);
+            if (effects != null) effects.remove(e.getModifiedType());
+        }
+    }
+
+    static void roots(SkillContext c, List<Mob> targets, int duration, double dps, double radius) {
+        var r = c.plugin().runtime();
+        Player p = c.player();
+        Roots roots = new Roots(p.getLocation());
+        var mark = r.mark(p, ROOT, p, ROOT, duration + 1, roots, () -> {
+            r.remove(p, ROOT + ":ticks");
+            List.copyOf(roots.owned.keySet()).forEach(roots::release);
+        });
+        for (Mob m : targets) {
+            roots.original.add(m.getUniqueId());
+            if (!r.ordinary(p, m)) continue;
+            roots.bind(m, PotionEffectType.SLOWNESS, duration, 9, true);
+            roots.bind(m, PotionEffectType.JUMP_BOOST, duration, 128, false);
+        }
+        r.window(p, ROOT + ":ticks", duration, owner -> {
+            long elapsed = r.now() - mark.start;
+            if (elapsed % 10 != 1) return true;
+            for (Mob m : targets) {
+                if (r.mark(owner, ROOT, Roots.class) != mark) return false;
+                if (!r.enemy(owner, m) || !r.visible(roots.origin.clone().add(0, .2, 0), m.getEyeLocation(), radius + 3)) {
+                    roots.release(m);
+                    continue;
+                }
+                Fx.dust(m.getLocation().add(0, .4, 0), Color.GREEN, 1.4f, 10, .4);
+                if (ClericMath.damageTick(elapsed, duration)) c.combat().damage(owner, m, dps, DamageKind.MAGIC);
+            }
+            return true;
+        }, () -> finish(c.plugin(), p, mark));
+    }
+
+    private static boolean seed(SkillContext c) {
+        var roots = c.plugin().runtime().mark(c.player(), ROOT, Roots.class);
+        if (roots == null || roots.value.seeded) return false;
+        roots.value.seeded = true;
+        c.sound("block.grass.place", 1, 1.3f);
+        return true;
+    }
+
+    private static boolean finish(CykClasses plugin, Player p, SkillRuntime.Mark<Roots> mark) {
+        var r = plugin.runtime();
+        if (!r.consume(p, ROOT, mark, () -> true)) return false;
+        if (mark.value.seeded && r.sameRoom(p.getLocation(), mark.value.origin)) {
+            Location at = mark.value.origin;
+            var seed = r.mark(p, SEED, p, SEED, 120, at, () -> r.remove(p, SEED + ":ticks"));
+            r.window(p, SEED + ":ticks", 120, owner -> {
+                if (r.mark(owner, SEED, Location.class) != seed) return false;
+                if (r.now() % 5 == 0) Fx.dustCircle(at.clone().add(0, .15, 0), .8, Color.GREEN, 10);
+                var ally = at.getNearbyLivingEntities(1).stream().filter(Player.class::isInstance).map(Player.class::cast)
+                        .filter(q -> r.ally(owner, q) && deficit(q) > 0 && q.getLocation().distanceSquared(at) <= 1
+                                && r.visible(at.clone().add(0, .2, 0), q.getEyeLocation(), 3))
+                        .min(Comparator.comparingDouble(q -> q.getLocation().distanceSquared(at)));
+                if (ally.isEmpty()) return true;
+                return !r.consume(owner, SEED, seed, () -> {
+                    plugin.combat().heal(owner, ally.get(), 5);
+                    return true;
+                });
+            }, null);
+        }
+        return true;
     }
 
     private static boolean dawn(SkillContext c) {

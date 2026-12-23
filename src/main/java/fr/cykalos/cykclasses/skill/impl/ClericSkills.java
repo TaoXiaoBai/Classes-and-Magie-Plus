@@ -137,26 +137,13 @@ public final class ClericSkills {
         double radius = c.d("radius", 6);
         int duration = (int) (c.d("duration", 4) * 20);
         double dps = c.d("damage-per-second", 1.5);
-        List<LivingEntity> targets = c.combat().enemiesAround(p, p.getLocation(), radius);
+        var targets = c.plugin().runtime().nearby(p, p.getLocation(), radius);
         if (targets.isEmpty()) {
             c.noTarget();
             return false;
         }
-        for (LivingEntity e : targets) {
-            e.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, duration, 9, false, true, true));
-            e.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, duration, 128, false, false, false));
-        }
+        ClericRoutes.roots(c, targets, duration, dps, radius);
         c.sound("block.grass.break", 1f, 0.5f);
-        c.repeat(0, 10, duration / 10, t -> {
-            for (LivingEntity e : targets) {
-                if (e.isValid()) {
-                    Fx.dust(e.getLocation().add(0, 0.4, 0), Color.fromRGB(70, 120, 30), 1.4f, 10, 0.4);
-                    if (t % 2 == 0) {
-                        c.combat().damage(p, e, dps, DamageKind.MAGIC);
-                    }
-                }
-            }
-        });
         return true;
     }
 
