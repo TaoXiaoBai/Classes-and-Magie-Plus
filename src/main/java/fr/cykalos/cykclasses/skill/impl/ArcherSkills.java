@@ -17,7 +17,7 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 
-import java.util.concurrent.ThreadLocalRandom;
+
 
 /**
  * Archer, Hunter, Ranger.
@@ -38,7 +38,7 @@ public final class ArcherSkills {
         s.register("TETHER_ARROW", ArcherSkills::tetherArrow);
         s.register("HUNTERS_MARK", ArcherSkills::huntersMark);
         s.register("BEAR_TRAP", ArcherRoutes::trap);
-        s.register("ARROW_RAIN", ArcherSkills::arrowRain);
+        s.register("ARROW_RAIN", ArcherRoutes::rain);
         s.register("EXPLOSIVE_ARROW", ArcherSkills::explosiveArrow);
     }
 
@@ -167,29 +167,6 @@ public final class ArcherSkills {
         target.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, (int) (duration * 20), 0, false, false, false));
         Fx.dustLine(p.getEyeLocation(), target.getEyeLocation(), Color.fromRGB(220, 30, 30), 0.5);
         c.sound("entity.experience_orb.pickup", 1f, 0.5f);
-        return true;
-    }
-
-    private static boolean arrowRain(SkillContext c) {
-        Player p = c.player();
-        Location center = c.combat().targetLocation(p, c.d("range", 30));
-        double area = c.d("area", 4);
-        int waves = c.i("waves", 5);
-        int perWave = c.i("arrows-per-wave", 6);
-        double damage = c.d("damage", 3);
-        ThreadLocalRandom r = ThreadLocalRandom.current();
-        Fx.dustCircle(center.clone().add(0, 0.2, 0), area, Color.fromRGB(200, 200, 200), 40);
-        c.repeat(5, 8, waves, wave -> {
-            for (int i = 0; i < perWave; i++) {
-                Location from = center.clone().add(r.nextDouble(-area, area), 12, r.nextDouble(-area, area));
-                Arrow arrow = center.getWorld().spawnArrow(from, new Vector(0, -1, 0), 2.5f, 0f);
-                arrow.setShooter(p);
-                arrow.setDamage(damage / 2.5);
-                arrow.setPickupStatus(AbstractArrow.PickupStatus.DISALLOWED);
-                c.later(60, arrow::remove);
-            }
-            c.sound(center, "entity.arrow.shoot", 1f, 0.6f);
-        });
         return true;
     }
 

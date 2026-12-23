@@ -43,6 +43,108 @@ public final class ArcherRoutes implements Listener {
         s.register("MOVE_TRAP", ArcherRoutes::moveTrap);
         s.register("TRAIL_SNARE", ArcherRoutes::trail);
         s.register("REEL_NET", ArcherRoutes::net);
+        s.register("WIND_SHIFT", ArcherRoutes::shift);
+        plugin.getServer().getScheduler().runTask(plugin, () ->
+                plugin.getServer().getPluginManager().registerEvents(new ArcherRoutes(plugin), plugin));
+    }
+
+    private static final class Rain {
+        final ArcherMath.Waves waves;
+        Location center, booked;
+        Rain(Location center, boolean hold) {
+            this.center = center;
+            waves = new ArcherMath.Waves(hold);
+        }
+    }
+
+    private static boolean clearColumn(SkillRuntime r, Player p, Location center) {
+        return r.visible(p.getEyeLocation(), center, 30.1)
+                && r.visible(center, center.clone().add(0, 12, 0), 12.001);
+    }
+
+    private static boolean shift(SkillContext c) {
+        Player p = c.player();
+        var r = c.plugin().runtime();
+        Location dest = ground(c, 30);
+        if (dest == null || !clearColumn(r, p, dest) || r.active(p, HOLD) || r.active(p, SHIFT)) return false;
+        var current = r.mark(p, RAIN, Rain.class);
+        if (current == null) r.put(p, SHIFT, dest, ticks(3), null);
+        else {
+            Rain rain = current.value;
+            if (!canShift(r, rain.center, dest) || !rain.waves.shift()) return false;
+            rain.center = dest;
+        }
+        Fx.dustCircle(dest, .8, Color.AQUA, 12);
+        return true;
+    }
+
+    private static boolean canShift(SkillRuntime r, Location start, Location dest) {
+        return r.visible(start, dest, 6) && start.distanceSquared(dest) > .01;
+    }
+
+    static boolean rain(SkillContext c) {
+        Player p = c.player();
+        var r = c.plugin().runtime();
+        Location center = ground(c, c.d("range", 30));
+        if (center == null || !clearColumn(r, p, center)) return false;
+        Rain rain = new Rain(center, false);
+        rain.booked = r.point(p, SHIFT);
+        if (rain.booked != null) {
+            if (!canShift(r, center, rain.booked) || !clearColumn(r, p, rain.booked) || !rain.waves.shift()) return false;
+            r.remove(p, SHIFT);
+        }
+        var lease = r.mark(p, RAIN, p, RAIN, 100, rain, () -> r.cancelPhase(p, HOLD));
+        double area = c.d("area", 4), base = ArcherMath.arrowBase(c.d("damage", 3));
+        Fx.dustCircle(center, area, Color.GRAY, 40);
+        r.window(p, RAIN + ":waves", 100, owner -> {
+            if (r.mark(p, RAIN, Rain.class) != lease) return false;
+            int age = (int) (r.now() - lease.start);
+            int wave = rain.waves.take(age);
+            if (wave == 2 && rain.booked != null) {
+                if (!canShift(r, rain.center, rain.booked)) { r.remove(p, RAIN); return false; }
+                rain.center = rain.booked;
+            }
+            if (!clearColumn(r, owner, rain.center)) { r.remove(p, RAIN); return false; }
+            if (wave >= 0) {
+                for (int i = 0; i < 6 && r.mark(p, RAIN, Rain.class) == lease; i++) {
+                    Location at = landing(rain, wave, i, area);
+                    if (r.visible(rain.center, at, 6) && clearColumn(r, owner, at)) shoot(r, owner, at, base);
+                }
+                c.sound(rain.center, "entity.arrow.shoot", 1, .6f);
+            }
+            if (rain.waves.remaining() > 0) return true;
+            r.remove(p, RAIN);
+            return false;
+        }, null);
+        return true;
+    }
+
+    private static Location landing(Rain rain, int wave, int slot, double area) {
+        var random = ThreadLocalRandom.current();
+        double angle = random.nextDouble(Math.PI * 2), radius = Math.sqrt(random.nextDouble()) * area;
+        return rain.center.clone().add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
+    }
+
+    private static final String TAG = "cam_route_rain";
+    private static void shoot(SkillRuntime r, Player p, Location at, double base) {
+        Arrow arrow = at.getWorld().spawnArrow(at.clone().add(0, 12, 0), new Vector(0, -1, 0), 2.5f, 0f);
+        arrow.setShooter(p);
+        arrow.setDamage(base);
+        arrow.setPickupStatus(AbstractArrow.PickupStatus.DISALLOWED);
+        arrow.setPersistent(false);
+        arrow.addScoreboardTag(TAG);
+        r.put(p, TAG + arrow.getUniqueId(), at, 60, arrow::remove);
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void rainHit(EntityDamageByEntityEvent event) {
+        if (!(event.getDamager() instanceof Arrow arrow) || !arrow.getScoreboardTags().contains(TAG)) return;
+        var r = plugin.runtime();
+        if (!(arrow.getShooter() instanceof Player owner) || !r.active(owner, TAG + arrow.getUniqueId())
+                || !r.enemy(owner, event.getEntity()) || !r.visible(owner.getEyeLocation(), event.getEntity().getLocation().add(0, .25, 0), 35)) {
+            event.setCancelled(true);
+            arrow.remove();
+        }
     }
 
     private static Location ground(SkillContext c, double range) {
