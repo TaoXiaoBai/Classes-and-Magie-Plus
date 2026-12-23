@@ -275,6 +275,18 @@ public final class SkillRuntime implements Listener, AutoCloseable {
         return true;
     }
 
+    /** Reserve before nested damage events, release if no protection was delivered. */
+    public boolean claimProtection(Player p, java.util.function.BooleanSupplier apply) {
+        if (!claimProtection(p)) return false;
+        boolean delivered = false;
+        try {
+            delivered = apply.getAsBoolean();
+            return delivered;
+        } finally {
+            if (!delivered) protectedUntil.remove(p.getUniqueId(), tick + 160);
+        }
+    }
+
     private long end(int ticks) {
         if (ticks < 1) throw new IllegalArgumentException("duration must be positive");
         return tick + ticks;
