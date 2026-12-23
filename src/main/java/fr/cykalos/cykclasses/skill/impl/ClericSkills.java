@@ -46,10 +46,17 @@ public final class ClericSkills {
         if (target == null) {
             target = p;
         }
+        var runtime = c.plugin().runtime();
+        boolean dawn = runtime.active(p, "dawn_prayer");
+        if (dawn) {
+            if (!runtime.ally(p, target) || !runtime.visible(p.getEyeLocation(), target.getEyeLocation(), c.d("range", 15) + 1)) return false;
+            runtime.remove(p, "dawn_prayer");
+        }
         double before = target.getHealth();
         double budget = c.d("amount", 8) * c.combat().multiplier(p, DamageKind.MAGIC);
         c.combat().healExact(p, target, budget);
-        MidSkills.distribute(c, target, budget - (target.getHealth() - before));
+        if (dawn) ClericRoutes.relay(c, target, ClericMath.relay(budget, before, target.getHealth()));
+        else MidSkills.distribute(c, target, budget - (target.getHealth() - before));
         Fx.particle(target.getLocation().add(0, 1, 0), Particle.HEART, 6, 0.4, 0);
         Fx.dust(target.getLocation().add(0, 1, 0), Color.fromRGB(255, 255, 180), 1.2f, 20, 0.5);
         if (!target.equals(p)) {

@@ -6,6 +6,7 @@ import fr.cykalos.cykclasses.skill.SkillService;
 import fr.cykalos.cykclasses.skill.runtime.SkillRuntime;
 import fr.cykalos.cykclasses.util.Fx;
 import org.bukkit.Color;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -15,6 +16,7 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.potion.PotionEffectType;
 
 import java.util.HashMap;
+import java.util.Comparator;
 import java.util.Map;
 import java.util.UUID;
 
@@ -32,6 +34,39 @@ public final class ClericRoutes implements Listener {
                 plugin.getServer().getPluginManager().registerEvents(routes, plugin));
         s.register("PRAYER_SEAL", routes::seal);
         s.register("ABSOLUTION", ClericRoutes::absolve);
+        s.register("DAWN_PRAYER", ClericRoutes::dawn);
+    }
+
+    private static boolean dawn(SkillContext c) {
+        var r = c.plugin().runtime();
+        if (r.active(c.player(), "overflow")) return false;
+        r.window(c.player(), "dawn_prayer", 100, null, null);
+        c.sound("block.beacon.power_select", 1, 1.6f);
+        return true;
+    }
+
+    private static double deficit(Player q) {
+        var max = q.getAttribute(Attribute.MAX_HEALTH);
+        return max == null ? 0 : ClericMath.deficit(q.getHealth(), max.getValue());
+    }
+
+    static void relay(SkillContext c, Player first, double left) {
+        Player p = c.player();
+        var r = c.plugin().runtime();
+        var recipients = first.getLocation().getNearbyLivingEntities(6).stream()
+                .filter(Player.class::isInstance).map(Player.class::cast)
+                .filter(q -> !q.equals(first) && r.ally(p, q) && deficit(q) > 0
+                        && q.getLocation().distanceSquared(first.getLocation()) <= 36
+                        && r.visible(first.getEyeLocation(), q.getEyeLocation(), 7))
+                .sorted(Comparator.comparingDouble(ClericRoutes::deficit).reversed().thenComparing(Player::getUniqueId))
+                .limit(2).toList();
+        for (Player q : recipients) {
+            if (left <= 0) break;
+            double before = q.getHealth();
+            c.combat().healExact(p, q, left);
+            left = ClericMath.remaining(left, before, q.getHealth());
+            Fx.dustLine(first.getEyeLocation(), q.getEyeLocation(), Color.YELLOW, .3);
+        }
     }
 
     private static boolean absolve(SkillContext c) {
