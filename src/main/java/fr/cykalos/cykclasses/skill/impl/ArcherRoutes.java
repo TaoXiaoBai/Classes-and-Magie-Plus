@@ -44,6 +44,7 @@ public final class ArcherRoutes implements Listener {
         s.register("TRAIL_SNARE", ArcherRoutes::trail);
         s.register("REEL_NET", ArcherRoutes::net);
         s.register("WIND_SHIFT", ArcherRoutes::shift);
+        s.register("HOLD_VOLLEY", ArcherRoutes::hold);
         plugin.getServer().getScheduler().runTask(plugin, () ->
                 plugin.getServer().getPluginManager().registerEvents(new ArcherRoutes(plugin), plugin));
     }
@@ -82,24 +83,43 @@ public final class ArcherRoutes implements Listener {
         return r.visible(start, dest, 6) && start.distanceSquared(dest) > .01;
     }
 
+    private static boolean hold(SkillContext c) {
+        var r = c.plugin().runtime();
+        Player p = c.player();
+        if (r.active(p, SHIFT) || r.active(p, HOLD) || r.active(p, RAIN)) return false;
+        r.put(p, HOLD, p.getLocation(), ticks(10), null);
+        return true;
+    }
+
     static boolean rain(SkillContext c) {
         Player p = c.player();
         var r = c.plugin().runtime();
         Location center = ground(c, c.d("range", 30));
         if (center == null || !clearColumn(r, p, center)) return false;
-        Rain rain = new Rain(center, false);
+        boolean hold = r.active(p, HOLD);
+        Rain rain = new Rain(center, hold);
         rain.booked = r.point(p, SHIFT);
         if (rain.booked != null) {
             if (!canShift(r, center, rain.booked) || !clearColumn(r, p, rain.booked) || !rain.waves.shift()) return false;
             r.remove(p, SHIFT);
         }
+        r.remove(p, HOLD);
         var lease = r.mark(p, RAIN, p, RAIN, 100, rain, () -> r.cancelPhase(p, HOLD));
         double area = c.d("area", 4), base = ArcherMath.arrowBase(c.d("damage", 3));
         Fx.dustCircle(center, area, Color.GRAY, 40);
         r.window(p, RAIN + ":waves", 100, owner -> {
             if (r.mark(p, RAIN, Rain.class) != lease) return false;
             int age = (int) (r.now() - lease.start);
+            if (hold && age == ArcherMath.HOLD_AT) {
+                c.sound("item.crossbow.loading_end", .8f, 1);
+                r.phase(p, HOLD, ticks(3), user -> r.mark(user, RAIN, Rain.class) == lease
+                        && clearColumn(r, user, rain.center) && rain.waves.release((int) (r.now() - lease.start)));
+            }
             int wave = rain.waves.take(age);
+            if (hold && age >= ArcherMath.HOLD_END && rain.waves.remaining() == 12) {
+                r.remove(p, RAIN);
+                return false;
+            }
             if (wave == 2 && rain.booked != null) {
                 if (!canShift(r, rain.center, rain.booked)) { r.remove(p, RAIN); return false; }
                 rain.center = rain.booked;
