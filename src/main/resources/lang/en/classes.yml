@@ -219,6 +219,40 @@ classes:
             cooldown: 12
             unlock-level: 25
             params: {multiplier: 2.5, window: 6}
+          vendetta:
+            type: VENDETTA
+            legacy: false
+            ui: {role: 位移}
+            name: "<gold>追讨"
+            icon: IRON_BOOTS
+            description: ["<gray>被普通怪打中后，3 秒内可向它追赶。", "<gray>最多追 5 格，遇墙停下。"]
+            mana: 14
+            cooldown: 15
+            unlock-level: 30
+            cooldown-group: movement
+            group-cooldown: 3
+          war_draught:
+            type: WAR_DRAUGHT
+            legacy: false
+            ui: {role: 生存}
+            name: "<gold>饮战"
+            icon: HONEY_BOTTLE
+            description: ["<gray>血怒中用下一次吸血的机会，", "<gray>取回开战时花掉的 3 点生命。"]
+            mana: 14
+            cooldown: 24
+            unlock-level: 35
+            requires-equipped: [rage_sanguinaire]
+          break_siege:
+            type: BREAK_SIEGE
+            legacy: false
+            ui: {role: 输出}
+            name: "<gold>破围"
+            icon: NETHERITE_AXE
+            description: ["<gray>结束血怒，横扫 3 格内的敌人。", "<gray>基础伤害 5 点，血怒每剩 2 秒加 1 点，最多 9 点。"]
+            mana: 22
+            cooldown: 22
+            unlock-level: 40
+            requires-equipped: [rage_sanguinaire]
       paladin:
         name: "<gold><bold>Paladin"
         icon: GOLDEN_SWORD
@@ -272,7 +306,36 @@ classes:
             cooldown: 10
             unlock-level: 25
             params: {damage: 9, range: 20, undead-multiplier: 1.5}
-
+          intercede:
+            type: INTERCEDE
+            legacy: false
+            ui: {role: 辅助}
+            name: "<gold>代受"
+            icon: SHIELD
+            description: ["<gray>6 秒内替 6 格内队友分担下一次普通攻击。", "<gray>按实际失血分担三成，最多 5 点，不能救致命伤。"]
+            mana: 20
+            cooldown: 24
+            unlock-level: 30
+          escort_link:
+            type: ESCORT_LINK
+            legacy: false
+            ui: {role: 辅助}
+            name: "<gold>护送"
+            icon: LEAD
+            description: ["<gray>与 8 格内队友相连 5 秒。", "<gray>首只穿线的普通怪转追你 2 秒。", "<gray>相隔超过 10 格就断开。"]
+            mana: 14
+            cooldown: 20
+            unlock-level: 35
+          keep_oath:
+            type: KEEP_OATH
+            legacy: false
+            ui: {role: 生存}
+            name: "<gold>守誓"
+            icon: GOLDEN_CHESTPLATE
+            description: ["<gray>与 8 格内队友立誓 6 秒。普通攻击打到半血以下，", "<gray>另一人转来最多 6 点余盾。独行可先存 4 点余盾，", "<gray>挨打后取回，不能挡住致命伤。"]
+            mana: 30
+            cooldown: 36
+            unlock-level: 40
   # ═══════════════════════════════ MAGE ═══════════════════════════════
   mage:
     name: "<light_purple><bold>Mage"
@@ -434,6 +497,28 @@ classes:
             cooldown: 25
             unlock-level: 35
             params: {radius: 3.5, damage-per-second: 2, duration: 8}
+          draw_flame:
+            type: DRAW_FLAME
+            legacy: false
+            ui: {role: 控制}
+            name: "<gold>引焰"
+            icon: BLAZE_POWDER
+            description: ["<gray>瞄准 12 格内被自己火球点燃的敌人。", "<gray>抽去余火，把它 2 格内至多两只普通怪推开 2 格。"]
+            mana: 16
+            cooldown: 15
+            unlock-level: 25
+            requires-equipped: [boule_de_feu]
+          ember_trail:
+            type: EMBER_TRAIL
+            legacy: false
+            ui: {role: 输出}
+            name: "<gold>踏炭"
+            icon: MAGMA_BLOCK
+            description: ["<gray>结束灼热光环，把刚走过的最多 6 格化为火径。", "<gray>火径持续 5 秒，每敌初入受 7 点基础伤害，", "<gray>留足 2 秒再受 3 点。"]
+            mana: 28
+            cooldown: 26
+            unlock-level: 40
+            requires-equipped: [aura_ardente]
       cryomancien:
         name: "<aqua><bold>Cryomancer"
         icon: BLUE_ICE
@@ -476,7 +561,38 @@ classes:
             cooldown: 3
             unlock-level: 25
             params: {damage: 7, slowed-multiplier: 1.8, speed: 2.2, range: 30}
-
+          thin_ice:
+            type: THIN_ICE
+            legacy: false
+            ui: {role: 控制}
+            name: "<gold>薄冰"
+            icon: ICE
+            description: ["<gray>瞄准 12 格内地面，铺一条 5 格冰线。", "<gray>持续 5 秒，普通怪首次越线滑回 2 格。"]
+            mana: 26
+            cooldown: 20
+            unlock-level: 30
+          frost_seal:
+            type: FROST_SEAL
+            legacy: false
+            ui: {role: 生存}
+            name: "<gold>封霜"
+            icon: PACKED_ICE
+            description: ["<gray>将自己的冰线换成冰幕，沿用余下时间，最多 3 秒。", "<gray>拦下一支普通怪的箭后碎裂，不再滑退敌人。"]
+            mana: 18
+            cooldown: 20
+            unlock-level: 35
+            requires-equipped: [thin_ice]
+          shatter_frost:
+            type: SHATTER_FROST
+            legacy: false
+            ui: {role: 输出}
+            name: "<gold>碎霜"
+            icon: AMETHYST_SHARD
+            description: ["<gray>瞄准 12 格内被自己减速的敌人，移走减速。", "<gray>它 4 格内另两敌各受 7 点基础伤害，减速 2 秒。"]
+            mana: 32
+            cooldown: 20
+            unlock-level: 40
+            requires-equipped: [nova_de_givre]
   # ═══════════════════════════════ ARCHER ═══════════════════════════════
   archer:
     name: "<green><bold>Archer"
@@ -626,6 +742,39 @@ classes:
             cooldown: 18
             unlock-level: 25
             params: {lifetime: 30, radius: 1.5, root-seconds: 3, damage: 6}
+          move_trap:
+            type: MOVE_TRAP
+            legacy: false
+            ui: {role: 辅助}
+            name: "<gold>牵猎"
+            icon: TRIPWIRE_HOOK
+            description: ["<gray>把尚未触发的捕兽夹搬到 10 格内可见处。", "<gray>不延长夹子寿命。"]
+            mana: 15
+            cooldown: 16
+            unlock-level: 30
+            requires-equipped: [piege_a_loup]
+          trail_snare:
+            type: TRAIL_SNARE
+            legacy: false
+            ui: {role: 控制}
+            name: "<gold>循迹"
+            icon: STRING
+            description: ["<gray>连起捕兽夹与夹子 6 格内自己的猎印目标。", "<gray>4 秒内首只穿线的普通怪触发夹子，不能接收网。"]
+            mana: 16
+            cooldown: 20
+            unlock-level: 35
+            requires-equipped: [piege_a_loup, marque_du_chasseur]
+          reel_net:
+            type: REEL_NET
+            legacy: false
+            ui: {role: 输出}
+            name: "<gold>收网"
+            icon: COBWEB
+            description: ["<gray>自己的猎物踩夹后 4 秒内，收掉猎印。", "<gray>追加 9 点基础伤害，把旁边两只普通怪拉向夹子 2 格。"]
+            mana: 24
+            cooldown: 24
+            unlock-level: 40
+            requires-equipped: [piege_a_loup, marque_du_chasseur]
       rodeur:
         name: "<yellow><bold>Ranger"
         icon: TIPPED_ARROW
@@ -665,7 +814,39 @@ classes:
             cooldown: 15
             unlock-level: 25
             params: {damage: 6, power: 2.5, speed: 3}
-
+          wind_shift:
+            type: WIND_SHIFT
+            legacy: false
+            ui: {role: 辅助}
+            name: "<gold>迎风"
+            icon: FEATHER
+            description: ["<gray>将剩下的箭雨移到 6 格内另一处可见地面。", "<gray>也可提前 3 秒选好第三波落点。与藏锋只选其一。"]
+            mana: 18
+            cooldown: 20
+            unlock-level: 30
+            requires-equipped: [pluie_de_fleches]
+          hold_volley:
+            type: HOLD_VOLLEY
+            legacy: false
+            ui: {role: 辅助}
+            name: "<gold>藏锋"
+            icon: BOW
+            description: ["<gray>10 秒内施放箭雨，暂扣最后两波。", "<gray>扣下后 3 秒内再按才放箭。不能同时用迎风。"]
+            mana: 12
+            cooldown: 18
+            unlock-level: 35
+            requires-equipped: [pluie_de_fleches]
+          pinning_line:
+            type: PINNING_LINE
+            legacy: false
+            ui: {role: 控制}
+            name: "<gold>压线"
+            icon: ARROW
+            description: ["<gray>10 秒内将下一场箭雨排成两条 6 格箭线。", "<gray>五波交替落下，普通怪首次越线停步 0.8 秒。"]
+            mana: 28
+            cooldown: 23
+            unlock-level: 40
+            requires-equipped: [pluie_de_fleches]
   # ═══════════════════════════════ ASSASSIN ═══════════════════════════════
   assassin:
     name: "<dark_gray><bold>Assassin"
@@ -815,6 +996,41 @@ classes:
             cooldown: 12
             unlock-level: 25
             params: {range: 4, damage: 5, missing-health-multiplier: 3}
+          borrow_shadow:
+            type: BORROW_SHADOW
+            legacy: false
+            ui: {role: 位移}
+            name: "<gold>借影"
+            icon: BLACK_CANDLE
+            description: ["<gray>用掉留影，沿面朝方向落在留影 3 格内的暗处。", "<gray>原地和留影处都要能通行。"]
+            mana: 18
+            cooldown: 20
+            unlock-level: 30
+            requires-equipped: [afterimage]
+            cooldown-group: movement
+            group-cooldown: 3
+          snuff_light:
+            type: SNUFF_LIGHT
+            legacy: false
+            ui: {role: 控制}
+            name: "<gold>灭灯"
+            icon: SOUL_LANTERN
+            description: ["<gray>标记影幕内一只普通怪 5 秒。", "<gray>它再盯上队友时会转向影幕中心 1 秒。", "<gray>提前攻击它会破印。"]
+            mana: 15
+            cooldown: 18
+            unlock-level: 35
+            requires-equipped: [voile_d_ombre]
+          rear_guard:
+            type: REAR_GUARD
+            legacy: false
+            ui: {role: 辅助}
+            name: "<gold>断后"
+            icon: ARMOR_STAND
+            description: ["<gray>解除隐没，留下 3 秒替身。", "<gray>引开 5 格内至多三只普通怪，", "<gray>替身破灭时反击最后的攻击者，基础伤害 6 点。"]
+            mana: 24
+            cooldown: 26
+            unlock-level: 40
+            requires-equipped: [disparition]
       duelliste:
         name: "<white><bold>Duelist"
         icon: GOLDEN_SWORD
@@ -861,7 +1077,40 @@ classes:
             cooldown: 7
             unlock-level: 25
             params: {power: 1.3, damage: 7}
-
+          disarm_turn:
+            type: DISARM_TURN
+            legacy: false
+            ui: {role: 控制}
+            name: "<gold>挑剑"
+            icon: IRON_SWORD
+            description: ["<gray>普通近战怪面朝你走进 3 格内，", "<gray>在 0.6 秒内使它转身，1 秒内不能再选目标。"]
+            mana: 16
+            cooldown: 15
+            unlock-level: 30
+          slip_past:
+            type: SLIP_PAST
+            legacy: false
+            ui: {role: 位移}
+            name: "<gold>错身"
+            icon: LEATHER_BOOTS
+            description: ["<gray>主动放弃格挡，移至近处追兵身旁 2 格。", "<gray>不能反击，也不能接回锋。"]
+            mana: 12
+            cooldown: 12
+            unlock-level: 35
+            requires-equipped: [parade]
+            cooldown-group: movement
+            group-cooldown: 3
+          riposte_path:
+            type: RIPOSTE_PATH
+            legacy: false
+            ui: {role: 输出}
+            name: "<gold>回锋"
+            icon: DIAMOND_SWORD
+            description: ["<gray>格挡成功后 3 秒内先突刺，再循原路斩回。", "<gray>最多命中三敌，各受一次 7 点基础伤害。"]
+            mana: 22
+            cooldown: 18
+            unlock-level: 40
+            requires-equipped: [parade, fente]
   # ═══════════════════════════════ CLERIC ═══════════════════════════════
   clerc:
     name: "<yellow><bold>Cleric"
@@ -1004,6 +1253,38 @@ classes:
             cooldown: 12
             unlock-level: 25
             params: {radius: 6, damage: 5, undead-multiplier: 2.5}
+          prayer_seal:
+            type: PRAYER_SEAL
+            legacy: false
+            ui: {role: 辅助}
+            name: "<gold>祷印"
+            icon: GOLD_NUGGET
+            description: ["<gray>为自己或 10 格内队友挂印 8 秒。", "<gray>下次近战命中时获得 4 点基础治疗。"]
+            mana: 24
+            cooldown: 24
+            unlock-level: 30
+          absolution:
+            type: ABSOLUTION
+            legacy: false
+            ui: {role: 辅助}
+            name: "<gold>赦令"
+            icon: MILK_BUCKET
+            description: ["<gray>用掉自己祷印的回血机会，替持印者灭火或解毒。", "<gray>两者都没有就保留祷印。"]
+            mana: 16
+            cooldown: 18
+            unlock-level: 35
+            requires-equipped: [prayer_seal]
+          dawn_prayer:
+            type: DAWN_PRAYER
+            legacy: false
+            ui: {role: 辅助}
+            name: "<gold>晨祷"
+            icon: SUNFLOWER
+            description: ["<gray>5 秒内的下次治愈先救原目标，", "<gray>余量再救 6 格内最多两人，优先缺血比例高的人。", "<gray>总量为原来的 1.5 倍，不能与余光同用。"]
+            mana: 35
+            cooldown: 36
+            unlock-level: 40
+            requires-equipped: [soin]
       druide:
         name: "<dark_green><bold>Druid"
         icon: OAK_SAPLING
@@ -1048,3 +1329,36 @@ classes:
             cooldown: 50
             unlock-level: 25
             params: {duration: 15, bonus-health: 8, strength-level: 1, resistance-level: 1}
+          seed_drop:
+            type: SEED_DROP
+            legacy: false
+            ui: {role: 辅助}
+            name: "<gold>结籽"
+            icon: WHEAT_SEEDS
+            description: ["<gray>在缠根期间施放，根须散去后留种 6 秒。", "<gray>首位踏入的同伴获得 5 点基础治疗。"]
+            mana: 20
+            cooldown: 20
+            unlock-level: 30
+            requires-equipped: [racines]
+          sprout_step:
+            type: SPROUT_STEP
+            legacy: false
+            ui: {role: 控制}
+            name: "<gold>抽芽"
+            icon: OAK_SAPLING
+            description: ["<gray>消耗种子，将 3 格内至多两只普通怪", "<gray>拉向种子 2 格，不再回血。"]
+            mana: 14
+            cooldown: 16
+            unlock-level: 35
+            requires-equipped: [seed_drop]
+          branch_wall:
+            type: BRANCH_WALL
+            legacy: false
+            ui: {role: 控制}
+            name: "<gold>换枝"
+            icon: SWEET_BERRIES
+            description: ["<gray>提前结束缠根和持续伤害，铺成 5 格荆棘篱。", "<gray>持续 4 秒，最多拦住两名新追兵，各停 1.5 秒。"]
+            mana: 24
+            cooldown: 24
+            unlock-level: 40
+            requires-equipped: [racines]
