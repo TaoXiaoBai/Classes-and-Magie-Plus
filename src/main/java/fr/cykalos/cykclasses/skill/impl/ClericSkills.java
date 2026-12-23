@@ -135,7 +135,7 @@ public final class ClericSkills {
     private static boolean entanglingRoots(SkillContext c) {
         Player p = c.player();
         double radius = c.d("radius", 6);
-        int duration = (int) (c.d("duration", 4) * 20);
+        int duration = ClericMath.ticks(c.d("duration", 4));
         double dps = c.d("damage-per-second", 1.5);
         var targets = c.plugin().runtime().nearby(p, p.getLocation(), radius);
         if (targets.isEmpty()) {

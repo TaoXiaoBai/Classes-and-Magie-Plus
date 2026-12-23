@@ -63,12 +63,12 @@ public final class ClericRoutes implements Listener {
                 || !finish(c.plugin(), p, roots)) return false;
         LineCrossing line = new LineCrossing(a, b);
         Set<UUID> caught = new HashSet<>();
-        r.window(p, "branch_wall", 80, owner -> {
+        r.window(p, "branch_wall", ClericMath.ticks(4), owner -> {
             if (r.now() % 5 == 0) Fx.dustLine(a, b, Color.GREEN, .25);
             return line.sample(r, owner, m -> {
                 if (roots.value.original.contains(m.getUniqueId()) || caught.contains(m.getUniqueId())
                         || !r.ordinary(owner, m) || c.plugin().mythic() != null && c.plugin().mythic().info(m).isPresent()
-                        || !r.stop(owner, m, 30)) return false;
+                        || !r.stop(owner, m, ClericMath.ticks(1.5))) return false;
                 caught.add(m.getUniqueId());
                 return caught.size() == 2;
             });
@@ -176,9 +176,14 @@ public final class ClericRoutes implements Listener {
         if (!r.consume(p, ROOT, mark, () -> true)) return false;
         if (mark.value.seeded && r.sameRoom(p.getLocation(), mark.value.origin)) {
             Location at = mark.value.origin;
-            var seed = r.mark(p, SEED, p, SEED, 120, at, () -> r.remove(p, SEED + ":ticks"));
-            r.window(p, SEED + ":ticks", 120, owner -> {
+            int life = ClericMath.ticks(6);
+            var seed = r.mark(p, SEED, p, SEED, life, at, () -> r.remove(p, SEED + ":ticks"));
+            r.window(p, SEED + ":ticks", life, owner -> {
                 if (r.mark(owner, SEED, Location.class) != seed) return false;
+                if (!r.sameRoom(owner.getLocation(), at) || !at.getWorld().isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) {
+                    r.remove(owner, SEED);
+                    return false;
+                }
                 if (r.now() % 5 == 0) Fx.dustCircle(at.clone().add(0, .15, 0), .8, Color.GREEN, 10);
                 var ally = at.getNearbyLivingEntities(1).stream().filter(Player.class::isInstance).map(Player.class::cast)
                         .filter(q -> r.ally(owner, q) && deficit(q) > 0 && q.getLocation().distanceSquared(at) <= 1
@@ -197,7 +202,7 @@ public final class ClericRoutes implements Listener {
     private static boolean dawn(SkillContext c) {
         var r = c.plugin().runtime();
         if (r.active(c.player(), "overflow")) return false;
-        r.window(c.player(), "dawn_prayer", 100, null, null);
+        r.window(c.player(), "dawn_prayer", ClericMath.ticks(5), null, null);
         c.sound("block.beacon.power_select", 1, 1.6f);
         return true;
     }
@@ -255,7 +260,7 @@ public final class ClericRoutes implements Listener {
         Player q = aimed instanceof Player ally ? ally : p;
         UUID id = q.getUniqueId();
         if (!linked(r, p, q) || holders.containsKey(id) || r.active(p, SEAL)) return false;
-        r.mark(p, SEAL, q, SEAL, 160, q, () -> holders.remove(id, p));
+        r.mark(p, SEAL, q, SEAL, ClericMath.ticks(8), q, () -> holders.remove(id, p));
         holders.put(id, p);
         Fx.dust(q.getEyeLocation(), Color.YELLOW, 1, 10, .35);
         return true;
