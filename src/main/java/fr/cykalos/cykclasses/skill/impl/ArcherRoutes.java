@@ -21,6 +21,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
@@ -164,7 +165,7 @@ public final class ArcherRoutes implements Listener {
             }
             if (rain.line != null && age < rain.lineEnd && rain.stopped.size() < 3) {
                 if (!rain.line.sample(r, p, mob -> {
-                    if (rain.stopped.size() < 3 && r.ordinary(p, mob) && rain.stopped.add(mob.getUniqueId())) {
+                    if (rain.stopped.size() < 3 && controllable(c, mob) && rain.stopped.add(mob.getUniqueId())) {
                         r.stop(p, mob, ticks(.8));
                     }
                     return false;
@@ -268,10 +269,12 @@ public final class ArcherRoutes implements Listener {
                 r.mark(p, NET, mob, TRAP, ticks(4), new Catch(marked, trap.at.clone()), null);
             }
             if (r.ordinary(p, mob)) {
-                if (remote) r.stop(p, mob, Math.min(40, trap.root));
+                if (remote) {
+                    if (controllable(c, mob)) r.stop(p, mob, Math.min(40, trap.root));
+                }
                 else {
-                    mob.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, trap.root, 9, false, true, true));
-                    mob.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, trap.root, 128, false, false, false));
+                    effect(c, mob, new PotionEffect(PotionEffectType.SLOWNESS, trap.root, 9, false, true, true));
+                    effect(c, mob, new PotionEffect(PotionEffectType.JUMP_BOOST, trap.root, 128, false, false, false));
                 }
             }
             c.sound(trap.at, "block.anvil.land", .8f, 1.6f);
@@ -320,14 +323,54 @@ public final class ArcherRoutes implements Listener {
         });
     }
 
+    private static boolean controllable(SkillContext c, Mob mob) {
+        return c.plugin().runtime().ordinary(c.player(), mob)
+                && (c.plugin().mythic() == null || c.plugin().mythic().info(mob).isEmpty());
+    }
+
+    private static String effectKey(Mob mob, PotionEffectType type) {
+        return "archer:" + mob.getUniqueId() + ":" + type;
+    }
+
+    private static final class Ownership { boolean valid = true; }
+
+    private static void effect(SkillContext c, Mob mob, PotionEffect effect) {
+        var r = c.plugin().runtime();
+        var type = effect.getType();
+        if (mob.hasPotionEffect(type)) return; // Do not take ownership of another caster's potion.
+        if (!mob.addPotionEffect(effect) || !effect.equals(mob.getPotionEffect(type))) return;
+        Ownership own = new Ownership();
+        r.mark(c.player(), effectKey(mob, type), mob, c.def().id, effect.getDuration() + 1, own, () -> {
+            if (own.valid && mob.isValid() && mob.hasPotionEffect(type)) mob.removePotionEffect(type);
+        });
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void replaced(EntityPotionEffectEvent event) {
+        if (!(event.getEntity() instanceof Mob mob) || event.getOldEffect() == null) return;
+        if (event.getAction() == EntityPotionEffectEvent.Action.CHANGED && !event.isOverride()) return;
+        var type = event.getModifiedType();
+        if (type != PotionEffectType.GLOWING && type != PotionEffectType.SLOWNESS && type != PotionEffectType.JUMP_BOOST) return;
+        String key = effectKey(mob, type);
+        for (Player p : mob.getWorld().getPlayers()) {
+            var lease = plugin.runtime().mark(p, key, Ownership.class);
+            if (lease != null) lease.value.valid = false;
+        }
+    }
+
     private record Hunt(Mob target, CombatService.Mark mark) {}
     static void track(SkillContext c, LivingEntity target, double seconds) {
         Player p = c.player();
         var r = c.plugin().runtime();
-        if (!(target instanceof Mob mob) || !r.enemy(p, mob)) return;
+        var glow = new PotionEffect(PotionEffectType.GLOWING, ticks(seconds), 0, false, false, false);
+        if (!(target instanceof Mob mob) || !r.enemy(p, mob)) { target.addPotionEffect(glow); return; }
         var mark = c.combat().markOf(target);
-        if (mark != null) r.mark(p, MARK, mob, MARK, ticks(seconds), new Hunt(mob, mark),
-                () -> c.combat().unmark(mob, mark));
+        r.remove(p, MARK);
+        effect(c, mob, glow);
+        if (mark != null) r.mark(p, MARK, mob, MARK, ticks(seconds), new Hunt(mob, mark), () -> {
+            c.combat().unmark(mob, mark);
+            r.remove(p, effectKey(mob, PotionEffectType.GLOWING));
+        });
     }
 
     private static Hunt hunt(SkillContext c) {
