@@ -48,6 +48,80 @@ public final class MageRoutes implements Listener {
                 plugin.getServer().getPluginManager().registerEvents(new MageRoutes(plugin), plugin));
         s.register("THIN_ICE", MageRoutes::ice);
         s.register("FROST_SEAL", MageRoutes::seal);
+        s.register("SHATTER_FROST", MageRoutes::shatter);
+    }
+
+    private static String slowKey(LivingEntity mob) { return "nova:slow:" + mob.getUniqueId(); }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void changed(EntityPotionEffectEvent event) {
+        if (!(event.getEntity() instanceof Mob mob) || event.getModifiedType() != PotionEffectType.SLOWNESS
+                || event.getAction() == EntityPotionEffectEvent.Action.CHANGED && !event.isOverride()) return;
+        for (Player owner : mob.getWorld().getPlayers()) {
+            var lease = plugin.runtime().mark(owner, slowKey(mob), Transfer.class);
+            if (lease != null) lease.value.replaced = true;
+            plugin.runtime().remove(owner, slowKey(mob));
+        }
+    }
+
+    private static final class Transfer { boolean replaced; }
+
+    static void nova(SkillContext c, LivingEntity mob, PotionEffect effect, int freeze) {
+        Player owner = c.player();
+        var r = c.plugin().runtime();
+        boolean fresh = !mob.hasPotionEffect(PotionEffectType.SLOWNESS);
+        boolean applied = mob.addPotionEffect(effect);
+        mob.setFreezeTicks(Math.max(mob.getFreezeTicks(), mob.getMaxFreezeTicks() + freeze));
+        if (r.enemy(owner, mob) && fresh && applied && effect.getDuration() > 0
+                && effect.equals(mob.getPotionEffect(PotionEffectType.SLOWNESS))) {
+            r.mark(owner, slowKey(mob), mob, "nova_de_givre", effect.getDuration(), effect, null);
+        }
+    }
+
+    private static boolean shatter(SkillContext c) {
+        var r = c.plugin().runtime();
+        Player p = c.player();
+        var target = r.aim(p, 12, mob -> r.enemy(p, mob));
+        if (target == null) { c.noTarget(); return false; }
+        String id = slowKey(target);
+        var mark = r.mark(p, id, PotionEffect.class);
+        var current = target.getPotionEffect(PotionEffectType.SLOWNESS);
+        if (mark == null || current == null || mark.value.getAmplifier() != current.getAmplifier()) return false;
+        var others = r.nearby(p, target.getLocation(), 4).stream().filter(m -> !m.equals(target)).limit(2).toList();
+        if (others.isEmpty() || !r.consume(p, id, mark, () -> {
+            target.removePotionEffect(PotionEffectType.SLOWNESS);
+            return !target.hasPotionEffect(PotionEffectType.SLOWNESS);
+        })) return false;
+        // Do not remove freeze from other sources. Suppress the caster's freeze-only
+        // bonus on this target until thaw; fresh real slowness always counts.
+        r.window(p, "shattered:" + target.getUniqueId(), 400, owner ->
+                r.enemy(owner, target) && target.getFreezeTicks() > 0, null);
+        for (Mob mob : others) {
+            if (!r.enemy(p, mob) || !r.enemy(p, target) || mob.getLocation().distanceSquared(target.getLocation()) > 16
+                    || !r.visible(target.getEyeLocation(), mob.getEyeLocation(), 7)) continue;
+            double before = mob.getHealth();
+            c.combat().hit(p, mob, c.d("damage", 7), DamageKind.MAGIC);
+            if (r.ordinary(p, mob) && mob.getHealth() < before) {
+                var old = r.mark(p, slowKey(mob), PotionEffect.class);
+                if (old != null) r.consume(p, slowKey(mob), old, () -> {
+                    mob.removePotionEffect(PotionEffectType.SLOWNESS);
+                    return !mob.hasPotionEffect(PotionEffectType.SLOWNESS);
+                });
+                if (mob.hasPotionEffect(PotionEffectType.SLOWNESS)) continue;
+                var slow = new PotionEffect(PotionEffectType.SLOWNESS, 40, current.getAmplifier(), false, true, true);
+                if (mob.addPotionEffect(slow) && slow.equals(mob.getPotionEffect(PotionEffectType.SLOWNESS))) {
+                    String slot = slowKey(mob);
+                    Transfer transfer = new Transfer();
+                    r.mark(p, slot, mob, "shatter_frost", 40, transfer, () -> {
+                        if (transfer.replaced) return;
+                        var left = mob.getPotionEffect(PotionEffectType.SLOWNESS);
+                        if (mob.isValid() && left != null && left.getAmplifier() == slow.getAmplifier()
+                                && left.getDuration() <= 40 && !r.active(p, slot)) mob.removePotionEffect(PotionEffectType.SLOWNESS);
+                    });
+                }
+            }
+        }
+        return true;
     }
 
     private static boolean seal(SkillContext c) {

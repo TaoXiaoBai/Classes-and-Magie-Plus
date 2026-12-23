@@ -295,8 +295,7 @@ public final class MageSkills {
         c.sound("entity.player.hurt_freeze", 1f, 1f);
         for (LivingEntity e : c.combat().enemiesAround(p, p.getLocation(), radius)) {
             c.combat().damage(p, e, damage, DamageKind.MAGIC);
-            e.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, slow, slowLevel, false, true, true));
-            e.setFreezeTicks(Math.max(e.getFreezeTicks(), e.getMaxFreezeTicks() + freeze));
+            MageRoutes.nova(c, e, new PotionEffect(PotionEffectType.SLOWNESS, slow, slowLevel, false, true, true), freeze);
             Fx.particle(e.getLocation().add(0, 1, 0), Particle.ITEM_SNOWBALL, 10, 0.3, 0.05);
         }
         return true;
@@ -312,7 +311,8 @@ public final class MageSkills {
                 (target, loc) -> {
                     Fx.particle(loc, Particle.SNOWFLAKE, 25, 0.3, 0.05);
                     if (target != null) {
-                        boolean slowed = target.hasPotionEffect(PotionEffectType.SLOWNESS) || target.getFreezeTicks() > 0;
+                        boolean slowed = target.hasPotionEffect(PotionEffectType.SLOWNESS) || target.getFreezeTicks() > 0
+                                && !c.plugin().runtime().active(p, "shattered:" + target.getUniqueId());
                         c.combat().damage(p, target, slowed ? damage * slowedMult : damage, DamageKind.MAGIC);
                         c.sound(loc, "block.glass.break", 1f, 1.5f);
                     }
