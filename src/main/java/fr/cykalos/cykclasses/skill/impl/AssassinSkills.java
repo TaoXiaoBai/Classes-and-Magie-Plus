@@ -228,6 +228,11 @@ public final class AssassinSkills {
         Status st = c.combat().status(p);
         st.parryUntil = System.currentTimeMillis() + (long) (c.d("window", 1.5) * 1000);
         st.parryCounter = c.d("counter-damage", 8);
+        long deadline = st.parryUntil;
+        int ticks = AssassinMath.ticks(c.d("window", 1.5));
+        if (ticks > 0) c.plugin().runtime().put(p, "assassin:parry", p.getLocation(), ticks, () -> {
+            if (st.parryUntil == deadline) st.parryUntil = 0;
+        });
         Fx.particle(p.getLocation().add(0, 1, 0), Particle.ENCHANTED_HIT, 15, 0.4, 0.1);
         c.sound("item.shield.block", 1f, 1.4f);
         return true;

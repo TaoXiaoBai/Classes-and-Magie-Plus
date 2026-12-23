@@ -40,6 +40,7 @@ public final class AssassinRoutes implements Listener {
         s.register("SNUFF_LIGHT", routes::snuff);
         s.register("REAR_GUARD", routes::rear);
         s.register("DISARM_TURN", routes::turn);
+        s.register("SLIP_PAST", routes::slip);
     }
 
     private static Vector forward(Location at) {
@@ -53,6 +54,36 @@ public final class AssassinRoutes implements Listener {
     }
 
     private static String entry(Mob m) { return "disarm_turn:" + m.getUniqueId(); }
+
+    private static final String PARRY = "assassin:parry", RETURN = "riposte_path";
+
+    private boolean slip(SkillContext c) {
+        Player p = c.player();
+        var r = plugin.runtime();
+        var state = c.combat().status(p);
+        if (!r.active(p, PARRY) || state.parryUntil <= System.currentTimeMillis()
+                || !(r.aim(p, 3, e -> e instanceof Mob m && p.equals(m.getTarget()) && ordinary(p, m)) instanceof Mob foe))
+            return false;
+        Vector axis = foe.getLocation().toVector().subtract(p.getLocation().toVector()).setY(0);
+        if (axis.lengthSquared() < 1e-6) return false;
+        Vector side = axis.normalize().rotateAroundY(-Math.PI / 2).multiply(2);
+        for (int sign : new int[] {1, -1}) {
+            Location to = foe.getLocation().add(side.clone().multiply(sign));
+            to.setDirection(foe.getEyeLocation().toVector().subtract(to.toVector()).setY(0));
+            if (!r.visible(foe.getEyeLocation(), to.clone().add(0, 1, 0), 4) || !r.canLand(p, to, 4)) continue;
+            long deadline = state.parryUntil;
+            state.parryUntil = 0; // even a nested damage event cannot grant riposte during teleport
+            if (!r.land(p, to, 4)) {
+                if (r.active(p, PARRY)) state.parryUntil = deadline;
+                return false;
+            }
+            r.remove(p, PARRY);
+            r.remove(p, RETURN);
+            p.setFallDistance(0);
+            return true;
+        }
+        return false;
+    }
 
     // Register only actual chases, not a repeating world scan for every online player.
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
