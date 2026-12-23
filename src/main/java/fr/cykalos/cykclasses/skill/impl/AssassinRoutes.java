@@ -14,6 +14,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.potion.PotionEffectType;
@@ -37,6 +38,7 @@ public final class AssassinRoutes implements Listener {
                 plugin.getServer().getPluginManager().registerEvents(routes, plugin));
         s.register("BORROW_SHADOW", AssassinRoutes::borrow);
         s.register("SNUFF_LIGHT", routes::snuff);
+        s.register("REAR_GUARD", routes::rear);
     }
 
     private static Vector forward(Location at) {
@@ -53,6 +55,79 @@ public final class AssassinRoutes implements Listener {
         if (direction.lengthSquared() < 1e-6) return;
         Location facing = mob.getLocation().setDirection(direction);
         mob.setRotation(facing.getYaw(), facing.getPitch());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void changed(EntityPotionEffectEvent e) {
+        if (!(e.getEntity() instanceof Player p) || plugin.runtime() == null) return;
+        if (PotionEffectType.INVISIBILITY.equals(e.getModifiedType())) plugin.runtime().remove(p, "assassin:hidden");
+        if (PotionEffectType.SPEED.equals(e.getModifiedType())) plugin.runtime().remove(p, "assassin:quick");
+    }
+
+    private static boolean melee(Mob m) {
+        if (m.getAttribute(org.bukkit.attribute.Attribute.ATTACK_DAMAGE) == null) return false;
+        var gear = m.getEquipment();
+        if (gear != null && switch (gear.getItemInMainHand().getType()) {
+            case BOW, CROSSBOW, TRIDENT -> true;
+            default -> false;
+        }) return false;
+        return switch (m.getType()) {
+            case CREEPER, BLAZE, GHAST, WITCH, GUARDIAN, ELDER_GUARDIAN, SHULKER, BREEZE, EVOKER -> false;
+            default -> true;
+        };
+    }
+
+    private boolean rear(SkillContext c) {
+        Player p = c.player();
+        var r = plugin.runtime();
+        if (!r.active(p, "assassin:hidden") || !p.hasPotionEffect(PotionEffectType.INVISIBILITY)) return false;
+        Location at = p.getLocation();
+        int ticks = AssassinMath.ticks(3);
+        List<Mob> pack = new ArrayList<>();
+        for (Mob mob : r.nearby(p, at, 5)) {
+            if (ordinary(p, mob) && r.forget(p, mob, ticks)) pack.add(mob);
+            if (pack.size() == 3) break;
+        }
+        if (pack.isEmpty()) return false;
+        p.removePotionEffect(PotionEffectType.INVISIBILITY);
+        if (p.hasPotionEffect(PotionEffectType.INVISIBILITY)) {
+            pack.forEach(m -> r.releaseForget(p, m));
+            return false;
+        }
+        if (r.active(p, "assassin:quick")) p.removePotionEffect(PotionEffectType.SPEED);
+        r.remove(p, "assassin:hidden");
+        r.remove(p, "assassin:quick");
+        r.put(p, "rear_guard", at, ticks, () -> {
+            r.remove(p, "assassin:decoy");
+            for (Mob m : pack) {
+                if (m.isValid() && m.getTarget() == null) m.getPathfinder().stopPathfinding();
+                r.releaseForget(p, m);
+            }
+        });
+        r.window(p, "assassin:decoy", ticks, owner -> {
+            if (!r.active(owner, "rear_guard")) return false;
+            if (r.now() % 4 == 0) Fx.particle(at.clone().add(0, 1, 0), Particle.SMOKE, 10, .35, .02);
+            for (var it = pack.iterator(); it.hasNext();) {
+                Mob m = it.next();
+                if (!ordinary(owner, m) || !r.visible(at.clone().add(0, 1, 0), m.getEyeLocation(), 7)) {
+                    if (m.isValid()) m.getPathfinder().stopPathfinding();
+                    r.releaseForget(owner, m);
+                    it.remove();
+                    continue;
+                }
+                // Contact with the logical decoy, not a synthetic Bukkit melee event.
+                if (m.getLocation().distanceSquared(at) <= 2.25 && melee(m)) {
+                    r.remove(owner, "rear_guard");
+                    if (r.enemy(owner, m) && r.visible(owner.getEyeLocation(), m.getEyeLocation(), 16))
+                        c.combat().hit(owner, m, c.d("damage", 6), DamageKind.MELEE);
+                    return false;
+                }
+                if (r.now() % 4 == 0) m.getPathfinder().moveTo(at, 1.0);
+            }
+            if (pack.isEmpty()) r.remove(owner, "rear_guard");
+            return !pack.isEmpty();
+        }, null);
+        return true;
     }
 
     private static final String SNUFF = "snuff_light";

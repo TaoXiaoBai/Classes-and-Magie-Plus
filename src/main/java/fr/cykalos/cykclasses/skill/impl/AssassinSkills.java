@@ -154,8 +154,11 @@ public final class AssassinSkills {
     private static boolean vanish(SkillContext c) {
         Player p = c.player();
         int duration = (int) (c.d("duration", 6) * 20);
-        p.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, duration, 0, false, false, true));
-        p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, duration, c.i("speed-level", 2) - 1, false, false, true));
+        boolean hidden = p.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, duration, 0, false, false, true));
+        boolean quick = p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, duration, c.i("speed-level", 2) - 1, false, false, true));
+        var r = c.plugin().runtime();
+        if (hidden && duration > 0) r.put(p, "assassin:hidden", p.getLocation(), duration, null);
+        if (quick && duration > 0) r.put(p, "assassin:quick", p.getLocation(), duration, null);
         for (LivingEntity e : p.getLocation().getNearbyLivingEntities(c.d("radius", 16))) {
             if (e instanceof Mob mob && p.equals(mob.getTarget())) {
                 mob.setTarget(null);
