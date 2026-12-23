@@ -184,6 +184,7 @@ public final class AssassinSkills {
         Player p = c.player();
         double radius = c.d("radius", 6);
         int duration = (int) (c.d("duration", 5) * 20);
+        if (duration > 0) c.plugin().runtime().put(p, "assassin:veil", p.getLocation(), duration, null);
         for (LivingEntity e : c.combat().enemiesAround(p, p.getLocation(), radius)) {
             e.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, duration, 0, false, true, true));
             e.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, duration, 0, false, false, true));

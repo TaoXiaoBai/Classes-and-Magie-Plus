@@ -36,12 +36,68 @@ public final class AssassinRoutes implements Listener {
         plugin.getServer().getScheduler().runTask(plugin, () ->
                 plugin.getServer().getPluginManager().registerEvents(routes, plugin));
         s.register("BORROW_SHADOW", AssassinRoutes::borrow);
+        s.register("SNUFF_LIGHT", routes::snuff);
     }
 
     private static Vector forward(Location at) {
         Location level = at.clone();
         level.setPitch(0);
         return level.getDirection();
+    }
+
+    private boolean ordinary(Player p, LivingEntity e) {
+        return plugin.runtime().ordinary(p, e) && (plugin.mythic() == null || plugin.mythic().info(e).isEmpty());
+    }
+
+    private static void face(Mob mob, Vector direction) {
+        if (direction.lengthSquared() < 1e-6) return;
+        Location facing = mob.getLocation().setDirection(direction);
+        mob.setRotation(facing.getYaw(), facing.getPitch());
+    }
+
+    private static final String SNUFF = "snuff_light";
+    private final Map<UUID, List<Player>> watched = new HashMap<>();
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void attacked(EntityDamageByEntityEvent event) {
+        var owners = watched.get(event.getEntity().getUniqueId());
+        if (owners != null && event.getFinalDamage() > 0) {
+            for (Player p : List.copyOf(owners)) plugin.runtime().remove(p, SNUFF);
+        }
+    }
+
+    private boolean snuff(SkillContext c) {
+        var r = plugin.runtime();
+        Player p = c.player();
+        Location center = r.point(p, "assassin:veil");
+        if (center == null || !r.sameRoom(center, p.getLocation()) || center.distanceSquared(p.getLocation()) > 36
+                || !(r.aim(p, 6, e -> ordinary(p, e)) instanceof Mob mob)
+                || !r.nearby(p, center, 6).contains(mob)) return false;
+        UUID id = mob.getUniqueId();
+        int ticks = AssassinMath.ticks(5);
+        var mark = r.mark(p, SNUFF, mob, SNUFF, ticks, center, () -> {
+            r.remove(p, "assassin:watch");
+            var owners = watched.get(id);
+            if (owners != null && owners.remove(p) && owners.isEmpty()) watched.remove(id);
+        });
+        watched.computeIfAbsent(id, ignored -> new ArrayList<>()).add(p);
+        LivingEntity[] previous = {mob.getTarget()};
+        r.window(p, "assassin:watch", ticks, owner -> {
+            if (r.mark(owner, SNUFF, Location.class) != mark) return false;
+            LivingEntity target = mob.getTarget();
+            boolean locked = target != null && !target.equals(previous[0]) && r.ally(owner, target);
+            previous[0] = target;
+            if (!locked) return true;
+            r.consume(owner, SNUFF, mark, () -> {
+                if (ordinary(owner, mob) && r.nearby(owner, center, 6).contains(mob)
+                        && r.forget(owner, mob, AssassinMath.ticks(1))) {
+                    face(mob, center.toVector().subtract(mob.getLocation().toVector()));
+                }
+                return true; // first relock spends this seal even if another focus won
+            });
+            return false;
+        }, null);
+        return true;
     }
 
     private static boolean borrow(SkillContext c) {
