@@ -58,6 +58,60 @@ public final class SkillRuntime implements Listener, AutoCloseable {
     private final BukkitTask task;
     private volatile long tick;
     private final Map<Key, Lease> leases = new LinkedHashMap<>();
+    private final Map<Key, Mark<?>> marks = new HashMap<>();
+    private long serial;
+
+    /** Owner + slot is unique. An old callback can never consume the replacement cast. */
+    public static final class Mark<T> {
+        public final UUID owner, host;
+        public final String skill;
+        public final long cast, start, end;
+        public final T value;
+        private boolean reserved;
+
+        private Mark(Player owner, Entity host, String skill, long cast, long start, long end, T value) {
+            this.owner = owner.getUniqueId();
+            this.host = host.getUniqueId();
+            this.skill = skill;
+            this.cast = cast;
+            this.start = start;
+            this.end = end;
+            this.value = value;
+        }
+    }
+
+    public long now() { return tick; }
+
+    public <T> Mark<T> mark(Player owner, String slot, Entity host, String skill, int ticks, T value, Runnable cleanup) {
+        Key key = new Key(owner.getUniqueId(), slot);
+        Mark<T> mark = new Mark<>(owner, host, skill, ++serial, tick, end(ticks), java.util.Objects.requireNonNull(value));
+        marks.put(key, mark);
+        install(owner, slot, new Lease(mark.end, null, () -> {
+            marks.remove(key, mark);
+            safe(cleanup);
+        }, p -> host.isValid() && !host.isDead() && sameRoom(p.getLocation(), host.getLocation()), null,
+                host instanceof Player ? mark.host : null, null));
+        return mark;
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T> Mark<T> mark(Player owner, String slot, Class<T> type) {
+        Mark<?> mark = marks.get(new Key(owner.getUniqueId(), slot));
+        if (mark == null || mark.reserved || mark.end <= tick || !type.isInstance(mark.value)) return null;
+        Entity host = Bukkit.getEntity(mark.host);
+        return alive(owner) && host != null && host.isValid() && !host.isDead()
+                && sameRoom(owner.getLocation(), host.getLocation()) ? (Mark<T>) mark : null;
+    }
+
+    public boolean consume(Player owner, String slot, Mark<?> mark, java.util.function.BooleanSupplier apply) {
+        if (mark == null || mark(owner, slot, Object.class) != mark) return false;
+        mark.reserved = true;
+        try {
+            if (!apply.getAsBoolean()) return false;
+            if (marks.get(new Key(owner.getUniqueId(), slot)) == mark) remove(owner, slot);
+            return true;
+        } finally { mark.reserved = false; }
+    }
     private final Map<Key, Phase> phases = new ConcurrentHashMap<>();
     private final Set<Key> casting = new HashSet<>();
     private final Map<UUID, Focus> focus = new HashMap<>();
@@ -370,7 +424,7 @@ public final class SkillRuntime implements Listener, AutoCloseable {
         if (event instanceof EntityDamageByEntityEvent) touchCombat(victim);
         if (event.getFinalDamage() <= 0 || leases.isEmpty()) return;
         Map<Key, Lease> callbacks = new LinkedHashMap<>();
-        leases.forEach((key, lease) -> { if (id.equals(lease.victim)) callbacks.put(key, lease); });
+        leases.forEach((key, lease) -> { if (lease.loss != null && id.equals(lease.victim)) callbacks.put(key, lease); });
         if (!callbacks.isEmpty()) pending.put(id, new Pending(victim, source, event, victim.getHealth(), callbacks));
     }
 
