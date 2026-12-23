@@ -47,6 +47,39 @@ public final class MageRoutes implements Listener {
         plugin.getServer().getScheduler().runTask(plugin, () ->
                 plugin.getServer().getPluginManager().registerEvents(new MageRoutes(plugin), plugin));
         s.register("THIN_ICE", MageRoutes::ice);
+        s.register("FROST_SEAL", MageRoutes::seal);
+    }
+
+    private static boolean seal(SkillContext c) {
+        var r = c.plugin().runtime();
+        Player p = c.player();
+        var mark = r.mark(p, ICE, Ice.class);
+        if (mark == null || !mark.value.clear(r, p, true)) return false;
+        Ice line = mark.value;
+        int ticks = MageMath.sealTicks(mark.end - r.now());
+        if (ticks == 0 || !r.consume(p, ICE, mark, () -> true)) return false;
+        r.mark(p, SEAL, p, SEAL, ticks, line, () -> r.remove(p, SEAL + ":pulse"));
+        r.window(p, SEAL + ":pulse", ticks, owner -> {
+            if (!line.clear(r, owner, true)) { r.remove(owner, SEAL); return false; }
+            if (r.now() % 5 == 0) {
+                for (int i = 0; i <= 3; i++) Fx.line(line.edge(-2.5, i), line.edge(2.5, i), Particle.SNOWFLAKE, .4);
+            }
+            return true;
+        }, null);
+        return true;
+    }
+
+    private boolean intercept(Player p, Mob shooter, Location from, Location to) {
+        var r = plugin.runtime();
+        var mark = r.mark(p, SEAL, Ice.class);
+        if (mark == null || !r.sameRoom(from, mark.value.center)) return false;
+        Ice line = mark.value;
+        Vector a = from.toVector().subtract(line.center.toVector());
+        Vector b = to.toVector().subtract(line.center.toVector());
+        if (!MageMath.crosses(a.dot(line.side), a.getY(), a.dot(line.forward),
+                b.dot(line.side), b.getY(), b.dot(line.forward)) || !arrows.eligible(p, shooter)
+                || !r.visible(from, to, 8) || !line.clear(r, p, true)) return false;
+        return r.consume(p, SEAL, mark, () -> r.claimProtection(p));
     }
 
     private record Ice(Location center, Vector forward, Vector side) {
