@@ -45,12 +45,17 @@ public final class ArcherRoutes implements Listener {
         s.register("REEL_NET", ArcherRoutes::net);
         s.register("WIND_SHIFT", ArcherRoutes::shift);
         s.register("HOLD_VOLLEY", ArcherRoutes::hold);
+        s.register("PINNING_LINE", ArcherRoutes::pin);
         plugin.getServer().getScheduler().runTask(plugin, () ->
                 plugin.getServer().getPluginManager().registerEvents(new ArcherRoutes(plugin), plugin));
     }
 
     private static final class Rain {
         final ArcherMath.Waves waves;
+        final Set<UUID> stopped = new HashSet<>();
+        Vector forward, right;
+        LineCrossing line;
+        int lineEnd;
         Location center, booked;
         Rain(Location center, boolean hold) {
             this.center = center;
@@ -74,6 +79,7 @@ public final class ArcherRoutes implements Listener {
             Rain rain = current.value;
             if (!canShift(r, rain.center, dest) || !rain.waves.shift()) return false;
             rain.center = dest;
+            rain.line = null;
         }
         Fx.dustCircle(dest, .8, Color.AQUA, 12);
         return true;
@@ -91,6 +97,14 @@ public final class ArcherRoutes implements Listener {
         return true;
     }
 
+    private static boolean pin(SkillContext c) {
+        var r = c.plugin().runtime();
+        Player p = c.player();
+        if (r.active(p, PIN) || r.active(p, RAIN)) return false;
+        r.put(p, PIN, p.getLocation(), ticks(10), null);
+        return true;
+    }
+
     static boolean rain(SkillContext c) {
         Player p = c.player();
         var r = c.plugin().runtime();
@@ -104,10 +118,17 @@ public final class ArcherRoutes implements Listener {
             r.remove(p, SHIFT);
         }
         r.remove(p, HOLD);
-        var lease = r.mark(p, RAIN, p, RAIN, 100, rain, () -> r.cancelPhase(p, HOLD));
+        if (r.active(p, PIN)) {
+            r.remove(p, PIN);
+            Location face = p.getLocation();
+            face.setPitch(0);
+            rain.forward = face.getDirection();
+            rain.right = rain.forward.clone().rotateAroundY(-Math.PI / 2);
+        }
+        var lease = r.mark(p, RAIN, p, RAIN, 110, rain, () -> r.cancelPhase(p, HOLD));
         double area = c.d("area", 4), base = ArcherMath.arrowBase(c.d("damage", 3));
-        Fx.dustCircle(center, area, Color.GRAY, 40);
-        r.window(p, RAIN + ":waves", 100, owner -> {
+        if (rain.forward == null) Fx.dustCircle(center, area, Color.GRAY, 40);
+        r.window(p, RAIN + ":waves", 110, owner -> {
             if (r.mark(p, RAIN, Rain.class) != lease) return false;
             int age = (int) (r.now() - lease.start);
             if (hold && age == ArcherMath.HOLD_AT) {
@@ -126,20 +147,43 @@ public final class ArcherRoutes implements Listener {
             }
             if (!clearColumn(r, owner, rain.center)) { r.remove(p, RAIN); return false; }
             if (wave >= 0) {
+                if (rain.forward != null) {
+                    Location a = rowPoint(rain, wave, -3).add(0, .25, 0);
+                    Location b = rowPoint(rain, wave, 3).add(0, .25, 0);
+                    if (!r.visible(a, b, 6.001) || !r.visible(owner.getEyeLocation(), a, 35)
+                            || !r.visible(owner.getEyeLocation(), b, 35)) { r.remove(p, RAIN); return false; }
+                    rain.line = new LineCrossing(a, b);
+                    rain.lineEnd = age + 8;
+                    Fx.dustLine(a, b, Color.AQUA, .25);
+                }
                 for (int i = 0; i < 6 && r.mark(p, RAIN, Rain.class) == lease; i++) {
                     Location at = landing(rain, wave, i, area);
                     if (r.visible(rain.center, at, 6) && clearColumn(r, owner, at)) shoot(r, owner, at, base);
                 }
                 c.sound(rain.center, "entity.arrow.shoot", 1, .6f);
             }
-            if (rain.waves.remaining() > 0) return true;
+            if (rain.line != null && age < rain.lineEnd && rain.stopped.size() < 3) {
+                if (!rain.line.sample(r, p, mob -> {
+                    if (rain.stopped.size() < 3 && r.ordinary(p, mob) && rain.stopped.add(mob.getUniqueId())) {
+                        r.stop(p, mob, ticks(.8));
+                    }
+                    return false;
+                })) rain.line = null;
+            }
+            if (rain.waves.remaining() > 0 || age < rain.lineEnd) return true;
             r.remove(p, RAIN);
             return false;
         }, null);
         return true;
     }
 
+    private static Location rowPoint(Rain rain, int wave, double offset) {
+        return rain.center.clone().add(rain.forward.clone().multiply(ArcherMath.row(wave)))
+                .add(rain.right.clone().multiply(offset));
+    }
+
     private static Location landing(Rain rain, int wave, int slot, double area) {
+        if (rain.forward != null) return rowPoint(rain, wave, ArcherMath.offset(slot));
         var random = ThreadLocalRandom.current();
         double angle = random.nextDouble(Math.PI * 2), radius = Math.sqrt(random.nextDouble()) * area;
         return rain.center.clone().add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
