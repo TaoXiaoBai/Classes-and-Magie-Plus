@@ -125,12 +125,10 @@ public final class WarriorSkills {
                         && current.getDuration() <= duration) p.removePotionEffect(PotionEffectType.SPEED);
             }
         });
+        long started = runtime.now();
         runtime.window(p, "rage:fx", duration, who -> {
-            if (st.rageUntil <= System.currentTimeMillis()) {
-                runtime.remove(who, "rage_sanguinaire");
-                return false;
-            }
-            if (runtime.now() % 5 == 0) Fx.dust(who.getLocation().add(0, 1, 0), Color.fromRGB(150, 0, 0), 1.4f, 4, 0.4);
+            // The attack bonus uses wall time, but vanilla speed and particles always used game ticks.
+            if ((runtime.now() - started - 1) % 5 == 0) Fx.dust(who.getLocation().add(0, 1, 0), Color.fromRGB(150, 0, 0), 1.4f, 4, 0.4);
             return true;
         }, null);
         c.sound("entity.wither.ambient", 0.6f, 1.6f);
