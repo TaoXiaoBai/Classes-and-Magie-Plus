@@ -195,8 +195,7 @@ classes:
             description: "Soins reçus -30%"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: KILLS, target: any, amount: 200, description: "Tuer 200 créatures"}
-          - {type: COUNTER, target: damage_dealt, amount: 5000, description: "Infliger 5000 dégâts"}
+          - {type: COUNTER, target: town_trial_guerrier, amount: 1, description: "通过进阶试炼"}
         skills:
           rage_sanguinaire:
             type: BLOOD_RAGE
@@ -283,8 +282,7 @@ classes:
             description: "Armure lourde : +50% de dégâts de chute"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: KILLS, target: zombie, amount: 100, description: "Purifier 100 zombies"}
-          - {type: KILLS, target: skeleton, amount: 50, description: "Purifier 50 squelettes"}
+          - {type: COUNTER, target: town_trial_guerrier, amount: 1, description: "通过进阶试炼"}
         skills:
           bouclier_sacre:
             type: HOLY_SHIELD
@@ -464,8 +462,7 @@ classes:
             description: "+50% de dégâts de gel et de noyade"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: SKILL_USES, target: projectile_arcanique, amount: 300, description: "Lancer 300 projectiles arcaniques"}
-          - {type: KILLS, target: blaze, amount: 15, description: "Vaincre 15 blazes"}
+          - {type: COUNTER, target: town_trial_mage, amount: 1, description: "通过进阶试炼"}
         skills:
           boule_de_feu:
             type: FIREBALL
@@ -538,8 +535,7 @@ classes:
             description: "Pas de régénération de mana dans le noir"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: KILLS, target: stray, amount: 30, description: "Vaincre 30 vagabonds"}
-          - {type: COUNTER, target: mana_spent, amount: 5000, description: "Dépenser 5000 mana"}
+          - {type: COUNTER, target: town_trial_mage, amount: 1, description: "通过进阶试炼"}
         skills:
           nova_de_givre:
             type: FROST_NOVA
@@ -720,7 +716,7 @@ classes:
             description: "A faim 40% plus vite"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: KILLS, target: any, amount: 300, description: "Chasser 300 créatures"}
+          - {type: COUNTER, target: town_trial_archer, amount: 1, description: "通过进阶试炼"}
         skills:
           marque_du_chasseur:
             type: HUNTERS_MARK
@@ -791,8 +787,7 @@ classes:
             description: "+20% de dégâts au corps à corps"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: SKILL_USES, target: volee, amount: 150, description: "Utiliser Volée 150 fois"}
-          - {type: KILLS, target: creeper, amount: 40, description: "Abattre 40 creepers"}
+          - {type: COUNTER, target: town_trial_archer, amount: 1, description: "通过进阶试炼"}
         skills:
           pluie_de_fleches:
             type: ARROW_RAIN
@@ -973,8 +968,7 @@ classes:
             description: "Soins reçus -25%"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: KILLS, target: player, amount: 10, description: "Éliminer 10 joueurs"}
-          - {type: SKILL_USES, target: pas_de_l_ombre, amount: 100, description: "Utiliser Pas de l'ombre 100 fois"}
+          - {type: COUNTER, target: town_trial_assassin, amount: 1, description: "通过进阶试炼"}
         skills:
           voile_d_ombre:
             type: SHADOW_VEIL
@@ -1052,8 +1046,7 @@ classes:
             description: "Pas de bouclier ni d'armure en netherite"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: COUNTER, target: damage_taken, amount: 2000, description: "Encaisser 2000 dégâts"}
-          - {type: KILLS, target: vindicator, amount: 10, description: "Vaincre 10 vindicateurs"}
+          - {type: COUNTER, target: town_trial_assassin, amount: 1, description: "通过进阶试炼"}
         skills:
           parade:
             type: PARRY
@@ -1231,7 +1224,7 @@ classes:
             description: "+15% de dégâts physiques"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: COUNTER, target: healing_done, amount: 1500, description: "Soigner 1500 PV"}
+          - {type: COUNTER, target: town_trial_clerc, amount: 1, description: "通过进阶试炼"}
         skills:
           grace_divine:
             type: DIVINE_GRACE
@@ -1306,8 +1299,7 @@ classes:
             description: "+40% de dégâts de feu"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: COUNTER, target: blocks_mined, amount: 2000, description: "Récolter/miner 2000 blocs"}
-          - {type: KILLS, target: any, amount: 150, description: "Tuer 150 créatures"}
+          - {type: COUNTER, target: town_trial_clerc, amount: 1, description: "通过进阶试炼"}
         skills:
           racines:
             type: ENTANGLING_ROOTS

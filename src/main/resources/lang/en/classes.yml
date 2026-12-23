@@ -195,8 +195,7 @@ classes:
             description: "Healing received -30%"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: KILLS, target: any, amount: 200, description: "Kill 200 creatures"}
-          - {type: COUNTER, target: damage_dealt, amount: 5000, description: "Deal 5000 damage"}
+          - {type: COUNTER, target: town_trial_guerrier, amount: 1, description: "通过进阶试炼"}
         skills:
           rage_sanguinaire:
             type: BLOOD_RAGE
@@ -283,8 +282,7 @@ classes:
             description: "Heavy armor: +50% fall damage"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: KILLS, target: zombie, amount: 100, description: "Purify 100 zombies"}
-          - {type: KILLS, target: skeleton, amount: 50, description: "Purify 50 skeletons"}
+          - {type: COUNTER, target: town_trial_guerrier, amount: 1, description: "通过进阶试炼"}
         skills:
           bouclier_sacre:
             type: HOLY_SHIELD
@@ -464,8 +462,7 @@ classes:
             description: "+50% freezing and drowning damage"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: SKILL_USES, target: projectile_arcanique, amount: 300, description: "Cast 300 arcane missiles"}
-          - {type: KILLS, target: blaze, amount: 15, description: "Defeat 15 blazes"}
+          - {type: COUNTER, target: town_trial_mage, amount: 1, description: "通过进阶试炼"}
         skills:
           boule_de_feu:
             type: FIREBALL
@@ -538,8 +535,7 @@ classes:
             description: "No mana regeneration in the dark"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: KILLS, target: stray, amount: 30, description: "Defeat 30 strays"}
-          - {type: COUNTER, target: mana_spent, amount: 5000, description: "Spend 5000 mana"}
+          - {type: COUNTER, target: town_trial_mage, amount: 1, description: "通过进阶试炼"}
         skills:
           nova_de_givre:
             type: FROST_NOVA
@@ -720,7 +716,7 @@ classes:
             description: "Gets hungry 40% faster"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: KILLS, target: any, amount: 300, description: "Hunt 300 creatures"}
+          - {type: COUNTER, target: town_trial_archer, amount: 1, description: "通过进阶试炼"}
         skills:
           marque_du_chasseur:
             type: HUNTERS_MARK
@@ -791,8 +787,7 @@ classes:
             description: "+20% melee damage taken"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: SKILL_USES, target: volee, amount: 150, description: "Use Volley 150 times"}
-          - {type: KILLS, target: creeper, amount: 40, description: "Shoot down 40 creepers"}
+          - {type: COUNTER, target: town_trial_archer, amount: 1, description: "通过进阶试炼"}
         skills:
           pluie_de_fleches:
             type: ARROW_RAIN
@@ -973,8 +968,7 @@ classes:
             description: "Healing received -25%"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: KILLS, target: player, amount: 10, description: "Kill 10 players"}
-          - {type: SKILL_USES, target: pas_de_l_ombre, amount: 100, description: "Use Shadow step 100 times"}
+          - {type: COUNTER, target: town_trial_assassin, amount: 1, description: "通过进阶试炼"}
         skills:
           voile_d_ombre:
             type: SHADOW_VEIL
@@ -1052,8 +1046,7 @@ classes:
             description: "No shield or netherite armor"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: COUNTER, target: damage_taken, amount: 2000, description: "Take 2000 damage"}
-          - {type: KILLS, target: vindicator, amount: 10, description: "Defeat 10 vindicators"}
+          - {type: COUNTER, target: town_trial_assassin, amount: 1, description: "通过进阶试炼"}
         skills:
           parade:
             type: PARRY
@@ -1231,7 +1224,7 @@ classes:
             description: "+15% physical damage taken"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: COUNTER, target: healing_done, amount: 1500, description: "Heal 1500 health"}
+          - {type: COUNTER, target: town_trial_clerc, amount: 1, description: "通过进阶试炼"}
         skills:
           grace_divine:
             type: DIVINE_GRACE
@@ -1306,8 +1299,7 @@ classes:
             description: "+40% fire damage taken"
         requirements:
           - {type: LEVEL, amount: 20}
-          - {type: COUNTER, target: blocks_mined, amount: 2000, description: "Harvest/mine 2000 blocks"}
-          - {type: KILLS, target: any, amount: 150, description: "Kill 150 creatures"}
+          - {type: COUNTER, target: town_trial_clerc, amount: 1, description: "通过进阶试炼"}
         skills:
           racines:
             type: ENTANGLING_ROOTS
