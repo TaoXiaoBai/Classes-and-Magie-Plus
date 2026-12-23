@@ -76,16 +76,16 @@ trees:
       charge_brutale:
         name: "<red>Brutal charge"
         icon: IRON_HORSE_ARMOR
-        x: 4
-        y: 0
+        x: 0
+        y: 2
         max-rank: 3
         description: ["<gray>Stronger Charge."]
         skills: {charge: {damage: 0.15}}
       voix_de_commandant:
         name: "<red>Commander's voice"
         icon: GOAT_HORN
-        x: 4
-        y: 1
+        x: 1
+        y: 2
         max-rank: 3
         requires: [charge_brutale]
         description: ["<gray>War cry more often."]
@@ -93,7 +93,7 @@ trees:
       maitre_lame:
         name: "<red>Blade master"
         icon: IRON_SWORD
-        x: 4
+        x: 2
         y: 2
         max-rank: 5
         requires: [voix_de_commandant]
@@ -103,8 +103,8 @@ trees:
       tornade:
         name: "<red>Steel tornado"
         icon: IRON_AXE
-        x: 4
-        y: 3
+        x: 3
+        y: 2
         max-rank: 3
         requires: [maitre_lame]
         required-level: 15
@@ -113,8 +113,8 @@ trees:
       soif_de_sang:
         name: "<dark_red>Bloodthirst"
         icon: REDSTONE
-        x: 1
-        y: 3
+        x: 4
+        y: 0
         max-rank: 3
         cost: 2
         requires: [maitre_lame]
@@ -124,8 +124,8 @@ trees:
       aneantissement:
         name: "<dark_red>Annihilation"
         icon: MACE
-        x: 1
-        y: 4
+        x: 5
+        y: 0
         max-rank: 3
         cost: 2
         requires: [soif_de_sang]
@@ -135,8 +135,8 @@ trees:
       rempart:
         name: "<gold>Holy bulwark"
         icon: SHIELD
-        x: 7
-        y: 3
+        x: 4
+        y: 1
         max-rank: 3
         cost: 2
         requires: [maitre_lame]
@@ -146,14 +146,86 @@ trees:
       chatiment:
         name: "<gold>Retribution"
         icon: LIGHTNING_ROD
-        x: 7
-        y: 4
+        x: 5
+        y: 1
         max-rank: 3
         cost: 2
         requires: [rempart]
         required-subclass: paladin
         description: ["<gray>Stronger Judgment."]
         skills: {jugement: {damage: 0.15}}
+      route_vendetta:
+        name: "<gold>追讨研习"
+        icon: IRON_BOOTS
+        x: 6
+        y: 0
+        max-rank: 3
+        cost: 2
+        requires: [aneantissement]
+        required-level: 30
+        required-subclass: berserker
+        description: ["<gray>每阶使追讨的法力消耗降低 4%。"]
+        skills: {vendetta: {mana: -0.04}}
+      route_break_siege:
+        name: "<gold>破围研习"
+        icon: NETHERITE_AXE
+        x: 7
+        y: 0
+        max-rank: 3
+        cost: 2
+        requires: [route_vendetta]
+        required-level: 40
+        required-subclass: berserker
+        description: ["<gray>每阶使破围的冷却缩短 3%。"]
+        skills: {break_siege: {cooldown: -0.03}}
+      route_war_draught:
+        name: "<gold>饮战研习"
+        icon: HONEY_BOTTLE
+        x: 8
+        y: 0
+        max-rank: 3
+        cost: 2
+        requires: [route_vendetta]
+        required-level: 35
+        required-subclass: berserker
+        description: ["<gray>每阶使饮战的法力消耗降低 4%。"]
+        skills: {war_draught: {mana: -0.04}}
+      route_intercede:
+        name: "<gold>代受研习"
+        icon: SHIELD
+        x: 6
+        y: 1
+        max-rank: 3
+        cost: 2
+        requires: [chatiment]
+        required-level: 30
+        required-subclass: paladin
+        description: ["<gray>每阶使代受的法力消耗降低 4%。"]
+        skills: {intercede: {mana: -0.04}}
+      route_keep_oath:
+        name: "<gold>守誓研习"
+        icon: GOLDEN_CHESTPLATE
+        x: 7
+        y: 1
+        max-rank: 3
+        cost: 2
+        requires: [route_intercede]
+        required-level: 40
+        required-subclass: paladin
+        description: ["<gray>每阶使守誓的冷却缩短 3%。"]
+        skills: {keep_oath: {cooldown: -0.03}}
+      route_escort_link:
+        name: "<gold>护送研习"
+        icon: LEAD
+        x: 8
+        y: 1
+        max-rank: 3
+        cost: 2
+        requires: [route_intercede]
+        required-level: 35
+        required-subclass: paladin
+        description: ["<gray>每阶使护送的法力消耗降低 4%。"]
+        skills: {escort_link: {mana: -0.04}}
 
   mage:
     title: "Mage tree"
@@ -161,16 +233,16 @@ trees:
       focalisation:
         name: "<light_purple>Focusing"
         icon: AMETHYST_SHARD
-        x: 4
-        y: 0
+        x: 0
+        y: 2
         max-rank: 3
         description: ["<gray>Stronger Arcane missile."]
         skills: {projectile_arcanique: {damage: 0.15}}
       pas_eclair:
         name: "<light_purple>Lightning step"
         icon: ENDER_PEARL
-        x: 4
-        y: 1
+        x: 1
+        y: 2
         max-rank: 3
         requires: [focalisation]
         description: ["<gray>Blink more often."]
@@ -178,7 +250,7 @@ trees:
       puits_de_mana:
         name: "<light_purple>Mana well"
         icon: LAPIS_BLOCK
-        x: 4
+        x: 2
         y: 2
         max-rank: 5
         requires: [pas_eclair]
@@ -188,8 +260,8 @@ trees:
       puissance_arcanique:
         name: "<light_purple>Arcane power"
         icon: END_CRYSTAL
-        x: 4
-        y: 3
+        x: 3
+        y: 2
         max-rank: 5
         requires: [puits_de_mana]
         required-level: 15
@@ -198,8 +270,8 @@ trees:
       combustion:
         name: "<gold>Combustion"
         icon: FIRE_CHARGE
-        x: 1
-        y: 3
+        x: 4
+        y: 0
         max-rank: 3
         cost: 2
         requires: [puissance_arcanique]
@@ -209,8 +281,8 @@ trees:
       apocalypse:
         name: "<gold>Apocalypse"
         icon: MAGMA_BLOCK
-        x: 1
-        y: 4
+        x: 5
+        y: 0
         max-rank: 3
         cost: 2
         requires: [combustion]
@@ -220,8 +292,8 @@ trees:
       hiver_eternel:
         name: "<aqua>Eternal winter"
         icon: BLUE_ICE
-        x: 7
-        y: 3
+        x: 4
+        y: 1
         max-rank: 3
         cost: 2
         requires: [puissance_arcanique]
@@ -231,14 +303,86 @@ trees:
       eclat_de_glace:
         name: "<aqua>Ice shard"
         icon: PRISMARINE_SHARD
-        x: 7
-        y: 4
+        x: 5
+        y: 1
         max-rank: 3
         cost: 2
         requires: [hiver_eternel]
         required-subclass: cryomancien
         description: ["<gray>Stronger Ice lance."]
         skills: {lance_de_glace: {damage: 0.15}}
+      route_pluie_de_meteores:
+        name: "<gold>陨火雨研习"
+        icon: MAGMA_BLOCK
+        x: 6
+        y: 0
+        max-rank: 3
+        cost: 2
+        requires: [apocalypse]
+        required-level: 30
+        required-subclass: pyromancien
+        description: ["<gray>每阶使陨火雨的法力消耗降低 4%。"]
+        skills: {pluie_de_meteores: {mana: -0.04}}
+      route_ember_trail:
+        name: "<gold>踏炭研习"
+        icon: MAGMA_BLOCK
+        x: 7
+        y: 0
+        max-rank: 3
+        cost: 2
+        requires: [route_pluie_de_meteores]
+        required-level: 40
+        required-subclass: pyromancien
+        description: ["<gray>每阶使踏炭的冷却缩短 3%。"]
+        skills: {ember_trail: {cooldown: -0.03}}
+      route_aura_ardente:
+        name: "<gold>灼热光环研习"
+        icon: BLAZE_POWDER
+        x: 8
+        y: 0
+        max-rank: 3
+        cost: 2
+        requires: [route_pluie_de_meteores]
+        required-level: 35
+        required-subclass: pyromancien
+        description: ["<gray>每阶使灼热光环的法力消耗降低 4%。"]
+        skills: {aura_ardente: {mana: -0.04}}
+      route_thin_ice:
+        name: "<gold>薄冰研习"
+        icon: ICE
+        x: 6
+        y: 1
+        max-rank: 3
+        cost: 2
+        requires: [eclat_de_glace]
+        required-level: 30
+        required-subclass: cryomancien
+        description: ["<gray>每阶使薄冰的法力消耗降低 4%。"]
+        skills: {thin_ice: {mana: -0.04}}
+      route_shatter_frost:
+        name: "<gold>碎霜研习"
+        icon: AMETHYST_SHARD
+        x: 7
+        y: 1
+        max-rank: 3
+        cost: 2
+        requires: [route_thin_ice]
+        required-level: 40
+        required-subclass: cryomancien
+        description: ["<gray>每阶使碎霜的冷却缩短 3%。"]
+        skills: {shatter_frost: {cooldown: -0.03}}
+      route_frost_seal:
+        name: "<gold>封霜研习"
+        icon: PACKED_ICE
+        x: 8
+        y: 1
+        max-rank: 3
+        cost: 2
+        requires: [route_thin_ice]
+        required-level: 35
+        required-subclass: cryomancien
+        description: ["<gray>每阶使封霜的法力消耗降低 4%。"]
+        skills: {frost_seal: {mana: -0.04}}
 
   archer:
     title: "Archer tree"
@@ -246,16 +390,16 @@ trees:
       pointe_d_acier:
         name: "<green>Steel tip"
         icon: SPECTRAL_ARROW
-        x: 4
-        y: 0
+        x: 0
+        y: 2
         max-rank: 3
         description: ["<gray>Stronger Piercing arrow."]
         skills: {fleche_percante: {damage: 0.15}}
       carquois_garni:
         name: "<green>Full quiver"
         icon: ARROW
-        x: 4
-        y: 1
+        x: 1
+        y: 2
         max-rank: 3
         requires: [pointe_d_acier]
         description: ["<gray>Volley more often and cheaper."]
@@ -263,7 +407,7 @@ trees:
       tireur_d_elite:
         name: "<green>Marksman"
         icon: BOW
-        x: 4
+        x: 2
         y: 2
         max-rank: 5
         requires: [carquois_garni]
@@ -273,8 +417,8 @@ trees:
       pied_leger:
         name: "<green>Light foot"
         icon: FEATHER
-        x: 4
-        y: 3
+        x: 3
+        y: 2
         max-rank: 3
         requires: [tireur_d_elite]
         required-level: 15
@@ -284,8 +428,8 @@ trees:
       predateur:
         name: "<dark_green>Predator"
         icon: TARGET
-        x: 1
-        y: 3
+        x: 4
+        y: 0
         max-rank: 3
         cost: 2
         requires: [tireur_d_elite]
@@ -295,8 +439,8 @@ trees:
       pieges_affutes:
         name: "<dark_green>Sharpened traps"
         icon: TRIPWIRE_HOOK
-        x: 1
-        y: 4
+        x: 5
+        y: 0
         max-rank: 3
         cost: 2
         requires: [predateur]
@@ -306,8 +450,8 @@ trees:
       deluge:
         name: "<yellow>Deluge"
         icon: DISPENSER
-        x: 7
-        y: 3
+        x: 4
+        y: 1
         max-rank: 3
         cost: 2
         requires: [tireur_d_elite]
@@ -317,14 +461,86 @@ trees:
       artificier:
         name: "<yellow>Pyrotechnician"
         icon: TNT
-        x: 7
-        y: 4
+        x: 5
+        y: 1
         max-rank: 3
         cost: 2
         requires: [deluge]
         required-subclass: rodeur
         description: ["<gray>Explosive arrow more often."]
         skills: {fleche_explosive: {cooldown: -0.15}}
+      route_move_trap:
+        name: "<gold>牵猎研习"
+        icon: TRIPWIRE_HOOK
+        x: 6
+        y: 0
+        max-rank: 3
+        cost: 2
+        requires: [pieges_affutes]
+        required-level: 30
+        required-subclass: chasseur
+        description: ["<gray>每阶使牵猎的法力消耗降低 4%。"]
+        skills: {move_trap: {mana: -0.04}}
+      route_reel_net:
+        name: "<gold>收网研习"
+        icon: COBWEB
+        x: 7
+        y: 0
+        max-rank: 3
+        cost: 2
+        requires: [route_move_trap]
+        required-level: 40
+        required-subclass: chasseur
+        description: ["<gray>每阶使收网的冷却缩短 3%。"]
+        skills: {reel_net: {cooldown: -0.03}}
+      route_trail_snare:
+        name: "<gold>循迹研习"
+        icon: STRING
+        x: 8
+        y: 0
+        max-rank: 3
+        cost: 2
+        requires: [route_move_trap]
+        required-level: 35
+        required-subclass: chasseur
+        description: ["<gray>每阶使循迹的法力消耗降低 4%。"]
+        skills: {trail_snare: {mana: -0.04}}
+      route_wind_shift:
+        name: "<gold>迎风研习"
+        icon: FEATHER
+        x: 6
+        y: 1
+        max-rank: 3
+        cost: 2
+        requires: [artificier]
+        required-level: 30
+        required-subclass: rodeur
+        description: ["<gray>每阶使迎风的法力消耗降低 4%。"]
+        skills: {wind_shift: {mana: -0.04}}
+      route_pinning_line:
+        name: "<gold>压线研习"
+        icon: ARROW
+        x: 7
+        y: 1
+        max-rank: 3
+        cost: 2
+        requires: [route_wind_shift]
+        required-level: 40
+        required-subclass: rodeur
+        description: ["<gray>每阶使压线的冷却缩短 3%。"]
+        skills: {pinning_line: {cooldown: -0.03}}
+      route_hold_volley:
+        name: "<gold>藏锋研习"
+        icon: BOW
+        x: 8
+        y: 1
+        max-rank: 3
+        cost: 2
+        requires: [route_wind_shift]
+        required-level: 35
+        required-subclass: rodeur
+        description: ["<gray>每阶使藏锋的法力消耗降低 4%。"]
+        skills: {hold_volley: {mana: -0.04}}
 
   assassin:
     title: "Assassin tree"
@@ -332,16 +548,16 @@ trees:
       ombre_fugace:
         name: "<dark_gray>Fleeting shadow"
         icon: BLACK_DYE
-        x: 4
-        y: 0
+        x: 0
+        y: 2
         max-rank: 3
         description: ["<gray>Shadow step more often."]
         skills: {pas_de_l_ombre: {cooldown: -0.1}}
       venin:
         name: "<dark_gray>Venom"
         icon: SPIDER_EYE
-        x: 4
-        y: 1
+        x: 1
+        y: 2
         max-rank: 3
         requires: [ombre_fugace]
         description: ["<gray>Cheaper Poisoned blade."]
@@ -349,7 +565,7 @@ trees:
       lames_jumelles:
         name: "<dark_gray>Twin blades"
         icon: IRON_SWORD
-        x: 4
+        x: 2
         y: 2
         max-rank: 5
         requires: [venin]
@@ -359,8 +575,8 @@ trees:
       evanescence:
         name: "<dark_gray>Evanescence"
         icon: GLASS
-        x: 4
-        y: 3
+        x: 3
+        y: 2
         max-rank: 3
         requires: [lames_jumelles]
         required-level: 15
@@ -369,8 +585,8 @@ trees:
       coup_de_grace:
         name: "<dark_purple>Coup de grâce"
         icon: NETHERITE_SWORD
-        x: 1
-        y: 3
+        x: 4
+        y: 0
         max-rank: 3
         cost: 2
         requires: [lames_jumelles]
@@ -380,8 +596,8 @@ trees:
       tenebres:
         name: "<dark_purple>Darkness"
         icon: INK_SAC
-        x: 1
-        y: 4
+        x: 5
+        y: 0
         max-rank: 3
         cost: 2
         requires: [coup_de_grace]
@@ -391,8 +607,8 @@ trees:
       riposte:
         name: "<white>Riposte"
         icon: SHIELD
-        x: 7
-        y: 3
+        x: 4
+        y: 1
         max-rank: 3
         cost: 2
         requires: [lames_jumelles]
@@ -402,14 +618,86 @@ trees:
       botte_secrete:
         name: "<white>Secret thrust"
         icon: TRIDENT
-        x: 7
-        y: 4
+        x: 5
+        y: 1
         max-rank: 3
         cost: 2
         requires: [riposte]
         required-subclass: duelliste
         description: ["<gray>Stronger Lunge."]
         skills: {fente: {damage: 0.15}}
+      route_borrow_shadow:
+        name: "<gold>借影研习"
+        icon: BLACK_CANDLE
+        x: 6
+        y: 0
+        max-rank: 3
+        cost: 2
+        requires: [tenebres]
+        required-level: 30
+        required-subclass: ombre
+        description: ["<gray>每阶使借影的法力消耗降低 4%。"]
+        skills: {borrow_shadow: {mana: -0.04}}
+      route_rear_guard:
+        name: "<gold>断后研习"
+        icon: ARMOR_STAND
+        x: 7
+        y: 0
+        max-rank: 3
+        cost: 2
+        requires: [route_borrow_shadow]
+        required-level: 40
+        required-subclass: ombre
+        description: ["<gray>每阶使断后的冷却缩短 3%。"]
+        skills: {rear_guard: {cooldown: -0.03}}
+      route_snuff_light:
+        name: "<gold>灭灯研习"
+        icon: SOUL_LANTERN
+        x: 8
+        y: 0
+        max-rank: 3
+        cost: 2
+        requires: [route_borrow_shadow]
+        required-level: 35
+        required-subclass: ombre
+        description: ["<gray>每阶使灭灯的法力消耗降低 4%。"]
+        skills: {snuff_light: {mana: -0.04}}
+      route_disarm_turn:
+        name: "<gold>挑剑研习"
+        icon: IRON_SWORD
+        x: 6
+        y: 1
+        max-rank: 3
+        cost: 2
+        requires: [botte_secrete]
+        required-level: 30
+        required-subclass: duelliste
+        description: ["<gray>每阶使挑剑的法力消耗降低 4%。"]
+        skills: {disarm_turn: {mana: -0.04}}
+      route_riposte_path:
+        name: "<gold>回锋研习"
+        icon: DIAMOND_SWORD
+        x: 7
+        y: 1
+        max-rank: 3
+        cost: 2
+        requires: [route_disarm_turn]
+        required-level: 40
+        required-subclass: duelliste
+        description: ["<gray>每阶使回锋的冷却缩短 3%。"]
+        skills: {riposte_path: {cooldown: -0.03}}
+      route_slip_past:
+        name: "<gold>错身研习"
+        icon: LEATHER_BOOTS
+        x: 8
+        y: 1
+        max-rank: 3
+        cost: 2
+        requires: [route_disarm_turn]
+        required-level: 35
+        required-subclass: duelliste
+        description: ["<gray>每阶使错身的法力消耗降低 4%。"]
+        skills: {slip_past: {mana: -0.04}}
 
   clerc:
     title: "Cleric tree"
@@ -417,16 +705,16 @@ trees:
       mains_guerisseuses:
         name: "<yellow>Healing hands"
         icon: GLISTERING_MELON_SLICE
-        x: 4
-        y: 0
+        x: 0
+        y: 2
         max-rank: 3
         description: ["<gray>More effective Heal."]
         skills: {soin: {damage: 0.15}}
       ferveur:
         name: "<yellow>Fervor"
         icon: HONEY_BOTTLE
-        x: 4
-        y: 1
+        x: 1
+        y: 2
         max-rank: 3
         requires: [mains_guerisseuses]
         description: ["<gray>Blessing more often."]
@@ -434,7 +722,7 @@ trees:
       foi:
         name: "<yellow>Unshakeable faith"
         icon: TOTEM_OF_UNDYING
-        x: 4
+        x: 2
         y: 2
         max-rank: 5
         requires: [ferveur]
@@ -444,8 +732,8 @@ trees:
       sanctuaire:
         name: "<yellow>Sanctuary"
         icon: MILK_BUCKET
-        x: 4
-        y: 3
+        x: 3
+        y: 2
         max-rank: 3
         requires: [foi]
         required-level: 15
@@ -454,8 +742,8 @@ trees:
       miracle:
         name: "<white>Miracle"
         icon: BEACON
-        x: 1
-        y: 3
+        x: 4
+        y: 0
         max-rank: 3
         cost: 2
         requires: [foi]
@@ -465,8 +753,8 @@ trees:
       aube:
         name: "<white>Dawn"
         icon: GLOWSTONE_DUST
-        x: 1
-        y: 4
+        x: 5
+        y: 0
         max-rank: 3
         cost: 2
         requires: [miracle]
@@ -476,8 +764,8 @@ trees:
       ronces:
         name: "<dark_green>Brambles"
         icon: VINE
-        x: 7
-        y: 3
+        x: 4
+        y: 1
         max-rank: 3
         cost: 2
         requires: [foi]
@@ -487,11 +775,83 @@ trees:
       forme_bestiale:
         name: "<dark_green>Bestial form"
         icon: RABBIT_FOOT
-        x: 7
-        y: 4
+        x: 5
+        y: 1
         max-rank: 3
         cost: 2
         requires: [ronces]
         required-subclass: druide
         description: ["<gray>Stronger and more frequent Wild spirit."]
         skills: {esprit_sauvage: {damage: 0.15, cooldown: -0.1}}
+      route_prayer_seal:
+        name: "<gold>祷印研习"
+        icon: GOLD_NUGGET
+        x: 6
+        y: 0
+        max-rank: 3
+        cost: 2
+        requires: [aube]
+        required-level: 30
+        required-subclass: pretre
+        description: ["<gray>每阶使祷印的法力消耗降低 4%。"]
+        skills: {prayer_seal: {mana: -0.04}}
+      route_dawn_prayer:
+        name: "<gold>晨祷研习"
+        icon: SUNFLOWER
+        x: 7
+        y: 0
+        max-rank: 3
+        cost: 2
+        requires: [route_prayer_seal]
+        required-level: 40
+        required-subclass: pretre
+        description: ["<gray>每阶使晨祷的冷却缩短 3%。"]
+        skills: {dawn_prayer: {cooldown: -0.03}}
+      route_absolution:
+        name: "<gold>赦令研习"
+        icon: MILK_BUCKET
+        x: 8
+        y: 0
+        max-rank: 3
+        cost: 2
+        requires: [route_prayer_seal]
+        required-level: 35
+        required-subclass: pretre
+        description: ["<gray>每阶使赦令的法力消耗降低 4%。"]
+        skills: {absolution: {mana: -0.04}}
+      route_seed_drop:
+        name: "<gold>结籽研习"
+        icon: WHEAT_SEEDS
+        x: 6
+        y: 1
+        max-rank: 3
+        cost: 2
+        requires: [forme_bestiale]
+        required-level: 30
+        required-subclass: druide
+        description: ["<gray>每阶使结籽的法力消耗降低 4%。"]
+        skills: {seed_drop: {mana: -0.04}}
+      route_branch_wall:
+        name: "<gold>换枝研习"
+        icon: SWEET_BERRIES
+        x: 7
+        y: 1
+        max-rank: 3
+        cost: 2
+        requires: [route_seed_drop]
+        required-level: 40
+        required-subclass: druide
+        description: ["<gray>每阶使换枝的冷却缩短 3%。"]
+        skills: {branch_wall: {cooldown: -0.03}}
+      route_sprout_step:
+        name: "<gold>抽芽研习"
+        icon: OAK_SAPLING
+        x: 8
+        y: 1
+        max-rank: 3
+        cost: 2
+        requires: [route_seed_drop]
+        required-level: 35
+        required-subclass: druide
+        description: ["<gray>每阶使抽芽的法力消耗降低 4%。"]
+        skills: {sprout_step: {mana: -0.04}}
