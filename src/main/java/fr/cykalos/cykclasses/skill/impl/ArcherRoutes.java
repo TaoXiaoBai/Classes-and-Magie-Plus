@@ -58,6 +58,7 @@ public final class ArcherRoutes implements Listener {
         LineCrossing line;
         int lineEnd;
         Location center, booked;
+        boolean modified;
         Rain(Location center, boolean hold) {
             this.center = center;
             waves = new ArcherMath.Waves(hold);
@@ -80,6 +81,7 @@ public final class ArcherRoutes implements Listener {
             Rain rain = current.value;
             if (!canShift(r, rain.center, dest) || !rain.waves.shift()) return false;
             rain.center = dest;
+            rain.modified = true;
             rain.line = null;
         }
         Fx.dustCircle(dest, .8, Color.AQUA, 12);
@@ -109,10 +111,12 @@ public final class ArcherRoutes implements Listener {
     static boolean rain(SkillContext c) {
         Player p = c.player();
         var r = c.plugin().runtime();
-        Location center = ground(c, c.d("range", 30));
-        if (center == null || !clearColumn(r, p, center)) return false;
         boolean hold = r.active(p, HOLD);
+        boolean modified = hold || r.active(p, PIN) || r.active(p, SHIFT);
+        Location center = modified ? ground(c, c.d("range", 30)) : c.combat().targetLocation(p, c.d("range", 30));
+        if (center == null || !clearColumn(r, p, center)) return false;
         Rain rain = new Rain(center, hold);
+        rain.modified = modified;
         rain.booked = r.point(p, SHIFT);
         if (rain.booked != null) {
             if (!canShift(r, center, rain.booked) || !clearColumn(r, p, rain.booked) || !rain.waves.shift()) return false;
@@ -128,7 +132,7 @@ public final class ArcherRoutes implements Listener {
         }
         var lease = r.mark(p, RAIN, p, RAIN, 110, rain, () -> r.cancelPhase(p, HOLD));
         double area = c.d("area", 4), base = ArcherMath.arrowBase(c.d("damage", 3));
-        if (rain.forward == null) Fx.dustCircle(center, area, Color.GRAY, 40);
+        if (rain.forward == null) Fx.dustCircle(center.clone().add(0, .2, 0), area, Color.fromRGB(200, 200, 200), 40);
         r.window(p, RAIN + ":waves", 110, owner -> {
             if (r.mark(p, RAIN, Rain.class) != lease) return false;
             int age = (int) (r.now() - lease.start);
@@ -146,7 +150,7 @@ public final class ArcherRoutes implements Listener {
                 if (!canShift(r, rain.center, rain.booked)) { r.remove(p, RAIN); return false; }
                 rain.center = rain.booked;
             }
-            if (!clearColumn(r, owner, rain.center)) { r.remove(p, RAIN); return false; }
+            if (rain.modified && !clearColumn(r, owner, rain.center)) { r.remove(p, RAIN); return false; }
             if (wave >= 0) {
                 if (rain.forward != null) {
                     Location a = rowPoint(rain, wave, -3).add(0, .25, 0);
@@ -159,7 +163,10 @@ public final class ArcherRoutes implements Listener {
                 }
                 for (int i = 0; i < 6 && r.mark(p, RAIN, Rain.class) == lease; i++) {
                     Location at = landing(rain, wave, i, area);
-                    if (r.visible(rain.center, at, 6) && clearColumn(r, owner, at)) shoot(r, owner, at, base);
+                    if (rain.modified ? r.visible(rain.center, at, 6) && clearColumn(r, owner, at)
+                            : r.sameRoom(owner.getLocation(), at) && r.sameRoom(at, at.clone().add(0, 12, 0))) {
+                        shoot(r, owner, at, base, rain.modified);
+                    }
                 }
                 c.sound(rain.center, "entity.arrow.shoot", 1, .6f);
             }
@@ -186,18 +193,18 @@ public final class ArcherRoutes implements Listener {
     private static Location landing(Rain rain, int wave, int slot, double area) {
         if (rain.forward != null) return rowPoint(rain, wave, ArcherMath.offset(slot));
         var random = ThreadLocalRandom.current();
-        double angle = random.nextDouble(Math.PI * 2), radius = Math.sqrt(random.nextDouble()) * area;
-        return rain.center.clone().add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
+        return rain.center.clone().add(ArcherMath.spread(area, random.nextDouble()), 0, ArcherMath.spread(area, random.nextDouble()));
     }
 
     private static final String TAG = "cam_route_rain";
-    private static void shoot(SkillRuntime r, Player p, Location at, double base) {
+    private static void shoot(SkillRuntime r, Player p, Location at, double base, boolean modified) {
         Arrow arrow = at.getWorld().spawnArrow(at.clone().add(0, 12, 0), new Vector(0, -1, 0), 2.5f, 0f);
         arrow.setShooter(p);
         arrow.setDamage(base);
         arrow.setPickupStatus(AbstractArrow.PickupStatus.DISALLOWED);
         arrow.setPersistent(false);
         arrow.addScoreboardTag(TAG);
+        if (modified) arrow.addScoreboardTag("cam_route_modified");
         r.put(p, TAG + arrow.getUniqueId(), at, 60, arrow::remove);
     }
 
@@ -206,7 +213,10 @@ public final class ArcherRoutes implements Listener {
         if (!(event.getDamager() instanceof Arrow arrow) || !arrow.getScoreboardTags().contains(TAG)) return;
         var r = plugin.runtime();
         if (!(arrow.getShooter() instanceof Player owner) || !r.active(owner, TAG + arrow.getUniqueId())
-                || !r.enemy(owner, event.getEntity()) || !r.visible(owner.getEyeLocation(), event.getEntity().getLocation().add(0, .25, 0), 35)) {
+                || !r.sameRoom(owner.getLocation(), event.getEntity().getLocation())
+                || !plugin.combat().sameTrial(owner, event.getEntity())
+                || arrow.getScoreboardTags().contains("cam_route_modified") && (!r.enemy(owner, event.getEntity())
+                || !r.visible(owner.getEyeLocation(), event.getEntity().getLocation().add(0, .25, 0), 35))) {
             event.setCancelled(true);
             arrow.remove();
         }
@@ -224,6 +234,7 @@ public final class ArcherRoutes implements Listener {
 
     private static final class Trap {
         Location at;
+        boolean moved;
         final double damage, radius;
         final int root;
         Trap(SkillContext c) {
@@ -237,15 +248,22 @@ public final class ArcherRoutes implements Listener {
     static boolean trap(SkillContext c) {
         Player p = c.player();
         var r = c.plugin().runtime();
-        int duration = ticks(c.d("lifetime", 30));
+        // First legacy scan at 10, then every five ticks, 120 scans for 30s (last at 605).
+        int duration = ArcherMath.trapEnd(c.d("lifetime", 30));
         Trap trap = new Trap(c);
-        if (!r.visible(p.getEyeLocation(), trap.at, 4)) return false;
         var lease = r.mark(p, TRAP, p, TRAP, duration, trap, () -> r.remove(p, TRAIL));
         r.window(p, TRAP + ":watch", duration, owner -> {
             if (r.mark(owner, TRAP, Trap.class) != lease) return false;
             long age = r.now() - lease.start;
             if (age < 10 || age % 5 != 0) return true;
-            Fx.dustCircle(trap.at, trap.radius * .6, Color.GRAY, 10);
+            Fx.dustCircle(trap.at, trap.radius * .6, Color.fromRGB(90, 90, 90), 10);
+            if (!trap.moved) {
+                for (LivingEntity target : c.combat().enemiesAround(owner, trap.at, trap.radius)) {
+                    if (!r.sameRoom(trap.at, target.getLocation())) continue;
+                    if (legacyTrigger(c, lease, target)) return false;
+                }
+                return true;
+            }
             for (Mob mob : r.nearby(owner, trap.at, trap.radius)) {
                 if (trigger(c, lease, mob, false)) return false;
             }
@@ -253,6 +271,27 @@ public final class ArcherRoutes implements Listener {
         }, null);
         c.sound("block.chain.place", 1, .8f);
         return true;
+    }
+
+    private static boolean legacyTrigger(SkillContext c, SkillRuntime.Mark<Trap> lease, LivingEntity target) {
+        var r = c.plugin().runtime();
+        Player p = c.player();
+        Trap trap = lease.value;
+        return r.consume(p, TRAP, lease, () -> {
+            Hunt marked = hunt(c);
+            double before = target.getHealth() + target.getAbsorptionAmount();
+            c.combat().damage(p, target, trap.damage, DamageKind.RANGED);
+            if (!r.active(p, TRAP)) return true;
+            if (marked != null && marked.target.equals(target) && hunt(c) == marked
+                    && target.getHealth() + target.getAbsorptionAmount() < before) {
+                r.mark(p, NET, target, TRAP, ticks(4), new Catch(marked, trap.at.clone()), null);
+            }
+            target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, trap.root, 9, false, true, true));
+            target.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, trap.root, 128, false, false, false));
+            Fx.particle(target.getLocation(), Particle.CRIT, 20, .4, .1);
+            c.sound(trap.at, "block.anvil.land", .8f, 1.6f);
+            return true;
+        });
     }
 
     private static boolean trigger(SkillContext c, SkillRuntime.Mark<Trap> lease, Mob mob, boolean remote) {
@@ -291,6 +330,7 @@ public final class ArcherRoutes implements Listener {
                 || lease.value.at.distanceSquared(dest) < .01) return false;
         r.remove(p, TRAIL);
         lease.value.at = dest;
+        lease.value.moved = true;
         Fx.dustCircle(dest, .9, Color.GRAY, 10);
         return true;
     }
@@ -366,7 +406,8 @@ public final class ArcherRoutes implements Listener {
         if (!(target instanceof Mob mob) || !r.enemy(p, mob)) { target.addPotionEffect(glow); return; }
         var mark = c.combat().markOf(target);
         r.remove(p, MARK);
-        effect(c, mob, glow);
+        if (mob.hasPotionEffect(PotionEffectType.GLOWING)) mob.addPotionEffect(glow);
+        else effect(c, mob, glow);
         if (mark != null) r.mark(p, MARK, mob, MARK, ticks(seconds), new Hunt(mob, mark), () -> {
             c.combat().unmark(mob, mark);
             r.remove(p, effectKey(mob, PotionEffectType.GLOWING));

@@ -7,6 +7,8 @@ public final class ArcherMath {
     public static int ticks(double seconds) { return Math.max(1, (int) (seconds * 20)); }
     public static double pull(double distance) { return Math.min(2, Math.max(0, distance)); }
     public static double arrowBase(double damage) { return damage / 2.5; }
+    public static double spread(double area, double unit) { return (2 * unit - 1) * area; }
+    public static int trapEnd(double seconds) { return 6 + 5 * (int) (seconds * 4); }
     public static double offset(int slot) { return slot - 2.5; }
     public static int row(int wave) { return wave % 2 == 0 ? -1 : 1; }
 
