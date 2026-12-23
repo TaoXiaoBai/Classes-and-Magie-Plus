@@ -135,7 +135,7 @@ public final class CombatListener implements Listener {
                     damage *= 1 + st.rageBonus;
                     double heal = damage * st.rageLifesteal;
                     var max = attacker.getAttribute(Attribute.MAX_HEALTH);
-                    if (max != null) {
+                    if (max != null && !fr.cykalos.cykclasses.skill.impl.WarriorRoutes.deferDraught(plugin, attacker, event, heal)) {
                         attacker.setHealth(Math.min(max.getValue(), attacker.getHealth() + heal));
                     }
                 }

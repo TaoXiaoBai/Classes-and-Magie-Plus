@@ -92,6 +92,10 @@ public final class CombatService {
         return m;
     }
 
+    public boolean unmark(Entity target, Mark expected) {
+        return expected != null && marks.get(target.getUniqueId()) == expected && marks.remove(target.getUniqueId(), expected);
+    }
+
     public double multiplier(Player player, DamageKind kind) {
         PlayerProfile profile = plugin.profiles().get(player);
         ClassStats s = plugin.stats().stats(profile);
