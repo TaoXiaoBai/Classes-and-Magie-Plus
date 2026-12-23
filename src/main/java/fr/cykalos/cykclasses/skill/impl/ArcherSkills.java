@@ -37,7 +37,7 @@ public final class ArcherSkills {
         s.register("VAULT", ArcherSkills::vault);
         s.register("TETHER_ARROW", ArcherSkills::tetherArrow);
         s.register("HUNTERS_MARK", ArcherSkills::huntersMark);
-        s.register("BEAR_TRAP", ArcherSkills::bearTrap);
+        s.register("BEAR_TRAP", ArcherRoutes::trap);
         s.register("ARROW_RAIN", ArcherSkills::arrowRain);
         s.register("EXPLOSIVE_ARROW", ArcherSkills::explosiveArrow);
     }
@@ -166,33 +166,6 @@ public final class ArcherSkills {
         target.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, (int) (duration * 20), 0, false, false, false));
         Fx.dustLine(p.getEyeLocation(), target.getEyeLocation(), Color.fromRGB(220, 30, 30), 0.5);
         c.sound("entity.experience_orb.pickup", 1f, 0.5f);
-        return true;
-    }
-
-    private static boolean bearTrap(SkillContext c) {
-        Player p = c.player();
-        Location trap = p.getLocation().getBlock().getLocation().add(0.5, 0.1, 0.5);
-        double lifetime = c.d("lifetime", 30);
-        double radius = c.d("radius", 1.5);
-        int root = (int) (c.d("root-seconds", 3) * 20);
-        double damage = c.d("damage", 6);
-        boolean[] triggered = {false};
-        c.sound("block.chain.place", 1f, 0.8f);
-        c.repeat(10, 5, (int) (lifetime * 4), t -> {
-            if (triggered[0]) {
-                return;
-            }
-            Fx.dustCircle(trap, radius * 0.6, Color.fromRGB(90, 90, 90), 10);
-            for (LivingEntity e : c.combat().enemiesAround(p, trap, radius)) {
-                triggered[0] = true;
-                c.combat().damage(p, e, damage, DamageKind.RANGED);
-                e.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, root, 9, false, true, true));
-                e.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, root, 128, false, false, false));
-                Fx.particle(e.getLocation(), Particle.CRIT, 20, 0.4, 0.1);
-                c.sound(trap, "block.anvil.land", 0.8f, 1.6f);
-                break;
-            }
-        });
         return true;
     }
 

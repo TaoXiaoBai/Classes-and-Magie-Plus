@@ -1,0 +1,122 @@
+package fr.cykalos.cykclasses.skill.impl;
+
+import fr.cykalos.cykclasses.CykClasses;
+import fr.cykalos.cykclasses.service.CombatService;
+import fr.cykalos.cykclasses.service.CombatService.DamageKind;
+import fr.cykalos.cykclasses.skill.SkillContext;
+import fr.cykalos.cykclasses.skill.SkillService;
+import fr.cykalos.cykclasses.skill.runtime.LineCrossing;
+import fr.cykalos.cykclasses.skill.runtime.SkillRuntime;
+import fr.cykalos.cykclasses.util.Fx;
+import org.bukkit.Color;
+import org.bukkit.FluidCollisionMode;
+import org.bukkit.Location;
+import org.bukkit.block.BlockFace;
+import org.bukkit.entity.AbstractArrow;
+import org.bukkit.entity.Arrow;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import org.bukkit.util.Vector;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+
+import static fr.cykalos.cykclasses.skill.impl.ArcherMath.ticks;
+
+public final class ArcherRoutes implements Listener {
+    private static final String TRAP = "piege_a_loup", MARK = "marque_du_chasseur", NET = "reel_net";
+    private static final String TRAIL = "trail_snare", RAIN = "pluie_de_fleches", SHIFT = "wind_shift";
+    private static final String HOLD = "hold_volley", PIN = "pinning_line";
+    private final CykClasses plugin;
+    private ArcherRoutes(CykClasses plugin) { this.plugin = plugin; }
+
+    public static void register(SkillService s, CykClasses plugin) {
+        s.register("MOVE_TRAP", ArcherRoutes::moveTrap);
+    }
+
+    private static Location ground(SkillContext c, double range) {
+        Player p = c.player();
+        Location eye = p.getEyeLocation();
+        var hit = p.getWorld().rayTraceBlocks(eye, eye.getDirection(), range, FluidCollisionMode.NEVER, false);
+        if (hit == null || hit.getHitBlockFace() != BlockFace.UP || hit.getHitBlock() == null
+                || !hit.getHitBlock().getType().isSolid()) return null;
+        Location at = hit.getHitPosition().toLocation(p.getWorld()).add(0, .1, 0);
+        return c.plugin().runtime().visible(eye, at, range + .1) ? at : null;
+    }
+
+    private static final class Trap {
+        Location at;
+        final double damage, radius;
+        final int root;
+        Trap(SkillContext c) {
+            at = c.player().getLocation().getBlock().getLocation().add(.5, .1, .5);
+            damage = c.d("damage", 6);
+            radius = c.d("radius", 1.5);
+            root = ticks(c.d("root-seconds", 3));
+        }
+    }
+
+    static boolean trap(SkillContext c) {
+        Player p = c.player();
+        var r = c.plugin().runtime();
+        int duration = ticks(c.d("lifetime", 30));
+        Trap trap = new Trap(c);
+        if (!r.visible(p.getEyeLocation(), trap.at, 4)) return false;
+        var lease = r.mark(p, TRAP, p, TRAP, duration, trap, () -> r.remove(p, TRAIL));
+        r.window(p, TRAP + ":watch", duration, owner -> {
+            if (r.mark(owner, TRAP, Trap.class) != lease) return false;
+            long age = r.now() - lease.start;
+            if (age < 10 || age % 5 != 0) return true;
+            Fx.dustCircle(trap.at, trap.radius * .6, Color.GRAY, 10);
+            for (Mob mob : r.nearby(owner, trap.at, trap.radius)) {
+                if (trigger(c, lease, mob, false)) return false;
+            }
+            return true;
+        }, null);
+        c.sound("block.chain.place", 1, .8f);
+        return true;
+    }
+
+    private static boolean trigger(SkillContext c, SkillRuntime.Mark<Trap> lease, Mob mob, boolean remote) {
+        var r = c.plugin().runtime();
+        Player p = c.player();
+        Trap trap = lease.value;
+        if (!r.enemy(p, mob) || !r.visible(p.getEyeLocation(), mob.getEyeLocation(), 32)) return false;
+        return r.consume(p, TRAP, lease, () -> {
+            double before = mob.getHealth() + mob.getAbsorptionAmount();
+            c.combat().hit(p, mob, trap.damage, DamageKind.RANGED);
+            if (!r.enemy(p, mob) || mob.getHealth() + mob.getAbsorptionAmount() >= before) return true;
+            if (r.ordinary(p, mob)) {
+                if (remote) r.stop(p, mob, Math.min(40, trap.root));
+                else {
+                    mob.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, trap.root, 9, false, true, true));
+                    mob.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, trap.root, 128, false, false, false));
+                }
+            }
+            c.sound(trap.at, "block.anvil.land", .8f, 1.6f);
+            return true;
+        });
+    }
+
+    private static boolean moveTrap(SkillContext c) {
+        Player p = c.player();
+        var r = c.plugin().runtime();
+        var lease = r.mark(p, TRAP, Trap.class);
+        Location dest = ground(c, 10);
+        if (lease == null || dest == null || !r.visible(lease.value.at, dest, 40)
+                || lease.value.at.distanceSquared(dest) < .01) return false;
+        r.remove(p, TRAIL);
+        lease.value.at = dest;
+        Fx.dustCircle(dest, .9, Color.GRAY, 10);
+        return true;
+    }
+}
