@@ -39,6 +39,7 @@ public final class AssassinRoutes implements Listener {
         s.register("BORROW_SHADOW", AssassinRoutes::borrow);
         s.register("SNUFF_LIGHT", routes::snuff);
         s.register("REAR_GUARD", routes::rear);
+        s.register("DISARM_TURN", routes::turn);
     }
 
     private static Vector forward(Location at) {
@@ -49,6 +50,48 @@ public final class AssassinRoutes implements Listener {
 
     private boolean ordinary(Player p, LivingEntity e) {
         return plugin.runtime().ordinary(p, e) && (plugin.mythic() == null || plugin.mythic().info(e).isEmpty());
+    }
+
+    private static String entry(Mob m) { return "disarm_turn:" + m.getUniqueId(); }
+
+    // Register only actual chases, not a repeating world scan for every online player.
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void chase(EntityTargetLivingEntityEvent e) {
+        if (!(e.getTarget() instanceof Player p) || !(e.getEntity() instanceof Mob m)) return;
+        var profile = plugin.profiles().getIfLoaded(p.getUniqueId());
+        if (profile == null || plugin.loadout().slot(profile, "disarm_turn") < 0 || !melee(m) || !ordinary(p, m)) return;
+        var r = plugin.runtime();
+        String key = entry(m);
+        if (r.active(p, key + ":chase")) return;
+        double[] last = {m.getLocation().distanceSquared(p.getLocation())};
+        r.window(p, key + ":chase", 72000, owner -> {
+            if (!owner.equals(m.getTarget()) || !ordinary(owner, m) || !melee(m)) return false;
+            Vector delta = owner.getLocation().toVector().subtract(m.getLocation().toVector());
+            double current = delta.lengthSquared();
+            delta.setY(0);
+            double cosine = delta.lengthSquared() < 1e-6 ? -1 : forward(m.getLocation()).dot(delta.normalize());
+            if (AssassinMath.entered(last[0], current, cosine)
+                    && r.visible(owner.getEyeLocation(), m.getEyeLocation(), 5)) {
+                r.mark(owner, key, m, "disarm_turn", AssassinMath.ticks(.6), Boolean.TRUE, null);
+                Fx.particle(m.getEyeLocation(), Particle.CRIT, 4, .15, .02);
+            }
+            last[0] = current;
+            return true;
+        }, null);
+    }
+
+    private boolean turn(SkillContext c) {
+        Player p = c.player();
+        var r = plugin.runtime();
+        for (Mob m : r.nearby(p, p.getLocation(), 3)) {
+            if (!p.equals(m.getTarget()) || !ordinary(p, m) || !melee(m)) continue;
+            String key = entry(m);
+            if (r.consume(p, key, r.mark(p, key, Boolean.class), () -> r.forget(p, m, AssassinMath.ticks(1)))) {
+                face(m, m.getLocation().toVector().subtract(p.getLocation().toVector()).setY(0));
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void face(Mob mob, Vector direction) {
