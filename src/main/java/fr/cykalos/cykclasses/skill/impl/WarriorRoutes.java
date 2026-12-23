@@ -18,6 +18,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
@@ -30,14 +31,17 @@ public final class WarriorRoutes implements Listener {
     private static final String CHASE = "vendetta", DRINK = "war_draught", RAGE = "rage_sanguinaire";
     private static final String ESCORT = "escort_link", OATH = "keep_oath", SHARE = "intercede";
     private final CykClasses plugin;
+    private final Map<UUID, Double> paying = new HashMap<>();
     private WarriorRoutes(CykClasses plugin) { this.plugin = plugin; }
 
     public static void register(SkillService s, CykClasses plugin) {
+        WarriorRoutes listener = new WarriorRoutes(plugin);
         plugin.getServer().getScheduler().runTask(plugin, () ->
-                plugin.getServer().getPluginManager().registerEvents(new WarriorRoutes(plugin), plugin));
+                plugin.getServer().getPluginManager().registerEvents(listener, plugin));
         s.register("VENDETTA", WarriorRoutes::vendetta);
         s.register("WAR_DRAUGHT", WarriorRoutes::drink);
         s.register("BREAK_SIEGE", WarriorRoutes::siege);
+        s.register("INTERCEDE", listener::intercede);
     }
 
     private static LivingEntity source(EntityDamageByEntityEvent event) {
@@ -77,6 +81,57 @@ public final class WarriorRoutes implements Listener {
         });
         if (!moved) c.noTarget();
         return moved;
+    }
+
+    private static boolean linked(SkillRuntime r, Player p, Player other, double range) {
+        return r.ally(p, other) && p.getLocation().distanceSquared(other.getLocation()) <= range * range
+                && r.visible(p.getEyeLocation(), other.getEyeLocation(), range + 1);
+    }
+
+    private static Player friend(SkillRuntime r, Player p, double range) {
+        return r.aim(p, range, e -> r.ally(p, e)) instanceof Player other && linked(r, p, other, range) ? other : null;
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void capPayment(EntityDamageEvent event) {
+        if (!(event.getEntity() instanceof Player p) || event instanceof EntityDamageByEntityEvent) return;
+        Double budget = paying.get(p.getUniqueId());
+        if (budget == null) return;
+        double limit = Math.min(budget, p.getHealth() - 1);
+        if (event.getDamage() > limit && limit > 0) event.setDamage(limit);
+        if (!(limit > 0) || event.getFinalDamage() > limit + 1e-6) event.setCancelled(true);
+    }
+
+    private boolean intercede(SkillContext c) {
+        var r = plugin.runtime();
+        Player p = c.player(), ally = friend(r, p, 6);
+        if (ally == null || p.getHealth() <= 1 || p.isInvulnerable()) {
+            c.noTarget();
+            return false;
+        }
+        r.loss(p, SHARE, ally, 120, hit -> {
+            if (!linked(r, p, ally, 6) || p.isInvulnerable()) return true;
+            double before = p.getHealth();
+            var max = ally.getAttribute(Attribute.MAX_HEALTH);
+            if (max == null) return true;
+            double share = WarriorMath.share(hit.amount(), before, max.getValue() - ally.getHealth());
+            if (share <= 0 || paying.containsKey(p.getUniqueId()) || !r.claimProtection(ally)) return true;
+            // Never use setHealth to injure a player. A protected paladin cannot pay on behalf of others.
+            paying.put(p.getUniqueId(), share);
+            try { p.damage(share); }
+            finally { paying.remove(p.getUniqueId()); }
+            double paid = Math.min(share, before - p.getHealth());
+            if (paid > 0 && r.active(p, SHARE) && linked(r, p, ally, 6)) c.combat().healExact(p, ally, paid);
+            return true;
+        });
+        r.window(p, SHARE + ":line", 120, owner -> {
+            if (!r.active(owner, SHARE)) return false;
+            if (linked(r, owner, ally, 6)) return true;
+            r.remove(owner, SHARE);
+            return false;
+        }, null);
+        Fx.dustLine(p.getEyeLocation(), ally.getEyeLocation(), Color.YELLOW, .25);
+        return true;
     }
 
     private static boolean siege(SkillContext c) {
