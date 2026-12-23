@@ -132,7 +132,7 @@ public final class LevelService {
             return out;
         }
         for (RpgClass sub : base.subclasses().values()) {
-            if (sub.requirements().stream().allMatch(r -> r.isMet(profile, player))) {
+            if (plugin.classService().canAdvance(player, profile, sub)) {
                 out.add(sub.id);
             }
         }

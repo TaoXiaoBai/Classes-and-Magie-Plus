@@ -80,6 +80,8 @@ public final class PlaceholderHook extends PlaceholderExpansion {
             case "class_reset_remaining" -> seconds(plugin.classService().classResetLeft(profile));
             case "class" -> base == null ? Text.plain(fr.cykalos.cykclasses.config.Messages.text("labels.none")) : Text.plain(base.name);
             case "class_id" -> base == null ? "" : base.id;
+            case "trial_passed" -> Boolean.toString(profile.trialPassed());
+            case "in_combat" -> Boolean.toString(plugin.runtime().inCombat(profile.getUuid()));
             case "subclass" -> {
                 RpgClass sub = plugin.classes().get(profile.getSubclassId());
                 yield sub == null ? "" : Text.plain(sub.name);

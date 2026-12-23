@@ -172,6 +172,7 @@ public final class CombatService {
 
     /** For loss-based refunds whose amount has already been computed from actual damage. */
     public void healExact(Player caster, LivingEntity target, double amount) {
+        if (!sameTrial(caster, target)) return;
         var max = target.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH);
         double maxHp = max == null ? 20 : max.getValue();
         double before = target.getHealth();
@@ -183,11 +184,25 @@ public final class CombatService {
         }
     }
 
+    public boolean sameTrial(Player caster, Entity target) {
+        boolean inside = caster.getScoreboardTags().contains("town_trial_active");
+        if (target instanceof Player p) {
+            return caster.equals(p) || (!inside && !p.getScoreboardTags().contains("town_trial_active"));
+        }
+        return inside == target.getScoreboardTags().contains("town_trial_mob");
+    }
+
+    public boolean trialMob(Entity target) {
+        if (target.getScoreboardTags().contains("town_trial_mob")) return true;
+        return plugin.mythic() != null && plugin.mythic().info(target).map(m ->
+                m.internalName().equals("TownTrialPatrol") || m.internalName().equals("TownTrialKeeper")).orElse(false);
+    }
+
     public boolean isValidTarget(Player caster, Entity entity) {
         if (!(entity instanceof LivingEntity living) || entity.equals(caster) || living.isDead() || entity instanceof ArmorStand) {
             return false;
         }
-        if (living.isInvulnerable()) {
+        if (living.isInvulnerable() || !sameTrial(caster, entity)) {
             return false;
         }
         if (entity instanceof Tameable tame && tame.isTamed() && caster.equals(tame.getOwner())) {
@@ -220,7 +235,7 @@ public final class CombatService {
      * Without a party, only the caster is affected.
      */
     public Collection<Player> alliesAround(Player caster, double radius) {
-        return plugin.parties().membersNear(caster, radius);
+        return plugin.parties().membersNear(caster, radius).stream().filter(p -> sameTrial(caster, p)).toList();
     }
 
     /** First valid entity in the line of sight (blocks obstruct the view). */
@@ -239,7 +254,7 @@ public final class CombatService {
     public Player allyInSight(Player caster, double range) {
         Location eye = caster.getEyeLocation();
         RayTraceResult result = caster.getWorld().rayTrace(eye, eye.getDirection(), range, FluidCollisionMode.NEVER, true, 0.6,
-                e -> e instanceof Player p && !e.equals(caster) && plugin.parties().sameParty(caster, p));
+                e -> e instanceof Player p && !e.equals(caster) && sameTrial(caster, p) && plugin.parties().sameParty(caster, p));
         if (result != null && result.getHitEntity() instanceof Player p) {
             return p;
         }

@@ -47,7 +47,7 @@ public final class QuestListener implements Listener {
     public void onKill(EntityDeathEvent event) {
         LivingEntity dead = event.getEntity();
         Player killer = dead.getKiller();
-        if (killer == null) {
+        if (killer == null || killer.getScoreboardTags().contains("town_trial_active") || plugin.combat().trialMob(dead)) {
             return;
         }
         List<String> candidates = new ArrayList<>();
@@ -108,6 +108,7 @@ public final class QuestListener implements Listener {
             damager = shooter;
         }
         if (damager instanceof Player player && event.getEntity() instanceof LivingEntity target && !target.equals(player)) {
+            if (player.getScoreboardTags().contains("town_trial_active") || plugin.combat().trialMob(target)) return;
             plugin.quests().progress(player, Objective.Type.DAMAGE, List.of(target.getType().name()),
                     event.getFinalDamage(), name(target));
         }

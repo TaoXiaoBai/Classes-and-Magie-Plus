@@ -2,6 +2,7 @@ package fr.cykalos.cykclasses.skill;
 
 import fr.cykalos.cykclasses.CykClasses;
 import fr.cykalos.cykclasses.api.event.SkillCastEvent;
+import fr.cykalos.cykclasses.api.event.SkillCastSuccessEvent;
 import fr.cykalos.cykclasses.data.PlayerProfile;
 import fr.cykalos.cykclasses.content.SkillMod;
 import fr.cykalos.cykclasses.model.RpgClass;
@@ -133,8 +134,10 @@ public final class SkillService {
             return false;
         }
         if (plugin.runtime().hasPhase(player, def.id)) {
+            var origin = player.getLocation();
             boolean used = plugin.runtime().usePhase(player, def.id);
             if (used) {
+                Bukkit.getPluginManager().callEvent(new SkillCastSuccessEvent(player, def.id, origin));
                 profile.touchCastActivity();
                 plugin.skillBar().refresh(player);
                 plugin.skillBar().showCooldown(player, def);
@@ -171,6 +174,7 @@ public final class SkillService {
             plugin.messages().send(player, "skill-unknown", Text.ph("skill", def.type));
             return false;
         }
+        var origin = player.getLocation();
         boolean ok;
         try {
             ok = executor.cast(new SkillContext(plugin, player, profile, def));
@@ -193,10 +197,11 @@ public final class SkillService {
         if (usesGroup(profile, def)) {
             profile.setCooldownEnd(groupKey(def), now + (long) (def.groupCooldown * 1000));
         }
+        Bukkit.getPluginManager().callEvent(new SkillCastSuccessEvent(player, def.id, origin));
         var before = plugin.levels().availableSubclasses(player, profile);
         profile.addSkillUse(def.id);
         plugin.levels().checkNewSubclasses(player, profile, before);
-        if (plugin.quests() != null) {
+        if (plugin.quests() != null && !player.getScoreboardTags().contains("town_trial_active")) {
             // Only counted when the skill was actually cast (mana spent, target found)
             plugin.quests().progress(player, fr.cykalos.cykclasses.quest.Objective.Type.SKILL, def.id, 1);
         }

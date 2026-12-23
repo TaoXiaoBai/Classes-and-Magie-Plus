@@ -69,7 +69,7 @@ public final class PlayerProfile {
     private Map<String, Long> cooldowns = new HashMap<>();
     private transient boolean castMode;
     private transient long lastCastActivity;
-    private transient long lastCombat;
+    private transient volatile long lastCombat;
     private transient boolean dirty;
     private transient boolean partyChat;
 
@@ -145,6 +145,28 @@ public final class PlayerProfile {
     public double getCounter(String key) { return counters.getOrDefault(key.toLowerCase(Locale.ROOT), 0.0); }
     public void addCounter(String key, double amount) { counters.merge(key.toLowerCase(Locale.ROOT), amount, Double::sum); markDirty(); }
     public Map<String, Double> counters() { return counters; }
+
+    private static final String TRIAL_PREFIX = "town_trial_";
+    private transient volatile java.util.concurrent.CompletableFuture<Void> trialWrite;
+
+    public boolean trialPassed() {
+        var write = trialWrite;
+        return (write == null || write.isDone() && !write.isCompletedExceptionally())
+                && classId != null && subclassId == null && getCounter(TRIAL_PREFIX + classId) >= 1;
+    }
+
+    void awaitTrialWrite(java.util.concurrent.CompletableFuture<Void> write) { trialWrite = write; }
+
+    /** Exactly one non-transferable choice; never erase unrelated statistics. */
+    public void setTrialPassed(boolean passed) {
+        if (passed && (classId == null || subclassId != null || level < 20)) {
+            throw new IllegalStateException("Ineligible trial grant");
+        }
+        trialWrite = null;
+        counters.keySet().removeIf(key -> key.startsWith(TRIAL_PREFIX));
+        if (passed) counters.put(TRIAL_PREFIX + classId.toLowerCase(Locale.ROOT), 1.0);
+        markDirty();
+    }
 
     public String getRaceId() { return raceId; }
     public void setRaceId(String raceId) { this.raceId = raceId; markDirty(); }
@@ -297,6 +319,7 @@ public final class PlayerProfile {
 
     /** Resets class progression. */
     public void resetClass(boolean keepLevel) {
+        setTrialPassed(false);
         classId = null;
         subclassId = null;
         if (!keepLevel) {

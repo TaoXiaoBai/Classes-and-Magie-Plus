@@ -527,6 +527,7 @@ public final class PartyManager {
         double range = plugin.getConfig().getDouble("party.xp-share-range", 40);
         List<Player> eligible = new ArrayList<>();
         for (Player p : party.onlineMembers()) {
+            if (p.getScoreboardTags().contains("town_trial_active")) continue;
             if (p.equals(killer) || (p.getWorld().equals(where.getWorld()) && p.getLocation().distanceSquared(where) <= range * range
                     && !p.isDead() && p.getGameMode() != GameMode.SPECTATOR)) {
                 if (plugin.profiles().get(p).hasClass()) {

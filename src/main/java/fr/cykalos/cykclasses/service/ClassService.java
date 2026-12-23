@@ -35,6 +35,18 @@ public final class ClassService {
         return apply(player, profile, rc, false);
     }
 
+    /** A stale or partial configuration must not turn an empty requirement list into a pass. */
+    public boolean canAdvance(Player player, PlayerProfile profile, RpgClass sub) {
+        if (sub.parent == null || !sub.parent.id.equals(profile.getClassId())
+                || profile.getLevel() < 20 || !profile.trialPassed()) return false;
+        var rules = sub.requirements();
+        return rules.size() == 2
+                && rules.stream().anyMatch(r -> r.type == fr.cykalos.cykclasses.model.Requirement.Type.LEVEL && r.amount == 20)
+                && rules.stream().anyMatch(r -> r.type == fr.cykalos.cykclasses.model.Requirement.Type.COUNTER
+                        && r.target.equals("town_trial_" + sub.parent.id) && r.amount == 1)
+                && rules.stream().allMatch(r -> r.isMet(profile, player));
+    }
+
     /** Evolution into a subclass if the conditions are met. */
     public boolean chooseSubclass(Player player, RpgClass sub) {
         PlayerProfile profile = plugin.profiles().get(player);
@@ -49,8 +61,7 @@ public final class ClassService {
         if (sub.parent == null || !sub.parent.id.equals(profile.getClassId())) {
             return false;
         }
-        boolean ok = sub.requirements().stream().allMatch(r -> r.isMet(profile, player));
-        if (!ok) {
+        if (!canAdvance(player, profile, sub)) {
             plugin.messages().send(player, "subclass-locked", Text.ph("class", sub.name));
             return false;
         }
@@ -67,6 +78,8 @@ public final class ClassService {
         if (event.isCancelled() && !force) {
             return false;
         }
+        if (!force && rc.isSubclass() && !canAdvance(player, profile, rc)) return false;
+        profile.setTrialPassed(false);
         if (!rc.isSubclass() || !rc.parent.id.equals(profile.getClassId())) {
             plugin.runtime().clear(player);
             profile.saveBar(java.util.Collections.nCopies(8, ""), java.util.List.of());
@@ -85,6 +98,7 @@ public final class ClassService {
                     Text.ph("player", player.getName()), Text.ph("class", rc.name)));
             player.playSound(Sound.sound(Key.key("block.enchantment_table.use"), Sound.Source.PLAYER, 1f, 1f));
         }
+        plugin.profiles().saveAsync(profile);
         plugin.loadout().reconcile(player);
         plugin.stats().apply(player);
         profile.setMana(plugin.stats().maxMana(profile));
@@ -142,6 +156,7 @@ public final class ClassService {
             profile.setRaceId(null);
         }
         profile.setLastReset(System.currentTimeMillis());
+        plugin.profiles().saveAsync(profile);
         plugin.combat().clear(player.getUniqueId());
         plugin.stats().apply(player);
         plugin.messages().send(player, "reset-done");

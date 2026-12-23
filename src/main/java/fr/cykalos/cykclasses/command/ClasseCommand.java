@@ -215,6 +215,30 @@ public final class ClasseCommand implements TabExecutor {
         return fr.cykalos.cykclasses.config.ConfigFiles.french();
     }
 
+    private void trial(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player || sender instanceof org.bukkit.command.ConsoleCommandSender)) {
+            plugin.messages().send(sender, "no-permission");
+            return;
+        }
+        if (args.length != 5 || !(args[2].equalsIgnoreCase("grant") || args[2].equalsIgnoreCase("revoke"))) {
+            sender.sendMessage("用法：class admin trial grant|revoke 玩家名 基础职业编号");
+            return;
+        }
+        boolean grant = args[2].equalsIgnoreCase("grant");
+        Player target = Bukkit.getPlayerExact(args[3]);
+        PlayerProfile p = target == null ? null : plugin.profiles().getIfLoaded(target.getUniqueId());
+        RpgClass base = plugin.classes().get(args[4]);
+        if (p == null || base == null || base.isSubclass() || !base.id.equals(p.getClassId())
+                || (grant && (p.getLevel() < 20 || p.getSubclassId() != null))) {
+            sender.sendMessage("未更改。请核对旅人是否在线、当前战斗职业、等级和进阶情况。");
+            return;
+        }
+        p.setTrialPassed(grant);
+        plugin.profiles().saveAsync(p, grant);
+        plugin.getLogger().info("Trial " + args[2] + " by " + sender.getName() + " for " + p.getUuid() + " " + base.id);
+        sender.sendMessage("试炼记录已提交保存。请核对通过状态。");
+    }
+
     private void admin(CommandSender sender, String[] args) {
         if (!sender.hasPermission("cykclasses.admin")) {
             plugin.messages().send(sender, "no-permission");
@@ -226,6 +250,10 @@ public final class ClasseCommand implements TabExecutor {
         }
         args[1] = adminAlias(args[1]);
         String action = args[1];
+        if (action.equals("trial")) {
+            trial(sender, args);
+            return;
+        }
         // /classe admin quete <player> <start|complete|reset|resetall> [id]
         if (action.equals("quete") || action.equals("quetes")) {
             new QuetesCommand(plugin).admin(sender, java.util.Arrays.copyOfRange(args, 1, args.length));
@@ -297,6 +325,7 @@ public final class ClasseCommand implements TabExecutor {
                     return;
                 }
                 plugin.classService().apply(target, profile, rc, true);
+                plugin.getLogger().info("Forced class by " + sender.getName() + " for " + profile.getUuid() + " " + rc.id);
                 plugin.messages().send(sender, "admin-set-class", Text.ph("player", target.getName()), Text.ph("class", rc.name));
             }
             case "reset" -> {

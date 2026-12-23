@@ -84,12 +84,21 @@ public final class ProfileManager {
 
     /** Asynchronous save of a snapshot taken on the main thread. */
     public void saveAsync(PlayerProfile profile) {
+        saveAsync(profile, false);
+    }
+
+    /** Gate trial selection on successful storage, without blocking the server thread. */
+    public void saveAsync(PlayerProfile profile, boolean trialGrant) {
+        var receipt = trialGrant ? new java.util.concurrent.CompletableFuture<Void>() : null;
+        if (trialGrant) profile.awaitTrialWrite(receipt);
         PlayerProfile snapshot = PlayerProfile.fromMap(profile.getUuid(), profile.toMap());
         profile.clearDirty();
         io.execute(() -> {
             try {
                 storage.save(snapshot);
+                if (receipt != null) receipt.complete(null);
             } catch (Exception e) {
+                if (receipt != null) receipt.completeExceptionally(e);
                 plugin.getLogger().log(Level.SEVERE, "Could not save the profile " + snapshot.getUuid(), e);
             }
         });

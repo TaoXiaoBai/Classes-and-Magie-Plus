@@ -31,11 +31,20 @@ public final class ProgressListener implements Listener {
         this.plugin = plugin;
     }
 
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void clearTrialDrops(EntityDeathEvent event) {
+        if (!(event.getEntity() instanceof Player) && plugin.combat().trialMob(event.getEntity())) {
+            event.getDrops().clear();
+            event.setDroppedExp(0);
+        }
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDeath(EntityDeathEvent event) {
         LivingEntity dead = event.getEntity();
         Player killer = dead.getKiller();
-        if (killer == null || killer.equals(dead)) {
+        if (killer == null || killer.equals(dead) || killer.getScoreboardTags().contains("town_trial_active")
+                || plugin.combat().trialMob(dead)) {
             return;
         }
         PlayerProfile profile = plugin.profiles().getIfLoaded(killer.getUniqueId());

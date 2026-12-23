@@ -52,15 +52,18 @@ public final class SubclassGui extends Gui {
         for (int i = 0; i < subs.size() && i < slots.length; i++) {
             RpgClass sub = subs.get(i);
             boolean current = sub.id.equals(profile.getSubclassId());
-            boolean met = true;
+            boolean met = plugin.classService().canAdvance(viewer, profile, sub);
             ItemBuilder b = new ItemBuilder(sub.icon).name(sub.name).lore(ClassLore.describe(plugin, sub));
-            if (!sub.requirements().isEmpty()) {
+            if (profile.getSubclassId() == null && !sub.requirements().isEmpty()) {
                 b.lore(Text.item(""));
                 b.lore(plugin.messages().item("gui.requirements-header"));
                 for (Requirement r : sub.requirements()) {
                     boolean ok = r.isMet(profile, viewer);
-                    met &= ok;
                     b.lore(requirementLine(plugin, r, profile, viewer, ok));
+                }
+                if (!profile.trialPassed()) {
+                    b.lore(Text.item("<gray>到镇内试炼场报名，单人挑战三波对手。"));
+                    b.lore(Text.item("<gray>限时 4 分钟。失败后等 30 秒就能免费再试。"));
                 }
             }
             b.lore(Text.item(""));

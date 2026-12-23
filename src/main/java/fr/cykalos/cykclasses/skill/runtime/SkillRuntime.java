@@ -196,6 +196,7 @@ public final class SkillRuntime implements Listener, AutoCloseable {
 
     public boolean ally(Player owner, Entity target) {
         return target instanceof Player p && alive(owner) && alive(p) && !p.hasMetadata("NPC")
+                && plugin.combat().sameTrial(owner, p)
                 && (owner.equals(p) || plugin.parties().sameParty(owner, p)) && sameRoom(owner.getLocation(), p.getLocation());
     }
 
@@ -206,7 +207,7 @@ public final class SkillRuntime implements Listener, AutoCloseable {
     public boolean boss(Entity e) {
         if (e instanceof Boss || e.getScoreboardTags().contains("cam_boss")) return true;
         String id = mythic(e);
-        return id.startsWith("TownBoss") || DUNGEON_BOSSES.contains(id)
+        return id.startsWith("TownBoss") || id.equals("TownTrialKeeper") || DUNGEON_BOSSES.contains(id)
                 || plugin.getConfig().getStringList("skill-runtime.bosses").contains(id)
                 || space.inRoom(e.getLocation()) && roster.status(null, e) == DungeonRoster.Status.BOSS;
     }
@@ -214,7 +215,7 @@ public final class SkillRuntime implements Listener, AutoCloseable {
     public boolean enemy(Player owner, Entity target) {
         if (!(target instanceof Mob mob) || !alive(owner) || !mob.isValid() || mob.isDead() || mob.isInvulnerable()
                 || mob.hasMetadata("NPC") || mob instanceof Tameable tame && tame.isTamed()
-                || !sameRoom(owner.getLocation(), mob.getLocation())) return false;
+                || !plugin.combat().sameTrial(owner, mob) || !sameRoom(owner.getLocation(), mob.getLocation())) return false;
         if (space.inRoom(mob.getLocation())) {
             switch (roster.status(owner, mob)) {
                 case STALE -> { return false; }
@@ -264,9 +265,13 @@ public final class SkillRuntime implements Listener, AutoCloseable {
     }
 
     public boolean inCombat(Player p) {
-        var profile = plugin.profiles().getIfLoaded(p.getUniqueId());
+        return inCombat(p.getUniqueId());
+    }
+
+    public boolean inCombat(UUID id) {
+        var profile = plugin.profiles().getIfLoaded(id);
         long now = System.currentTimeMillis();
-        return now < combatUntil.getOrDefault(p.getUniqueId(), 0L) || profile != null && now - profile.getLastCombat() < 10_000L;
+        return now < combatUntil.getOrDefault(id, 0L) || profile != null && now - profile.getLastCombat() < 10_000L;
     }
 
     public boolean claimProtection(Player p) {
