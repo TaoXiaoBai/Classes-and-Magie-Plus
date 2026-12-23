@@ -135,14 +135,15 @@ public final class ClericSkills {
     private static boolean entanglingRoots(SkillContext c) {
         Player p = c.player();
         double radius = c.d("radius", 6);
-        int duration = ClericMath.ticks(c.d("duration", 4));
+        int duration = (int) (c.d("duration", 4) * 20);
         double dps = c.d("damage-per-second", 1.5);
-        var targets = c.plugin().runtime().nearby(p, p.getLocation(), radius);
+        var targets = c.combat().enemiesAround(p, p.getLocation(), radius);
+        targets.removeIf(e -> !c.plugin().runtime().sameRoom(p.getLocation(), e.getLocation()));
         if (targets.isEmpty()) {
             c.noTarget();
             return false;
         }
-        ClericRoutes.roots(c, targets, duration, dps, radius);
+        ClericRoutes.roots(c, targets, duration, dps);
         c.sound("block.grass.break", 1f, 0.5f);
         return true;
     }

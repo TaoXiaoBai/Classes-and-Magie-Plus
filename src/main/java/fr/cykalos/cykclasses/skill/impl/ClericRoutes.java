@@ -10,6 +10,7 @@ import fr.cykalos.cykclasses.util.Fx;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.entity.Mob;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -53,7 +54,7 @@ public final class ClericRoutes implements Listener {
         var r = c.plugin().runtime();
         Player p = c.player();
         var roots = r.mark(p, ROOT, Roots.class);
-        if (roots == null) return false;
+        if (roots == null || !roots.value.routeEligible) return false;
         Location center = roots.value.origin.clone().add(0, .35, 0);
         Location facing = p.getLocation();
         facing.setPitch(0);
@@ -102,18 +103,20 @@ public final class ClericRoutes implements Listener {
     private static final class Roots {
         final Location origin;
         final Set<UUID> original = new HashSet<>();
-        final Map<Mob, Set<PotionEffectType>> owned = new HashMap<>();
-        boolean seeded;
+        final Map<LivingEntity, Set<PotionEffectType>> owned = new HashMap<>();
+        boolean seeded, routeEligible;
 
         Roots(Location origin) { this.origin = origin; }
 
-        void bind(Mob mob, PotionEffectType type, int duration, int strength, boolean particles) {
-            if (!mob.hasPotionEffect(type) && mob.addPotionEffect(new PotionEffect(type, duration, strength, false, particles, particles))) {
+        void bind(LivingEntity mob, PotionEffectType type, int duration, int strength, boolean particles) {
+            // Let vanilla merge/replace existing effects, but never purge a pre-existing stack on early release.
+            boolean fresh = !mob.hasPotionEffect(type);
+            if (mob.addPotionEffect(new PotionEffect(type, duration, strength, false, particles, particles)) && fresh) {
                 owned.computeIfAbsent(mob, ignored -> new HashSet<>()).add(type);
             }
         }
 
-        void release(Mob mob) {
+        void release(LivingEntity mob) {
             var effects = owned.remove(mob);
             if (effects != null && mob.isValid()) effects.forEach(mob::removePotionEffect);
         }
@@ -122,7 +125,8 @@ public final class ClericRoutes implements Listener {
     // Never dispel another caster's replacement on an early break, even at the same amplifier.
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void replaced(EntityPotionEffectEvent e) {
-        if (!(e.getEntity() instanceof Mob mob) || e.getOldEffect() == null
+        LivingEntity mob = e.getEntity();
+        if (e.getOldEffect() == null
                 || e.getModifiedType() != PotionEffectType.SLOWNESS && e.getModifiedType() != PotionEffectType.JUMP_BOOST
                 || e.getAction() == EntityPotionEffectEvent.Action.CHANGED && !e.isOverride()) return;
         for (Player p : mob.getWorld().getPlayers()) {
@@ -133,7 +137,7 @@ public final class ClericRoutes implements Listener {
         }
     }
 
-    static void roots(SkillContext c, List<Mob> targets, int duration, double dps, double radius) {
+    static void roots(SkillContext c, List<LivingEntity> targets, int duration, double dps) {
         var r = c.plugin().runtime();
         Player p = c.player();
         Roots roots = new Roots(p.getLocation());
@@ -141,22 +145,22 @@ public final class ClericRoutes implements Listener {
             r.remove(p, ROOT + ":ticks");
             List.copyOf(roots.owned.keySet()).forEach(roots::release);
         });
-        for (Mob m : targets) {
+        for (LivingEntity m : targets) {
             roots.original.add(m.getUniqueId());
-            if (!r.ordinary(p, m)) continue;
+            if (r.ordinary(p, m) && r.visible(p.getEyeLocation(), m.getEyeLocation(), 12)) roots.routeEligible = true;
             roots.bind(m, PotionEffectType.SLOWNESS, duration, 9, true);
             roots.bind(m, PotionEffectType.JUMP_BOOST, duration, 128, false);
         }
         r.window(p, ROOT + ":ticks", duration, owner -> {
             long elapsed = r.now() - mark.start;
             if (elapsed % 10 != 1) return true;
-            for (Mob m : targets) {
+            for (LivingEntity m : targets) {
                 if (r.mark(owner, ROOT, Roots.class) != mark) return false;
-                if (!r.enemy(owner, m) || !r.visible(roots.origin.clone().add(0, .2, 0), m.getEyeLocation(), radius + 3)) {
+                if (!m.isValid() || !r.sameRoom(roots.origin, m.getLocation()) || !c.combat().sameTrial(owner, m)) {
                     roots.release(m);
                     continue;
                 }
-                Fx.dust(m.getLocation().add(0, .4, 0), Color.GREEN, 1.4f, 10, .4);
+                Fx.dust(m.getLocation().add(0, .4, 0), Color.fromRGB(70, 120, 30), 1.4f, 10, .4);
                 if (ClericMath.damageTick(elapsed, duration)) c.combat().damage(owner, m, dps, DamageKind.MAGIC);
             }
             return true;
@@ -165,7 +169,7 @@ public final class ClericRoutes implements Listener {
 
     private static boolean seed(SkillContext c) {
         var roots = c.plugin().runtime().mark(c.player(), ROOT, Roots.class);
-        if (roots == null || roots.value.seeded) return false;
+        if (roots == null || !roots.value.routeEligible || roots.value.seeded) return false;
         roots.value.seeded = true;
         c.sound("block.grass.place", 1, 1.3f);
         return true;
