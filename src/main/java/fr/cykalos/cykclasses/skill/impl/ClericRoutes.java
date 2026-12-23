@@ -1,0 +1,68 @@
+package fr.cykalos.cykclasses.skill.impl;
+
+import fr.cykalos.cykclasses.CykClasses;
+import fr.cykalos.cykclasses.skill.SkillContext;
+import fr.cykalos.cykclasses.skill.SkillService;
+import fr.cykalos.cykclasses.skill.runtime.SkillRuntime;
+import fr.cykalos.cykclasses.util.Fx;
+import org.bukkit.Color;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/** Runtime leases own all state; holder index only routes a melee event to a single seal. */
+public final class ClericRoutes implements Listener {
+    private static final String SEAL = "prayer_seal";
+    private final CykClasses plugin;
+    private final Map<UUID, Player> holders = new HashMap<>();
+
+    private ClericRoutes(CykClasses plugin) { this.plugin = plugin; }
+
+    public static void register(SkillService s, CykClasses plugin) {
+        ClericRoutes routes = new ClericRoutes(plugin);
+        plugin.getServer().getScheduler().runTask(plugin, () ->
+                plugin.getServer().getPluginManager().registerEvents(routes, plugin));
+        s.register("PRAYER_SEAL", routes::seal);
+    }
+
+    private static boolean linked(SkillRuntime r, Player p, Player q) {
+        return r.ally(p, q) && p.getLocation().distanceSquared(q.getLocation()) <= 100
+                && r.visible(p.getEyeLocation(), q.getEyeLocation(), 11);
+    }
+
+    private boolean seal(SkillContext c) {
+        Player p = c.player();
+        var r = plugin.runtime();
+        var aimed = r.aim(p, 10, e -> r.ally(p, e));
+        Player q = aimed instanceof Player ally ? ally : p;
+        UUID id = q.getUniqueId();
+        if (!linked(r, p, q) || holders.containsKey(id) || r.active(p, SEAL)) return false;
+        r.mark(p, SEAL, q, SEAL, 160, q, () -> holders.remove(id, p));
+        holders.put(id, p);
+        Fx.dust(q.getEyeLocation(), Color.YELLOW, 1, 10, .35);
+        return true;
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void melee(EntityDamageByEntityEvent event) {
+        if (event.getCause() != EntityDamageEvent.DamageCause.ENTITY_ATTACK || event.getFinalDamage() <= 0
+                || !(event.getDamager() instanceof Player q)) return;
+        Player p = holders.get(q.getUniqueId());
+        if (p == null || plugin.combat().isDealingSkillDamage(q.getUniqueId())) return;
+        var r = plugin.runtime();
+        var mark = r.mark(p, SEAL, Player.class);
+        if (mark == null || !mark.value.equals(q) || !linked(r, p, q) || !r.enemy(q, event.getEntity())
+                || !r.enemy(p, event.getEntity()) || !q.hasLineOfSight(event.getEntity())) return;
+        r.consume(p, SEAL, mark, () -> {
+            plugin.combat().heal(p, q, 4);
+            return true;
+        });
+    }
+}
