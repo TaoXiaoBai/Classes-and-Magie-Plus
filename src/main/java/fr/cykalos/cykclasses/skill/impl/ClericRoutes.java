@@ -44,6 +44,29 @@ public final class ClericRoutes implements Listener {
         s.register("ABSOLUTION", ClericRoutes::absolve);
         s.register("DAWN_PRAYER", ClericRoutes::dawn);
         s.register("SEED_DROP", ClericRoutes::seed);
+        s.register("SPROUT_STEP", ClericRoutes::sprout);
+    }
+
+    private static boolean sprout(SkillContext c) {
+        var r = c.plugin().runtime();
+        Player p = c.player();
+        var seed = r.mark(p, SEED, Location.class);
+        if (seed == null || !r.visible(p.getEyeLocation(), seed.value.clone().add(0, .2, 0), 10)) return false;
+        return r.consume(p, SEED, seed, () -> {
+            int moved = 0;
+            for (Mob m : r.nearby(p, seed.value, 3)) {
+                if (!r.ordinary(p, m)) continue;
+                Location from = m.getLocation();
+                var delta = seed.value.toVector().subtract(from.toVector()).setY(0);
+                double length = ClericMath.pull(delta.length());
+                if (length < .01) continue;
+                Location to = from.clone().add(delta.normalize().multiply(length));
+                if (!r.land(m, to, 2.00001)) continue;
+                Fx.dustLine(from, to, Color.GREEN, .2);
+                if (++moved == 2 || !r.active(p, SEED)) break;
+            }
+            return moved > 0;
+        });
     }
 
     private static final String ROOT = "racines", SEED = "seed_drop";
