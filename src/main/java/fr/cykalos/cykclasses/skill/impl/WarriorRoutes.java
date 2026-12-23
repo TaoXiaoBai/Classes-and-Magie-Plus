@@ -42,6 +42,7 @@ public final class WarriorRoutes implements Listener {
         s.register("WAR_DRAUGHT", WarriorRoutes::drink);
         s.register("BREAK_SIEGE", WarriorRoutes::siege);
         s.register("INTERCEDE", listener::intercede);
+        s.register("ESCORT_LINK", WarriorRoutes::escort);
     }
 
     private static LivingEntity source(EntityDamageByEntityEvent event) {
@@ -131,6 +132,50 @@ public final class WarriorRoutes implements Listener {
             return false;
         }, null);
         Fx.dustLine(p.getEyeLocation(), ally.getEyeLocation(), Color.YELLOW, .25);
+        return true;
+    }
+
+    private static boolean escort(SkillContext c) {
+        Player p = c.player();
+        var r = c.plugin().runtime();
+        Player other = friend(r, p, 8);
+        if (other == null || other.getLocation().distanceSquared(p.getLocation()) < .01) {
+            c.noTarget();
+            return false;
+        }
+        // Unlike a fixed tripwire, both ends move. Require the mob itself to cross the current line.
+        var link = r.mark(p, ESCORT, other, ESCORT, 100, other, () -> r.remove(p, ESCORT + ":sample"));
+        Map<UUID, Location> previous = new HashMap<>();
+        for (Mob mob : r.nearby(p, p.getLocation().midpoint(other.getLocation()), 9)) {
+            previous.put(mob.getUniqueId(), mob.getLocation());
+        }
+        r.window(p, ESCORT + ":sample", 100, owner -> {
+            if (!linked(r, p, other, 10) || !r.active(p, ESCORT)) {
+                r.remove(p, ESCORT);
+                return false;
+            }
+            Location a = p.getLocation(), b = other.getLocation();
+            Vector dir = b.toVector().subtract(a.toVector()).setY(0);
+            double length = dir.length();
+            if (length < .1) { previous.clear(); return true; }
+            dir.normalize();
+            Vector normal = new Vector(-dir.getZ(), 0, dir.getX());
+            Map<UUID, Location> next = new HashMap<>();
+            for (Mob mob : r.nearby(p, a.clone().midpoint(b), 9)) {
+                if (!r.ordinary(p, mob) || p.equals(mob.getTarget())) continue;
+                Location now = mob.getLocation(), last = previous.get(mob.getUniqueId());
+                next.put(mob.getUniqueId(), now);
+                if (last == null || !r.visible(last.clone().add(0, .25, 0), now.clone().add(0, .25, 0), 4)) continue;
+                Vector from = last.toVector().subtract(a.toVector()), to = now.toVector().subtract(a.toVector());
+                if (WarriorMath.crosses(from.dot(normal), to.dot(normal), from.dot(dir), to.dot(dir),
+                        from.getY(), to.getY(), length, b.getY() - a.getY())
+                        && r.consume(p, ESCORT, link, () -> r.taunt(p, mob, 40))) return false;
+            }
+            previous.clear();
+            previous.putAll(next);
+            if (r.now() % 5 == 0) Fx.dustLine(a.add(0, .8, 0), b.add(0, .8, 0), Color.YELLOW, .4);
+            return true;
+        }, null);
         return true;
     }
 
