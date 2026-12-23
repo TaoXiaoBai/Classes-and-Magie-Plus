@@ -163,6 +163,7 @@ public final class ArcherSkills {
         }
         double duration = c.d("duration", 12);
         c.combat().mark(target, p, (long) (duration * 1000), c.d("damage-bonus", 0.25));
+        ArcherRoutes.track(c, target, duration);
         target.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, (int) (duration * 20), 0, false, false, false));
         Fx.dustLine(p.getEyeLocation(), target.getEyeLocation(), Color.fromRGB(220, 30, 30), 0.5);
         c.sound("entity.experience_orb.pickup", 1f, 0.5f);

@@ -25,6 +25,15 @@ public final class LineCrossing {
         this.center = start.clone().add(direction.clone().multiply(0.5));
     }
 
+    /** Keep movement samples only for a continuous, unobstructed tether. Never sweep a teleport. */
+    public LineCrossing follow(SkillRuntime runtime, Location next) {
+        if (!runtime.visible(end, next, 4) || !runtime.visible(start, next, 6)
+                || start.distanceSquared(next) < 1e-6) return null;
+        LineCrossing line = new LineCrossing(start, next);
+        line.previous = previous;
+        return line;
+    }
+
     /** Continue sampling until one eligible crossing is accepted, or the line becomes obstructed. */
     public boolean sample(SkillRuntime runtime, Player owner, Predicate<Mob> accept) {
         if (!runtime.sameRoom(owner.getLocation(), center) || !runtime.visible(start, end, length + 1e-6)) return false;

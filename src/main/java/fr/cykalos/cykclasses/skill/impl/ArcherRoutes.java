@@ -41,6 +41,7 @@ public final class ArcherRoutes implements Listener {
 
     public static void register(SkillService s, CykClasses plugin) {
         s.register("MOVE_TRAP", ArcherRoutes::moveTrap);
+        s.register("TRAIL_SNARE", ArcherRoutes::trail);
     }
 
     private static Location ground(SkillContext c, double range) {
@@ -117,6 +118,48 @@ public final class ArcherRoutes implements Listener {
         r.remove(p, TRAIL);
         lease.value.at = dest;
         Fx.dustCircle(dest, .9, Color.GRAY, 10);
+        return true;
+    }
+
+    private record Hunt(Mob target, CombatService.Mark mark) {}
+    static void track(SkillContext c, LivingEntity target, double seconds) {
+        Player p = c.player();
+        var r = c.plugin().runtime();
+        if (!(target instanceof Mob mob) || !r.enemy(p, mob)) return;
+        var mark = c.combat().markOf(target);
+        if (mark != null) r.mark(p, MARK, mob, MARK, ticks(seconds), new Hunt(mob, mark),
+                () -> c.combat().unmark(mob, mark));
+    }
+
+    private static Hunt hunt(SkillContext c) {
+        var r = c.plugin().runtime();
+        var lease = r.mark(c.player(), MARK, Hunt.class);
+        if (lease == null || !r.enemy(c.player(), lease.value.target)
+                || c.combat().markOf(lease.value.target) != lease.value.mark) return null;
+        return lease.value;
+    }
+
+    private static boolean trail(SkillContext c) {
+        Player p = c.player();
+        var r = c.plugin().runtime();
+        var lease = r.mark(p, TRAP, Trap.class);
+        Hunt hunt = hunt(c);
+        if (lease == null || hunt == null) return false;
+        Location start = lease.value.at.clone().add(0, .25, 0);
+        Location end = hunt.target.getLocation().add(0, .35, 0);
+        if (!r.visible(start, end, 6) || start.distanceSquared(end) < 1e-6
+                || !r.visible(p.getEyeLocation(), start, 32) || !r.visible(p.getEyeLocation(), end, 32)) return false;
+        LineCrossing[] wire = {new LineCrossing(start, end)};
+        r.window(p, TRAIL, ticks(4), owner -> {
+            if (r.mark(owner, TRAP, Trap.class) != lease || hunt(c) != hunt) return false;
+            Location next = hunt.target.getLocation().add(0, .35, 0);
+            wire[0] = wire[0].follow(r, next);
+            if (wire[0] == null || !r.visible(owner.getEyeLocation(), next, 32)
+                    || !r.visible(owner.getEyeLocation(), start, 32)) return false;
+            if (r.now() % 4 == 0) Fx.dustLine(start, next, Color.ORANGE, .3);
+            return wire[0].sample(r, owner, mob -> !mob.equals(hunt.target) && r.ordinary(owner, mob)
+                    && r.now() - lease.start >= 10 && trigger(c, lease, mob, true));
+        }, null);
         return true;
     }
 }
