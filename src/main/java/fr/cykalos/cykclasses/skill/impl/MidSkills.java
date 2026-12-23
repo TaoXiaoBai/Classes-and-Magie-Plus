@@ -300,6 +300,7 @@ public final class MidSkills implements Listener {
 
     private static boolean overflow(SkillContext c) {
         Player p = c.player();
+        if (c.plugin().runtime().active(p, "dawn_prayer")) return false;
         c.plugin().runtime().window(p, LIGHT, 20 * c.i("duration", 5), null, null);
         c.sound("block.beacon.power_select", 1, 1.4f);
         return true;
