@@ -303,8 +303,10 @@ public final class MageSkills {
         c.sound("block.glass.break", 1f, 0.7f);
         c.sound("entity.player.hurt_freeze", 1f, 1f);
         for (LivingEntity e : c.combat().enemiesAround(p, p.getLocation(), radius)) {
+            double before = e.getHealth();
             c.combat().damage(p, e, damage, DamageKind.MAGIC);
-            MageRoutes.nova(c, e, new PotionEffect(PotionEffectType.SLOWNESS, slow, slowLevel, false, true, true), freeze);
+            MageRoutes.nova(c, e, new PotionEffect(PotionEffectType.SLOWNESS, slow, slowLevel, false, true, true), freeze,
+                    e.getHealth() < before && c.plugin().runtime().visible(p.getEyeLocation(), e.getEyeLocation(), radius + 3));
             Fx.particle(e.getLocation().add(0, 1, 0), Particle.ITEM_SNOWBALL, 10, 0.3, 0.05);
         }
         return true;

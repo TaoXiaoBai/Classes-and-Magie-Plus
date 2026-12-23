@@ -124,7 +124,9 @@ public final class MageRoutes implements Listener {
         if (aura == null) return false;
         Path path = aura.value;
         path.step(r, p.getLocation());
-        if (!path.valid(r, p) || !r.consume(p, AURA, aura, () -> true)) return false;
+        if (!path.valid(r, p) || path.points.stream().noneMatch(point ->
+                point.toVector().subtract(path.points.getFirst().toVector()).setY(0).lengthSquared() >= .0025)
+                || !r.consume(p, AURA, aura, () -> true)) return false;
         Set<UUID> seen = new HashSet<>(), paid = new HashSet<>();
         Map<UUID, Long> entered = new HashMap<>();
         r.window(p, TRAIL, 100, owner -> {
@@ -222,13 +224,13 @@ public final class MageRoutes implements Listener {
 
     private static final class Transfer { boolean replaced; }
 
-    static void nova(SkillContext c, LivingEntity mob, PotionEffect effect, int freeze) {
+    static void nova(SkillContext c, LivingEntity mob, PotionEffect effect, int freeze, boolean landed) {
         Player owner = c.player();
         var r = c.plugin().runtime();
         boolean fresh = !mob.hasPotionEffect(PotionEffectType.SLOWNESS);
         boolean applied = mob.addPotionEffect(effect);
         mob.setFreezeTicks(Math.max(mob.getFreezeTicks(), mob.getMaxFreezeTicks() + freeze));
-        if (r.enemy(owner, mob) && fresh && applied && effect.getDuration() > 0
+        if (landed && r.enemy(owner, mob) && fresh && applied && effect.getDuration() > 0
                 && effect.equals(mob.getPotionEffect(PotionEffectType.SLOWNESS))) {
             r.mark(owner, slowKey(mob), mob, "nova_de_givre", effect.getDuration(), effect, null);
         }
@@ -243,7 +245,8 @@ public final class MageRoutes implements Listener {
         var mark = r.mark(p, id, PotionEffect.class);
         var current = target.getPotionEffect(PotionEffectType.SLOWNESS);
         if (mark == null || current == null || mark.value.getAmplifier() != current.getAmplifier()) return false;
-        var others = r.nearby(p, target.getLocation(), 4).stream().filter(m -> !m.equals(target)).limit(2).toList();
+        var others = r.nearby(p, target.getLocation(), 4).stream().filter(m -> !m.equals(target)
+                && r.visible(target.getEyeLocation(), m.getEyeLocation(), 7)).limit(2).toList();
         if (others.isEmpty() || !r.consume(p, id, mark, () -> {
             target.removePotionEffect(PotionEffectType.SLOWNESS);
             return !target.hasPotionEffect(PotionEffectType.SLOWNESS);
@@ -268,8 +271,9 @@ public final class MageRoutes implements Listener {
                 if (mob.addPotionEffect(slow) && slow.equals(mob.getPotionEffect(PotionEffectType.SLOWNESS))) {
                     String slot = slowKey(mob);
                     Transfer transfer = new Transfer();
+                    long expiry = r.now() + 40;
                     r.mark(p, slot, mob, "shatter_frost", 40, transfer, () -> {
-                        if (transfer.replaced) return;
+                        if (transfer.replaced || r.now() >= expiry) return;
                         var left = mob.getPotionEffect(PotionEffectType.SLOWNESS);
                         if (mob.isValid() && left != null && left.getAmplifier() == slow.getAmplifier()
                                 && left.getDuration() <= 40 && !r.active(p, slot)) mob.removePotionEffect(PotionEffectType.SLOWNESS);

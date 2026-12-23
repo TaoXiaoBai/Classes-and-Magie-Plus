@@ -71,13 +71,13 @@ public final class ArrowTracks implements Listener {
     }
 
     private void pulse() {
-        for (var it = flights.entrySet().iterator(); it.hasNext();) {
-            var entry = it.next();
-            Flight f = entry.getValue();
-            if (!live(f) || f.arrow.isInBlock()) { it.remove(); continue; }
+        if (flights.isEmpty()) return;
+        for (Flight f : java.util.List.copyOf(flights.values())) {
+            UUID id = f.arrow.getUniqueId();
+            if (!live(f) || f.arrow.isInBlock()) { flights.remove(id, f); continue; }
             Location now = f.arrow.getLocation();
-            if (intercept(f, now)) it.remove();
-            else entry.setValue(new Flight(f.arrow, f.shooter, now, f.end));
+            if (intercept(f, now)) flights.remove(id, f);
+            else flights.replace(id, f, new Flight(f.arrow, f.shooter, now, f.end));
         }
     }
 
