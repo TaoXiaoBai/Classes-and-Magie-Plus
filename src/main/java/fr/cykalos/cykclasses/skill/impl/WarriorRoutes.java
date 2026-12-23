@@ -155,7 +155,7 @@ public final class WarriorRoutes implements Listener {
         // Unlike a fixed tripwire, both ends move. Require the mob itself to cross the current line.
         var link = r.mark(p, ESCORT, other, ESCORT, 100, other, () -> r.remove(p, ESCORT + ":sample"));
         Map<UUID, Location> previous = new HashMap<>();
-        for (Mob mob : r.nearby(p, p.getLocation().midpoint(other.getLocation()), 9)) {
+        for (Mob mob : r.nearby(p, p.getLocation().add(other.getLocation()).multiply(.5), 9)) {
             previous.put(mob.getUniqueId(), mob.getLocation());
         }
         r.window(p, ESCORT + ":sample", 100, owner -> {
@@ -170,7 +170,7 @@ public final class WarriorRoutes implements Listener {
             dir.normalize();
             Vector normal = new Vector(-dir.getZ(), 0, dir.getX());
             Map<UUID, Location> next = new HashMap<>();
-            for (Mob mob : r.nearby(p, a.clone().midpoint(b), 9)) {
+            for (Mob mob : r.nearby(p, a.clone().add(b).multiply(.5), 9)) {
                 if (!r.ordinary(p, mob) || p.equals(mob.getTarget())) continue;
                 Location now = mob.getLocation(), last = previous.get(mob.getUniqueId());
                 next.put(mob.getUniqueId(), now);
