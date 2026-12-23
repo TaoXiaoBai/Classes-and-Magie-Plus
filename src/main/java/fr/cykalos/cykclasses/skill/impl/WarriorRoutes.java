@@ -37,6 +37,7 @@ public final class WarriorRoutes implements Listener {
                 plugin.getServer().getPluginManager().registerEvents(new WarriorRoutes(plugin), plugin));
         s.register("VENDETTA", WarriorRoutes::vendetta);
         s.register("WAR_DRAUGHT", WarriorRoutes::drink);
+        s.register("BREAK_SIEGE", WarriorRoutes::siege);
     }
 
     private static LivingEntity source(EntityDamageByEntityEvent event) {
@@ -76,6 +77,27 @@ public final class WarriorRoutes implements Listener {
         });
         if (!moved) c.noTarget();
         return moved;
+    }
+
+    private static boolean siege(SkillContext c) {
+        var r = c.plugin().runtime();
+        Player p = c.player();
+        long left = c.combat().status(p).rageUntil - System.currentTimeMillis();
+        var targets = r.nearby(p, p.getLocation(), 3).stream().limit(3).toList();
+        if (left <= 0 || !r.active(p, RAGE) || targets.isEmpty()) {
+            c.noTarget();
+            return false;
+        }
+        r.remove(p, RAGE); // stops lifesteal and bonus BEFORE the first attack
+        for (Mob target : targets) {
+            if (r.enemy(p, target) && p.getLocation().distanceSquared(target.getLocation()) <= 9
+                    && r.visible(p.getEyeLocation(), target.getEyeLocation(), 6)) {
+                c.combat().hit(p, target, WarriorMath.siege(left), DamageKind.MELEE);
+            }
+        }
+        Fx.circle(p.getLocation().add(0, .8, 0), 2.5, Particle.SWEEP_ATTACK, 10);
+        c.sound("entity.player.attack.sweep", 1, .7f);
+        return true;
     }
 
     private static boolean drink(SkillContext c) {
