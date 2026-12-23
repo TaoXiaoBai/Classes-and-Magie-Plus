@@ -18,6 +18,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 
@@ -35,6 +36,7 @@ public final class WarriorRoutes implements Listener {
         plugin.getServer().getScheduler().runTask(plugin, () ->
                 plugin.getServer().getPluginManager().registerEvents(new WarriorRoutes(plugin), plugin));
         s.register("VENDETTA", WarriorRoutes::vendetta);
+        s.register("WAR_DRAUGHT", WarriorRoutes::drink);
     }
 
     private static LivingEntity source(EntityDamageByEntityEvent event) {
@@ -74,5 +76,54 @@ public final class WarriorRoutes implements Listener {
         });
         if (!moved) c.noTarget();
         return moved;
+    }
+
+    private static boolean drink(SkillContext c) {
+        var r = c.plugin().runtime();
+        Player p = c.player();
+        var status = c.combat().status(p);
+        int ticks = WarriorMath.ticks(status.rageUntil - System.currentTimeMillis());
+        if (ticks < 1 || status.rageLifesteal <= 0 || !r.active(p, RAGE) || r.active(p, DRINK)) {
+            c.noTarget();
+            return false;
+        }
+        r.mark(p, DRINK, p, DRINK, ticks, status.rageUntil, null);
+        c.sound("entity.generic.drink", .6f, .9f);
+        return true;
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void loseSpeed(EntityPotionEffectEvent event) {
+        if (event.getEntity() instanceof Player p && event.getModifiedType().equals(PotionEffectType.SPEED)) {
+            var speed = plugin.runtime().mark(p, "rage:speed", boolean[].class);
+            if (speed != null) speed.value[0] = false;
+        }
+    }
+
+    private record Deferred(Player attacker, SkillRuntime.Mark<Long> charge, double original) {}
+    private static final Map<EntityDamageByEntityEvent, Deferred> deferred = new java.util.WeakHashMap<>();
+
+    /** At HIGH suppress just this hit's ordinary steal. MONITOR discards cancelled/zero hits. */
+    public static boolean deferDraught(CykClasses plugin, Player attacker, EntityDamageByEntityEvent event, double heal) {
+        var r = plugin.runtime();
+        var charge = r.mark(attacker, DRINK, Long.class);
+        if (charge == null || heal <= 0 || !r.enemy(attacker, event.getEntity())
+                || plugin.combat().status(attacker).rageUntil != charge.value) return false;
+        deferred.put(event, new Deferred(attacker, charge, heal));
+        return true;
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void settleDrink(EntityDamageByEntityEvent event) {
+        Deferred pending = deferred.remove(event);
+        if (pending == null || event.isCancelled() || !(event.getFinalDamage() > 0)) return;
+        Player p = pending.attacker;
+        var r = plugin.runtime();
+        if (!r.enemy(p, event.getEntity()) || !r.active(p, RAGE)
+                || plugin.combat().status(p).rageUntil != pending.charge.value) return;
+        // In a nested attack the inner hit might already have spent this charge.
+        double refund = r.consume(p, DRINK, pending.charge, () -> true) ? 3 : pending.original;
+        var max = p.getAttribute(Attribute.MAX_HEALTH);
+        if (max != null) p.setHealth(Math.min(max.getValue(), p.getHealth() + refund));
     }
 }

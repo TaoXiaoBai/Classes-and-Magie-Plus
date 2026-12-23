@@ -104,12 +104,35 @@ public final class WarriorSkills {
     private static boolean bloodRage(SkillContext c) {
         Player p = c.player();
         Status st = c.combat().status(p);
+        var runtime = c.plugin().runtime();
+        runtime.remove(p, "rage_sanguinaire");
         st.rageUntil = System.currentTimeMillis() + (long) (c.d("duration", 10) * 1000);
         st.rageLifesteal = c.d("lifesteal", 0.25);
         st.rageBonus = c.d("damage-bonus", 0.3);
-        p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, (int) (c.d("duration", 10) * 20), 0, false, false, true));
-        c.repeat(0, 5, (int) (c.d("duration", 10) * 4), tick ->
-                Fx.dust(p.getLocation().add(0, 1, 0), Color.fromRGB(150, 0, 0), 1.4f, 4, 0.4));
+        int duration = Math.max(1, (int) (c.d("duration", 10) * 20));
+        boolean own = !p.hasPotionEffect(PotionEffectType.SPEED);
+        boolean added = p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, duration, 0, false, false, true));
+        boolean[] speed = {own && added};
+        if (speed[0]) runtime.mark(p, "rage:speed", p, "rage_sanguinaire", duration, speed, null);
+        runtime.put(p, "rage_sanguinaire", p.getLocation(), duration, () -> {
+            st.rageUntil = 0;
+            runtime.remove(p, "war_draught");
+            runtime.remove(p, "rage:fx");
+            if (speed[0]) {
+                runtime.remove(p, "rage:speed");
+                var current = p.getPotionEffect(PotionEffectType.SPEED);
+                if (current != null && current.getAmplifier() == 0 && !current.hasParticles()
+                        && current.getDuration() <= duration) p.removePotionEffect(PotionEffectType.SPEED);
+            }
+        });
+        runtime.window(p, "rage:fx", duration, who -> {
+            if (st.rageUntil <= System.currentTimeMillis()) {
+                runtime.remove(who, "rage_sanguinaire");
+                return false;
+            }
+            if (runtime.now() % 5 == 0) Fx.dust(who.getLocation().add(0, 1, 0), Color.fromRGB(150, 0, 0), 1.4f, 4, 0.4);
+            return true;
+        }, null);
         c.sound("entity.wither.ambient", 0.6f, 1.6f);
         return true;
     }
