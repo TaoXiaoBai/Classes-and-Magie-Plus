@@ -12,6 +12,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.potion.PotionEffectType;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -30,6 +31,24 @@ public final class ClericRoutes implements Listener {
         plugin.getServer().getScheduler().runTask(plugin, () ->
                 plugin.getServer().getPluginManager().registerEvents(routes, plugin));
         s.register("PRAYER_SEAL", routes::seal);
+        s.register("ABSOLUTION", ClericRoutes::absolve);
+    }
+
+    private static boolean absolve(SkillContext c) {
+        Player p = c.player();
+        var r = c.plugin().runtime();
+        var mark = r.mark(p, SEAL, Player.class);
+        if (mark == null || !linked(r, p, mark.value)) return false;
+        return r.consume(p, SEAL, mark, () -> {
+            Player q = mark.value;
+            if (q.getFireTicks() > 0) {
+                q.setFireTicks(0);
+                return q.getFireTicks() <= 0;
+            }
+            if (!q.hasPotionEffect(PotionEffectType.POISON)) return false;
+            q.removePotionEffect(PotionEffectType.POISON);
+            return !q.hasPotionEffect(PotionEffectType.POISON);
+        });
     }
 
     private static boolean linked(SkillRuntime r, Player p, Player q) {
