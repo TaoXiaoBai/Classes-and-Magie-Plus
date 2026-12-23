@@ -215,7 +215,13 @@ public final class MageSkills {
         double radius = c.d("radius", 2.5);
         int fire = (int) (c.d("burn-seconds", 4) * 20);
         c.sound("entity.blaze.shoot", 1f, 1f);
-        SpellProjectile.launch(c, p.getEyeLocation(), p.getEyeLocation().getDirection(), c.d("speed", 1.2), c.d("range", 30),
+        double speed = c.d("speed", 1.2), range = c.d("range", 30);
+        if (!(speed > 0 && range > 0 && range <= 128)) return false;
+        var runtime = c.plugin().runtime();
+        var flight = runtime.mark(p, "fireball:flight", p, "boule_de_feu", (int) Math.ceil(range / speed) + 3, true, null);
+        SpellProjectile.launch(c, p.getEyeLocation(), p.getEyeLocation().getDirection(), speed, range,
+                () -> runtime.mark(p, "fireball:flight", Boolean.class) == flight,
+                entity -> c.combat().isValidTarget(p, entity),
                 loc -> {
                     Fx.particle(loc, Particle.FLAME, 3, 0.08, 0.01);
                     Fx.particle(loc, Particle.SMOKE, 1, 0.05, 0);
@@ -225,8 +231,10 @@ public final class MageSkills {
                     Fx.particle(loc, Particle.LAVA, 10, 0.6, 0);
                     c.sound(loc, "entity.generic.explode", 0.9f, 1.3f);
                     for (LivingEntity e : c.combat().enemiesAround(p, loc, radius)) {
+                        double before = e.getHealth();
                         c.combat().damage(p, e, e.equals(target) ? damage : damage * 0.6, DamageKind.MAGIC);
-                        e.setFireTicks(Math.max(e.getFireTicks(), fire));
+                        MageRoutes.ignite(c, e, fire, e.getHealth() < before && runtime.visible(loc, e.getEyeLocation(), radius + 3)
+                                && runtime.mark(p, "fireball:flight", Boolean.class) == flight);
                     }
                 });
         return true;
@@ -253,7 +261,7 @@ public final class MageSkills {
                 c.sound(impact, "entity.generic.explode", 0.6f, 1.2f);
                 for (LivingEntity e : c.combat().enemiesAround(p, impact, radius)) {
                     c.combat().damage(p, e, damage, DamageKind.MAGIC);
-                    e.setFireTicks(Math.max(e.getFireTicks(), 60));
+                    MageRoutes.ignite(c, e, 60, false);
                 }
             });
         }
@@ -274,7 +282,7 @@ public final class MageSkills {
             if (tick % 2 == 0) {
                 for (LivingEntity e : c.combat().enemiesAround(p, p.getLocation(), radius)) {
                     c.combat().damage(p, e, damage, DamageKind.MAGIC);
-                    e.setFireTicks(Math.max(e.getFireTicks(), 40));
+                    MageRoutes.ignite(c, e, 40, false);
                 }
             }
         });

@@ -49,6 +49,62 @@ public final class MageRoutes implements Listener {
         s.register("THIN_ICE", MageRoutes::ice);
         s.register("FROST_SEAL", MageRoutes::seal);
         s.register("SHATTER_FROST", MageRoutes::shatter);
+        s.register("DRAW_FLAME", MageRoutes::draw);
+    }
+
+    private static String fireKey(LivingEntity mob) { return "fireball:burn:" + mob.getUniqueId(); }
+
+    private static void forgetFire(SkillRuntime r, LivingEntity mob) {
+        for (Player player : mob.getWorld().getPlayers()) r.remove(player, fireKey(mob));
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void burn(EntityCombustEvent e) {
+        if (e.getEntity() instanceof Mob mob) forgetFire(plugin.runtime(), mob);
+    }
+
+    static void ignite(SkillContext c, LivingEntity mob, int ticks, boolean fromBall) {
+        var r = c.plugin().runtime();
+        Player owner = c.player();
+        int old = mob.getFireTicks();
+        if (old >= ticks) return;
+        forgetFire(r, mob);
+        mob.setFireTicks(ticks);
+        if (!fromBall || old > 0 || ticks <= 0 || mob.getFireTicks() != ticks || !r.enemy(owner, mob)) return;
+        String key = fireKey(mob);
+        var mark = r.mark(owner, key, mob, "boule_de_feu", ticks, ticks, () -> r.remove(owner, key + ":watch"));
+        r.window(owner, key + ":watch", ticks, p -> {
+            if (burning(mob, mark.end - r.now())) return true;
+            r.remove(p, key);
+            return false;
+        }, null);
+    }
+
+    private static boolean burning(LivingEntity mob, long remaining) {
+        return mob.getFireTicks() > 0 && Math.abs(mob.getFireTicks() - remaining) <= 1;
+    }
+
+    private static boolean draw(SkillContext c) {
+        var r = c.plugin().runtime();
+        Player p = c.player();
+        var target = r.aim(p, 12, e -> r.enemy(p, e));
+        if (target == null) { c.noTarget(); return false; }
+        String key = fireKey(target);
+        var mark = r.mark(p, key, Integer.class);
+        if (mark == null || !burning(target, mark.end - r.now())) return false;
+        return r.consume(p, key, mark, () -> {
+            int moved = 0;
+            for (Mob mob : r.nearby(p, target.getLocation(), 2)) {
+                if (target.equals(mob) || !r.ordinary(p, mob)) continue;
+                Vector delta = mob.getLocation().subtract(target.getLocation()).toVector().setY(0);
+                if (delta.lengthSquared() < 1e-6) continue;
+                Location to = mob.getLocation().add(delta.normalize().multiply(2));
+                if (r.land(mob, to, 2.001) && ++moved == 2) break;
+            }
+            if (moved == 0) return false;
+            if (r.active(p, key) && burning(target, mark.end - r.now())) target.setFireTicks(0);
+            return true;
+        });
     }
 
     private static String slowKey(LivingEntity mob) { return "nova:slow:" + mob.getUniqueId(); }
