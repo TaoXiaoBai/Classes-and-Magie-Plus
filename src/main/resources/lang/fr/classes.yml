@@ -1002,7 +1002,7 @@ classes:
             ui: {role: 位移}
             name: "<gold>借影"
             icon: BLACK_CANDLE
-            description: ["<gray>用掉留影，沿面朝方向落在留影 3 格内的暗处。", "<gray>原地和留影处都要能通行。"]
+            description: ["<gray>用掉 6 格内的留影，沿面朝方向", "<gray>落在留影前方 3 格的暗处，亮度不能超过 7。"]
             mana: 18
             cooldown: 20
             unlock-level: 30
@@ -1015,7 +1015,7 @@ classes:
             ui: {role: 控制}
             name: "<gold>灭灯"
             icon: SOUL_LANTERN
-            description: ["<gray>标记影幕内一只普通怪 5 秒。", "<gray>它再盯上队友时会转向影幕中心 1 秒。", "<gray>提前攻击它会破印。"]
+            description: ["<gray>标记影幕内一只普通怪 5 秒。", "<gray>它再盯上你或队友时会转向影幕中心 1 秒。", "<gray>提前攻击它会破印。"]
             mana: 15
             cooldown: 18
             unlock-level: 35
@@ -1026,7 +1026,7 @@ classes:
             ui: {role: 辅助}
             name: "<gold>断后"
             icon: ARMOR_STAND
-            description: ["<gray>解除隐没，留下 3 秒替身。", "<gray>引开 5 格内至多三只普通怪，", "<gray>替身破灭时反击最后的攻击者，基础伤害 6 点。"]
+            description: ["<gray>解除隐没，留下 3 秒替身。", "<gray>引开 5 格内至多三只普通怪。", "<gray>近战怪靠近替身就会击破它，受到 6 点基础伤害。"]
             mana: 24
             cooldown: 26
             unlock-level: 40
