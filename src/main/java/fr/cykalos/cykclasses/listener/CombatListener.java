@@ -205,6 +205,7 @@ public final class CombatListener implements Listener {
             victim.playSound(Sound.sound(Key.key("item.shield.block"), Sound.Source.PLAYER, 1f, 1.8f));
             Fx.particle(victim.getLocation().add(0, 1, 0), Particle.ENCHANTED_HIT, 20, 0.4, 0.2);
             if (source != null && plugin.combat().isValidTarget(victim, source)) {
+                fr.cykalos.cykclasses.skill.impl.AssassinRoutes.parried(plugin, victim, source, byEntity);
                 plugin.combat().damage(victim, source, st.parryCounter, DamageKind.MELEE);
             }
             return;

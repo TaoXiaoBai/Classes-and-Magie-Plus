@@ -45,6 +45,11 @@ public final class MidSkills implements Listener {
         s.register("SEVER_VEIN", MidSkills::sever);
         s.register("SHARE_BURDEN", MidSkills::share);
         s.register("OVERFLOW", MidSkills::overflow);
+        WarriorRoutes.register(s, plugin);
+        MageRoutes.register(s, plugin);
+        ArcherRoutes.register(s, plugin);
+        AssassinRoutes.register(s, plugin);
+        ClericRoutes.register(s, plugin);
     }
 
     private static Vector forward(Player p) {
