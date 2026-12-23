@@ -59,7 +59,7 @@ public final class WarriorRoutes implements Listener {
         if (!(event.getEntity() instanceof Player p) || !(event.getFinalDamage() > 0)) return;
         var r = plugin.runtime();
         var attacker = source(event);
-        if (attacker instanceof Mob mob && r.basicAttack(p, mob, event)) {
+        if (attacker instanceof Mob mob && r.nativeMob(mob) && r.basicAttack(p, mob, event)) {
             r.mark(p, CHASE, mob, CHASE, 60, mob, null);
         }
     }
@@ -69,7 +69,7 @@ public final class WarriorRoutes implements Listener {
         Player p = c.player();
         var hit = r.mark(p, CHASE, Mob.class);
         boolean moved = r.consume(p, CHASE, hit, () -> {
-            if (!r.ordinary(p, hit.value)) return false;
+            if (!r.ordinary(p, hit.value) || !r.nativeMob(hit.value)) return false;
             Location start = p.getLocation();
             Vector direction = hit.value.getLocation().subtract(start).toVector().setY(0);
             double length = WarriorMath.chase(direction.length());
@@ -115,6 +115,7 @@ public final class WarriorRoutes implements Listener {
             return false;
         }
         r.loss(p, SHARE, ally, 120, hit -> {
+            if (!r.nativeMob(hit.source())) return false;
             if (!linked(r, p, ally, 6) || p.isInvulnerable()) return true;
             double before = p.getHealth();
             var max = ally.getAttribute(Attribute.MAX_HEALTH);
@@ -171,7 +172,7 @@ public final class WarriorRoutes implements Listener {
             Vector normal = new Vector(-dir.getZ(), 0, dir.getX());
             Map<UUID, Location> next = new HashMap<>();
             for (Mob mob : r.nearby(p, a.clone().add(b).multiply(.5), 9)) {
-                if (!r.ordinary(p, mob) || p.equals(mob.getTarget())) continue;
+                if (!r.ordinary(p, mob) || !r.nativeMob(mob) || p.equals(mob.getTarget())) continue;
                 Location now = mob.getLocation(), last = previous.get(mob.getUniqueId());
                 next.put(mob.getUniqueId(), now);
                 if (last == null || !r.visible(last.clone().add(0, .25, 0), now.clone().add(0, .25, 0), 4)) continue;
@@ -224,7 +225,7 @@ public final class WarriorRoutes implements Listener {
         var max = target.getAttribute(Attribute.MAX_HEALTH);
         if (max == null || !WarriorMath.crossed(target.getHealth(), hit.amount(), max.getValue())) return false;
         var r = plugin.runtime();
-        if (!linked(r, owner, mark.value.partner, 8)) return false;
+        if (!r.nativeMob(hit.source()) || !linked(r, owner, mark.value.partner, 8)) return false;
         return r.consume(owner, OATH, mark, () -> {
             double amount = Math.min(6, donor.getAbsorptionAmount());
             if (amount > 0) r.claimProtection(target, () -> credit(owner, target, donor, amount));
@@ -237,7 +238,7 @@ public final class WarriorRoutes implements Listener {
         if (!(event.getEntity() instanceof Player p) || !(event.getDamage() > 0)) return;
         var r = plugin.runtime();
         var mark = r.mark(p, OATH, Pledge.class);
-        if (mark == null || mark.value.bank <= 0 || !r.basicAttack(p, source(event), event)
+        if (mark == null || mark.value.bank <= 0 || !r.nativeMob(source(event)) || !r.basicAttack(p, source(event), event)
                 || r.active(p, OATH + ":pending") || event.getFinalDamage() >= p.getHealth()) return;
         double hp = p.getHealth(), yellow = p.getAbsorptionAmount();
         if (!(event.getFinalDamage() > 0 || yellow > 0)) return;

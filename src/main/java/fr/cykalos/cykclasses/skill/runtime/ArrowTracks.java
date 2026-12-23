@@ -37,8 +37,7 @@ public final class ArrowTracks implements Listener {
 
     private boolean nativeSource(Mob mob) {
         if (!mob.isValid() || mob.isDead() || plugin.runtime().boss(mob)) return false;
-        if (plugin.mythic() != null) return !plugin.mythic().isMythicMob(mob);
-        return !plugin.getServer().getPluginManager().isPluginEnabled("MythicMobs");
+        return plugin.runtime().nativeMob(mob);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

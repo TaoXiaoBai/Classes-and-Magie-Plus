@@ -325,7 +325,7 @@ public final class ArcherRoutes implements Listener {
 
     private static boolean controllable(SkillContext c, Mob mob) {
         return c.plugin().runtime().ordinary(c.player(), mob)
-                && (c.plugin().mythic() == null || c.plugin().mythic().info(mob).isEmpty());
+                && c.plugin().runtime().nativeMob(mob);
     }
 
     private static String effectKey(Mob mob, PotionEffectType type) {

@@ -228,6 +228,11 @@ public final class SkillRuntime implements Listener, AutoCloseable {
 
     public boolean ordinary(Player owner, Entity target) { return enemy(owner, target) && !boss(target); }
 
+    /** Strict provenance for route-only attack reactions. Legacy basicAttack stays unchanged. */
+    public boolean nativeMob(Entity entity) {
+        return entity instanceof Mob && (plugin.mythic() == null || plugin.mythic().confirmedNonMythic(entity));
+    }
+
     /** Unknown Mythic skill damage can look like a normal melee hit. Fail closed. */
     public boolean basicAttack(Player owner, LivingEntity source, EntityDamageEvent event) {
         if (!ordinary(owner, source) || !mythic(source).isEmpty()) return false;

@@ -51,7 +51,7 @@ public final class AssassinRoutes implements Listener {
     }
 
     private boolean ordinary(Player p, LivingEntity e) {
-        return plugin.runtime().ordinary(p, e) && (plugin.mythic() == null || plugin.mythic().info(e).isEmpty());
+        return plugin.runtime().ordinary(p, e) && plugin.runtime().nativeMob(e);
     }
 
     private static String entry(Mob m) { return "disarm_turn:" + m.getUniqueId(); }
@@ -81,7 +81,7 @@ public final class AssassinRoutes implements Listener {
         var r = plugin.runtime();
         if (!r.active(p, PARRY)) return;
         r.remove(p, PARRY);
-        if (!r.basicAttack(p, foe, hit)) return;
+        if (!r.nativeMob(foe) || !r.basicAttack(p, foe, hit)) return;
         int ticks = AssassinMath.ticks(3);
         var path = new Path();
         r.mark(p, RETURN, p, "parade", ticks, path, () -> r.remove(p, "assassin:trace"));

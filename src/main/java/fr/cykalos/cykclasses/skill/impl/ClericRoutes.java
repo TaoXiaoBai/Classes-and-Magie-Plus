@@ -67,7 +67,7 @@ public final class ClericRoutes implements Listener {
             if (r.now() % 5 == 0) Fx.dustLine(a, b, Color.GREEN, .25);
             return line.sample(r, owner, m -> {
                 if (roots.value.original.contains(m.getUniqueId()) || caught.contains(m.getUniqueId())
-                        || !r.ordinary(owner, m) || c.plugin().mythic() != null && c.plugin().mythic().info(m).isPresent()
+                        || !r.ordinary(owner, m) || !r.nativeMob(m)
                         || !r.stop(owner, m, ClericMath.ticks(1.5))) return false;
                 caught.add(m.getUniqueId());
                 return caught.size() == 2;

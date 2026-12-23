@@ -17,6 +17,23 @@ public final class MythicHook {
     public record MobInfo(String internalName, String displayName, double level) {
     }
 
+    private long lastLookupWarning;
+
+    /** Main thread only. Unlike display lookups, an unavailable manager is not a negative result. */
+    public boolean confirmedNonMythic(Entity entity) {
+        try {
+            return MythicBukkit.inst().getMobManager().getActiveMob(entity.getUniqueId()).isEmpty();
+        } catch (RuntimeException | LinkageError failure) {
+            long now = System.nanoTime();
+            if (lastLookupWarning == 0 || now - lastLookupWarning >= 60_000_000_000L) {
+                lastLookupWarning = now;
+                org.bukkit.Bukkit.getLogger().log(java.util.logging.Level.WARNING,
+                        "[CaM+] MythicMobs lookup failed; skipping route interception", failure);
+            }
+            return false;
+        }
+    }
+
     public Optional<MobInfo> info(Entity entity) {
         try {
             Optional<ActiveMob> opt = MythicBukkit.inst().getMobManager().getActiveMob(entity.getUniqueId());
