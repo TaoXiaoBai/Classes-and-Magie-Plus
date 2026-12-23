@@ -41,6 +41,7 @@ public final class AssassinRoutes implements Listener {
         s.register("REAR_GUARD", routes::rear);
         s.register("DISARM_TURN", routes::turn);
         s.register("SLIP_PAST", routes::slip);
+        s.register("RIPOSTE_PATH", AssassinRoutes::riposte);
     }
 
     private static Vector forward(Location at) {
@@ -56,6 +57,92 @@ public final class AssassinRoutes implements Listener {
     private static String entry(Mob m) { return "disarm_turn:" + m.getUniqueId(); }
 
     private static final String PARRY = "assassin:parry", RETURN = "riposte_path";
+
+    private static final class Path {
+        Location start;
+        Location end;
+        Vector axis;
+        long launched;
+        boolean returning;
+
+        boolean sample(Location here, long tick) {
+            if (start == null || here.getWorld() != start.getWorld()) return false;
+            if (tick > launched + 8) return here.distanceSquared(end) <= .25;
+            Vector delta = here.toVector().subtract(start.toVector());
+            double along = delta.dot(axis);
+            double lateral = delta.getX() * axis.getZ() - delta.getZ() * axis.getX();
+            if (!AssassinMath.onPath(along, lateral, delta.getY()) || here.distanceSquared(end) > 4) return false;
+            end = here;
+            return true;
+        }
+    }
+
+    /** Called only inside the old successful parry branch, before its counter can kill the attacker. */
+    public static void parried(CykClasses plugin, Player p, LivingEntity foe, EntityDamageByEntityEvent hit) {
+        var r = plugin.runtime();
+        if (!r.active(p, PARRY)) return;
+        r.remove(p, PARRY);
+        if (!r.basicAttack(p, foe, hit)) return;
+        int ticks = AssassinMath.ticks(3);
+        var path = new Path();
+        r.mark(p, RETURN, p, "parade", ticks, path, () -> r.remove(p, "assassin:trace"));
+        r.window(p, "assassin:trace", ticks, owner -> {
+            if (path.start != null && !path.sample(owner.getLocation(), r.now())) {
+                r.remove(owner, RETURN);
+                return false;
+            }
+            return true;
+        }, null);
+    }
+
+    static void lunging(SkillContext c) {
+        var r = c.plugin().runtime();
+        Player p = c.player();
+        var mark = r.mark(p, RETURN, Path.class);
+        if (mark == null || mark.value.start != null || !r.canLand(p, p.getLocation(), 0)) return;
+        Path path = mark.value;
+        path.start = path.end = p.getLocation();
+        path.axis = forward(path.start);
+        path.launched = r.now();
+        r.guardMovement(p, 8);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void moved(PlayerTeleportEvent event) {
+        var r = plugin.runtime();
+        Player p = event.getPlayer();
+        var mark = r.mark(p, RETURN, Path.class);
+        if (mark != null && mark.value.start != null && !mark.value.returning) r.remove(p, RETURN);
+    }
+
+    private static boolean riposte(SkillContext c) {
+        Player p = c.player();
+        var r = c.plugin().runtime();
+        var mark = r.mark(p, RETURN, Path.class);
+        if (mark == null) return false;
+        Path path = mark.value;
+        Location from = p.getLocation();
+        if (path.start == null || r.now() <= path.launched + 8 || !path.sample(from, r.now())
+                || from.distanceSquared(path.start) < .25 || !r.canLand(p, path.start, 8.5)) return false;
+        return r.consume(p, RETURN, mark, () -> {
+            path.returning = true;
+            try {
+                if (!r.land(p, path.start, 8.5)) return false;
+            } finally { path.returning = false; }
+            p.setVelocity(new Vector());
+            p.setFallDistance(0);
+            Vector line = from.toVector().subtract(path.start.toVector());
+            int count = 0;
+            for (Mob foe : r.nearby(p, path.start, 10)) {
+                Vector d = foe.getLocation().toVector().subtract(path.start.toVector());
+                if (AssassinMath.distanceSquared(d.getX(), d.getY(), d.getZ(), line.getX(), line.getY(), line.getZ()) > 1.7 * 1.7
+                        || !r.enemy(p, foe) || !r.visible(p.getEyeLocation(), foe.getEyeLocation(), 12)) continue;
+                c.combat().hit(p, foe, c.d("damage", 7), DamageKind.MELEE);
+                if (++count == 3) break;
+            }
+            return true;
+        });
+    }
 
     private boolean slip(SkillContext c) {
         Player p = c.player();

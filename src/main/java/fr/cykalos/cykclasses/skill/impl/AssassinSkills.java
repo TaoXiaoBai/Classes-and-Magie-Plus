@@ -243,6 +243,7 @@ public final class AssassinSkills {
         Player p = c.player();
         Vector dir = p.getLocation().getDirection().normalize().multiply(c.d("power", 1.3));
         dir.setY(Math.max(0.1, Math.min(0.4, dir.getY())));
+        AssassinRoutes.lunging(c);
         p.setVelocity(dir);
         double damage = c.d("damage", 6);
         Set<UUID> hit = new HashSet<>();
