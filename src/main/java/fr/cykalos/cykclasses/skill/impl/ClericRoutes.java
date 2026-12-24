@@ -190,7 +190,7 @@ public final class ClericRoutes implements Listener {
                 }
                 if (r.now() % 5 == 0) Fx.dustCircle(at.clone().add(0, .15, 0), .8, Color.GREEN, 10);
                 var ally = at.getNearbyLivingEntities(1).stream().filter(Player.class::isInstance).map(Player.class::cast)
-                        .filter(q -> r.ally(owner, q) && deficit(q) > 0 && q.getLocation().distanceSquared(at) <= 1
+                        .filter(q -> r.ally(owner, q) && injured(q) && q.getLocation().distanceSquared(at) <= 1
                                 && r.visible(at.clone().add(0, .2, 0), q.getEyeLocation(), 3))
                         .min(Comparator.comparingDouble(q -> q.getLocation().distanceSquared(at)));
                 if (ally.isEmpty()) return true;
@@ -216,12 +216,17 @@ public final class ClericRoutes implements Listener {
         return max == null ? 0 : ClericMath.deficit(q.getHealth(), max.getValue());
     }
 
+    private static boolean injured(Player q) {
+        var max = q.getAttribute(Attribute.MAX_HEALTH);
+        return max != null && ClericMath.injured(q.getHealth(), max.getValue());
+    }
+
     static void relay(SkillContext c, Player first, double left) {
         Player p = c.player();
         var r = c.plugin().runtime();
         var recipients = first.getLocation().getNearbyLivingEntities(6).stream()
                 .filter(Player.class::isInstance).map(Player.class::cast)
-                .filter(q -> !q.equals(first) && r.ally(p, q) && deficit(q) > 0
+                .filter(q -> !q.equals(first) && r.ally(p, q) && injured(q)
                         && q.getLocation().distanceSquared(first.getLocation()) <= 36
                         && r.visible(first.getEyeLocation(), q.getEyeLocation(), 7))
                 .sorted(Comparator.comparingDouble(ClericRoutes::deficit).reversed().thenComparing(Player::getUniqueId))

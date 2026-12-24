@@ -322,7 +322,7 @@ public final class MidSkills implements Listener {
         Location at = first.getLocation();
         first.getWorld().getPlayers().stream().filter(q -> !q.equals(first) && r.ally(p, q)
                 && q.getLocation().distanceSquared(at) <= radius * radius
-                && q.getHealth() < q.getAttribute(Attribute.MAX_HEALTH).getValue()
+                && ClericMath.injured(q.getHealth(), q.getAttribute(Attribute.MAX_HEALTH).getValue())
                 && r.visible(first.getEyeLocation(), q.getEyeLocation(), radius + 1))
                 .min(Comparator.comparingDouble(q -> q.getLocation().distanceSquared(at))).ifPresent(q -> {
                     c.combat().healExact(p, q, Math.min(excess, def.d("cap", 4)));

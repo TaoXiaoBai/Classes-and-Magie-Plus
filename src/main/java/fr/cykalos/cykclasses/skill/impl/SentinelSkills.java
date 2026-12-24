@@ -176,7 +176,7 @@ public final class SentinelSkills implements Listener {
         LivingEntity target = r.aim(owner, c.d("range", 14), entity -> {
             if (!(entity instanceof Player ally)) return r.enemy(owner, entity);
             var max = ally.getAttribute(Attribute.MAX_HEALTH);
-            return max != null && ally.getHealth() < max.getValue();
+            return max != null && ClericMath.injured(ally.getHealth(), max.getValue());
         });
         if (target == null) {
             c.noTarget();

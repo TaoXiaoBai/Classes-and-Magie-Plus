@@ -15,6 +15,11 @@ public final class ClericMath {
         return max > 0 ? Math.max(0, 1 - health / max) : 0;
     }
 
+    /** Entity health is stored as float, the attribute cap as double. Only gate target selection. */
+    public static boolean injured(double health, double max) {
+        return health < max - 0.01;
+    }
+
     public static double pull(double distance) { return Math.min(2, Math.max(0, distance)); }
 
     public static int ticks(double seconds) { return Math.max(1, (int) (seconds * 20)); }
