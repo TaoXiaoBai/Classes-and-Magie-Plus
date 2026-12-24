@@ -155,6 +155,21 @@ public final class StatsService {
         return out;
     }
 
+    /** Read live ranks so a reset also revokes conditional skills already in flight. */
+    public boolean unlocked(PlayerProfile profile, fr.cykalos.cykclasses.content.TreeUnlock flag) {
+        if (profile == null || !plugin.modules().skillTree()) return false;
+        for (SkillTree tree : treesOf(profile)) {
+            String prefix = tree.classId() + ":";
+            for (TreeNode node : tree.nodes().values()) {
+                if (node.unlocks().contains(flag) && profile.getNodeRank(prefix + node.id()) > 0
+                        && profile.getLevel() >= node.requiredLevel()
+                        && (node.requiredSubclass() == null || node.requiredSubclass().equals(profile.getSubclassId()))
+                        && node.requires().stream().allMatch(id -> profile.getNodeRank(prefix + id) > 0)) return true;
+            }
+        }
+        return false;
+    }
+
     public void invalidate(UUID uuid) {
         cache.remove(uuid);
     }

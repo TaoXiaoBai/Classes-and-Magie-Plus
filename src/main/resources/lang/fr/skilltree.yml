@@ -289,6 +289,18 @@ trees:
         required-subclass: pyromancien
         description: ["<gray>Pluie de météores dévastatrice."]
         skills: {pluie_de_meteores: {damage: 0.15, cooldown: -0.1}}
+      undying_ember:
+        name: "<gold>Braise éternelle"
+        icon: FIRE_CORAL
+        x: 3
+        y: 0
+        max-rank: 1
+        cost: 2
+        requires: [combustion]
+        required-level: 25
+        required-subclass: pyromancien
+        description: ["<gray>La pluie éteint le feu, mais la braise reste.", "<gray>Attirez la flamme sur un ennemi touché sous la pluie par votre boule de feu."]
+        unlocks: [draw_flame_rain]
       hiver_eternel:
         name: "<aqua>Hiver éternel"
         icon: BLUE_ICE

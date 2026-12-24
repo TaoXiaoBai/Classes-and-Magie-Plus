@@ -500,7 +500,7 @@ classes:
             ui: {role: 控制}
             name: "<gold>引焰"
             icon: BLAZE_POWDER
-            description: ["<gray>瞄准 12 格内被自己火球点燃的敌人。", "<gray>抽去余火，把它 2 格内至多两只普通怪推开 2 格。"]
+            description: ["<gray>瞄准 12 格内被自己火球点燃的敌人。", "<gray>抽去余火，把它 2 格内至多两只普通怪推开 2 格。", "<gray>露天淋雨会灭火；点出「余烬不灭」后，雨里也能引焰。"]
             mana: 16
             cooldown: 15
             unlock-level: 25

@@ -365,7 +365,7 @@ public final class ContentRegistry {
                             Math.max(1, n.getInt("max-rank", 1)), Math.max(1, n.getInt("cost", 1)),
                             lower(n.getStringList("requires")), n.getInt("required-level", 1),
                             sub == null ? null : sub.toLowerCase(Locale.ROOT),
-                            StatModifier.load(n.getConfigurationSection("stats")), mods));
+                            StatModifier.load(n.getConfigurationSection("stats")), mods, TreeUnlock.parse(n.get("unlocks"))));
                 }
             }
             trees.put(cls.toLowerCase(Locale.ROOT), new SkillTree(cls.toLowerCase(Locale.ROOT), t.getString("title", cls), nodes));

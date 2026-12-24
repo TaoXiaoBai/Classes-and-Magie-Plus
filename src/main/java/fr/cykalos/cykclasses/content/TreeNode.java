@@ -12,5 +12,11 @@ import java.util.Map;
  */
 public record TreeNode(String id, String name, Material icon, List<String> description, int x, int y, int maxRank,
                        int cost, List<String> requires, int requiredLevel, String requiredSubclass,
-                       StatModifier modifiers, Map<String, SkillMod> skillMods) {
+                       StatModifier modifiers, Map<String, SkillMod> skillMods, java.util.Set<TreeUnlock> unlocks) {
+    public TreeNode(String id, String name, Material icon, List<String> description, int x, int y, int maxRank,
+                    int cost, List<String> requires, int requiredLevel, String requiredSubclass,
+                    StatModifier modifiers, Map<String, SkillMod> skillMods) {
+        this(id, name, icon, description, x, y, maxRank, cost, requires, requiredLevel, requiredSubclass,
+                modifiers, skillMods, java.util.Set.of());
+    }
 }

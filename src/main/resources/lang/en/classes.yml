@@ -498,9 +498,9 @@ classes:
             type: DRAW_FLAME
             legacy: false
             ui: {role: 控制}
-            name: "<gold>引焰"
+            name: "<gold>Draw Flame"
             icon: BLAZE_POWDER
-            description: ["<gray>瞄准 12 格内被自己火球点燃的敌人。", "<gray>抽去余火，把它 2 格内至多两只普通怪推开 2 格。"]
+            description: ["<gray>Aim at an enemy within 12 blocks ignited by your Fireball.", "<gray>Consume the fire to push up to two ordinary mobs within 2 blocks away by 2 blocks.", "<gray>Rain puts out the fire. Learn Undying Ember to use Draw Flame in the rain."]
             mana: 16
             cooldown: 15
             unlock-level: 25

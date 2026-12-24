@@ -1,6 +1,7 @@
 package fr.cykalos.cykclasses.skill.impl;
 
 import fr.cykalos.cykclasses.CykClasses;
+import fr.cykalos.cykclasses.content.TreeUnlock;
 import fr.cykalos.cykclasses.service.CombatService.DamageKind;
 import fr.cykalos.cykclasses.skill.SkillContext;
 import fr.cykalos.cykclasses.skill.SkillService;
@@ -172,11 +173,13 @@ public final class MageRoutes implements Listener {
         if (old >= ticks) return;
         forgetFire(r, mob);
         mob.setFireTicks(ticks);
-        if (!fromBall || old > 0 || ticks <= 0 || mob.getFireTicks() != ticks || !r.enemy(owner, mob)) return;
+        if (!fromBall || old > 0 || ticks <= 0 || !r.enemy(owner, mob)) return;
+        boolean talented = c.plugin().stats().unlocked(c.profile(), TreeUnlock.DRAW_FLAME_RAIN);
+        if (mob.getFireTicks() != ticks && !(talented && rainOnly(mob))) return;
         String key = fireKey(mob);
-        var mark = r.mark(owner, key, mob, "boule_de_feu", ticks, ticks, () -> r.remove(owner, key + ":watch"));
+        var mark = r.mark(owner, key, mob, "boule_de_feu", ticks, new Ember(talented), () -> r.remove(owner, key + ":watch"));
         r.window(owner, key + ":watch", ticks, p -> {
-            if (burning(mob, mark.end - r.now())) return true;
+            if (available(c, mob, mark)) return true;
             r.remove(p, key);
             return false;
         }, null);
@@ -186,14 +189,35 @@ public final class MageRoutes implements Listener {
         return mob.getFireTicks() > 0 && Math.abs(mob.getFireTicks() - remaining) <= 1;
     }
 
+    private static final class Ember {
+        final boolean talented;
+        boolean extinguished;
+        Ember(boolean talented) { this.talented = talented; }
+    }
+
+    private static boolean rainOnly(LivingEntity mob) {
+        return mob.getFireTicks() <= 0 && !mob.isInWater() && mob.isInRain();
+    }
+
+    private static boolean available(SkillContext c, LivingEntity mob, SkillRuntime.Mark<Ember> mark) {
+        Ember ember = mark.value;
+        if (!ember.extinguished && burning(mob, mark.end - c.plugin().runtime().now())) return true;
+        if (!ember.talented || mob.isInWater() || mob.getFireTicks() > 0
+                || (!ember.extinguished && !rainOnly(mob))
+                || !c.plugin().stats().unlocked(c.profile(), TreeUnlock.DRAW_FLAME_RAIN)) return false;
+        // Rain can put the fire out once. Going under cover does not restart or extend its timer.
+        ember.extinguished = true;
+        return true;
+    }
+
     private static boolean draw(SkillContext c) {
         var r = c.plugin().runtime();
         Player p = c.player();
         var target = r.aim(p, 12, e -> r.enemy(p, e));
         if (target == null) { c.noTarget(); return false; }
         String key = fireKey(target);
-        var mark = r.mark(p, key, Integer.class);
-        if (mark == null || !burning(target, mark.end - r.now())) return false;
+        var mark = r.mark(p, key, Ember.class);
+        if (mark == null || !available(c, target, mark)) return false;
         return r.consume(p, key, mark, () -> {
             int moved = 0;
             for (Mob mob : r.nearby(p, target.getLocation(), 2)) {
@@ -204,7 +228,7 @@ public final class MageRoutes implements Listener {
                 if (r.land(mob, to, 2.001) && ++moved == 2) break;
             }
             if (moved == 0) return false;
-            if (r.active(p, key) && burning(target, mark.end - r.now())) target.setFireTicks(0);
+            if (!mark.value.extinguished && r.active(p, key) && burning(target, mark.end - r.now())) target.setFireTicks(0);
             return true;
         });
     }

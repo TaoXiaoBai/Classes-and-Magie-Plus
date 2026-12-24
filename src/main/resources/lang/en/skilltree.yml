@@ -289,6 +289,18 @@ trees:
         required-subclass: pyromancien
         description: ["<gray>Devastating Meteor shower."]
         skills: {pluie_de_meteores: {damage: 0.15, cooldown: -0.1}}
+      undying_ember:
+        name: "<gold>Undying Ember"
+        icon: FIRE_CORAL
+        x: 3
+        y: 0
+        max-rank: 1
+        cost: 2
+        requires: [combustion]
+        required-level: 25
+        required-subclass: pyromancien
+        description: ["<gray>Rain puts out the flame, but the ember remains.", "<gray>Use Draw Flame on enemies hit by your Fireball in the rain."]
+        unlocks: [draw_flame_rain]
       hiver_eternel:
         name: "<aqua>Eternal winter"
         icon: BLUE_ICE

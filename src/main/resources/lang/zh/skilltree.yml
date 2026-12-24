@@ -289,6 +289,18 @@ trees:
         required-subclass: pyromancien
         description: ["<gray>陨火雨毁天灭地。"]
         skills: {pluie_de_meteores: {damage: 0.15, cooldown: -0.1}}
+      undying_ember:
+        name: "<gold>余烬不灭"
+        icon: FIRE_CORAL
+        x: 3
+        y: 0
+        max-rank: 1
+        cost: 2
+        requires: [combustion]
+        required-level: 25
+        required-subclass: pyromancien
+        description: ["<gray>雨浇灭了火，余烬还在。", "<gray>自己的火球打中淋雨的敌人后，仍可对它引焰。"]
+        unlocks: [draw_flame_rain]
       hiver_eternel:
         name: "<aqua>永冬"
         icon: BLUE_ICE

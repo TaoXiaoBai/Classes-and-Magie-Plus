@@ -163,7 +163,13 @@ public final class ProgressionValidation {
             else if (!skills && slots.get(slot(item)) > 1) disable(item, "overlapping slot " + slot(item));
             else if (item.contains(field) && (!item.isList(field) || item.getList(field).stream().anyMatch(v -> !(v instanceof String)))) {
                 disable(item, field + " must be a list of IDs");
-            } else pending.put(id(item), item);
+            } else {
+                if (!skills) {
+                    try { fr.cykalos.cykclasses.content.TreeUnlock.parse(item.get("unlocks")); }
+                    catch (IllegalArgumentException bad) { disable(item, bad.getMessage()); continue; }
+                }
+                pending.put(id(item), item);
+            }
         }
         Map<String, Set<String>> resolved = new HashMap<>(inherited);
         int before;
