@@ -50,6 +50,7 @@ skill-cooldown: "<red><skill> est en recharge (<white><time>s</white>)."
 skill-no-mana: "<aqua>Pas assez de mana pour <skill> (<white><cost>✦</white>)."
 skill-no-health: "<red>Pas assez de vie pour <skill>."
 skill-no-target: "<gray>Aucune cible valide."
+skill-no-ember: "<gray>Cette cible ne porte aucune de vos braises."
 skill-cast: "<gray>» <skill>"
 
 cast-mode-on: "<light_purple>✦ Mode compétences <gray>(touches 1-8, F pour quitter)"

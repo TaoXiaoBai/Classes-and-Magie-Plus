@@ -217,7 +217,10 @@ public final class MageRoutes implements Listener {
         if (target == null) { c.noTarget(); return false; }
         String key = fireKey(target);
         var mark = r.mark(p, key, Ember.class);
-        if (mark == null || !available(c, target, mark)) return false;
+        if (mark == null || !available(c, target, mark)) {
+            c.plugin().messages().actionBar(p, "skill-no-ember");
+            return false;
+        }
         return r.consume(p, key, mark, () -> {
             int moved = 0;
             for (Mob mob : r.nearby(p, target.getLocation(), 2)) {

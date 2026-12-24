@@ -50,6 +50,7 @@ skill-cooldown: "<red><skill> 还在冷却（<white><time> 秒</white>）。"
 skill-no-mana: "<aqua>法力不够，放不了 <skill>（<white><cost>✦</white>）。"
 skill-no-health: "<red>生命不够，放不了 <skill>。"
 skill-no-target: "<gray>没有可选的目标。"
+skill-no-ember: "<gray>它身上没有你的余火。"
 skill-cast: "<gray>» <skill>"
 
 cast-mode-on: "<light_purple>✦ 技能栏 <gray>（按 1-8 施放，按 F 退出）"

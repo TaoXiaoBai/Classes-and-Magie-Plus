@@ -50,6 +50,7 @@ skill-cooldown: "<red><skill> is on cooldown (<white><time>s</white>)."
 skill-no-mana: "<aqua>Not enough mana for <skill> (<white><cost>✦</white>)."
 skill-no-health: "<red>Not enough health for <skill>."
 skill-no-target: "<gray>No valid target."
+skill-no-ember: "<gray>That target has none of your embers."
 skill-cast: "<gray>» <skill>"
 
 cast-mode-on: "<light_purple>✦ Skill mode <gray>(keys 1-8, F to leave)"
