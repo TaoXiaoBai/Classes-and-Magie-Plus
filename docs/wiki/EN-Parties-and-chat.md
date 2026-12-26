@@ -4,11 +4,11 @@
 
 ## Creating a party
 
-`/party` opens the creation menu, where the leader sets the **rules** (they cannot be changed afterwards):
+Use `/party create`. With `party.lock-rules: false` the leader can choose the **rules** at creation. When locked, creation uses the server defaults without a rules menu. The Chinese preset locks rules, allows four members, uses shared XP and disables friendly fire. The English preset below allows five members.
 
 | Rule | Choices |
 |---|---|
-| **XP** | *Shared*: split between nearby members, +10% per member · *Equal*: everyone gets the full XP |
+| **XP** | *Shared*: split between eligible members, +10% per extra member · *Equal*: each eligible member gets full XP |
 | **Friendly fire** | Enabled: hits and offensive skills (Charge…) also affect allies · Disabled |
 
 Heals and buffs **only affect party members** (or yourself without a party), whatever the rule.
@@ -29,9 +29,11 @@ party:
   shared-bonus-per-member: 0.1
   default-xp-mode: SHARED      # value suggested in the menu
   default-friendly-fire: true
+  lock-rules: false
+  offline-grace-minutes: 10
 ```
 
-A **side board** shows each member: class, level, health, mana (`hud.yml → party-board`).
+Disconnected members keep their place during the grace period (0 means immediate departure). Players in an active trial are skipped when [sharing XP](EN-Levels-and-XP.md). A **side board** shows each member: class, level, health, mana (`hud.yml → party-board`).
 
 ## Chat
 

@@ -6,7 +6,17 @@ File: `jobs/forge.yml`.
 
 ## Principle
 
-When a player whose job is listed in `crafters` crafts a targeted item, the item gets:
+Enable `modules.forge` in `config.yml`. In `jobs/forge.yml`, `crafter-source` selects who gets a quality roll:
+
+| Source | Eligible crafts | Forge level |
+|---|---|---|
+| `cam` (English preset) | Built-in job and material match `crafters` | Built-in job level, plus applicable specialization bonuses |
+| `jobs-plugin` (Chinese preset) | Jobs Reborn job and material match `jobs-plugin.crafters` | Highest matching Jobs level × `level-scale`, rounded down and capped at `max-forge-level` |
+| `anyone` | Material matches `anyone.targets` (empty by default) | Fixed `anyone.level` |
+
+With the supplied scale of 0.2 and cap of 50, Jobs level 75 gives forge level 15. Without the Jobs hook or a matching job, `jobs-plugin` skips the roll rather than falling back to `cam`. This setting does not change [gem job checks](EN-Gems-and-jewelcrafting.md).
+
+Take the result with a normal click and an empty cursor. A qualifying craft gets:
 
 - a **rarity**,
 - **random stats**, positive or negative,
@@ -73,9 +83,18 @@ A forged item upgraded to netherite at the smithing table keeps its rarity, stat
 
 Admin: `/class admin forge <player> <rarity>` applies a rarity to the item held in hand (for testing).
 
+## Gear operations
+
+Use `/class admin gear <player> <slot> <operation> [value]` with an online player. Choose `hand`, `offhand`, `head`, `chest`, `legs`, `feet` or a numeric inventory index (0–8 hotbar, 9–35 backpack). Check the slot carefully: an unrecognized text slot defaults to the main hand.
+
+- `forge <rarity>` applies quality with a signature; `loot <rarity>` removes the signature. These operations can process named equipment, including scripted drops, independently of crafting targets. The first forge of a named item saves its original name and lore.
+- `reroll` replaces random stats without a specialization bonus. It keeps rarity, sockets and gems, and rejects unique or unforged items.
+- `socket` consumes one compatible cut gem from the off hand on success. Use a different slot for the target.
+- `plus <n>` sets the displayed upgrade suffix, not a stat multiplier. `req <n>` gates the gear and gem bonuses behind the `requirement-permission` pattern. A value of `0` clears the corresponding setting.
+- `refresh` rebuilds item lore. `stats` recalculates the player's stats after a permission change; supply a slot even though this operation ignores it.
+
 ## What cannot be done
 
-- No forging of custom items (CraftEngine, MythicCrucible…): only targeted vanilla materials.
-- No upgrading of an already forged item (its rarity and stats are fixed; only gems can be added).
+- Automatic crafting matches material names, not custom item IDs. The admin operations above are separate from normal crafting.
 - The plugin cannot prevent a unique item from being destroyed (lava, cactus…); it must then be released manually.
 - A released copy stored in a chest only breaks when a player picks it up.

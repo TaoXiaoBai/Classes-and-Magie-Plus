@@ -1,14 +1,12 @@
 <p align="center"><img src="icon.png" width="128" alt="Classes and Magie"></p>
 
-# Classes and Magie — Wiki
+# Classes and Magie+ · 中古小镇
 
-🇫🇷 Français · [🇬🇧 English](EN-Home.md)
+**[简体中文指南](ZH-Home.md)** · **[English guide](EN-Home.md)** · Français (référence historique ci-dessous)
 
-**Classes and Magie** est un plugin **Paper 26.x** (Java 25) de jeu de rôle : classes, sous-classes, compétences et mana, races, traits, arbre de compétences, attributs, métiers avec spécialisations, forge à raretés, gemmes à tailler et incruster, groupes, quêtes, titres, HUD.
+[职业与路线](ZH-Classes.md) · [技能一览](ZH-Skills.md) · [命令](ZH-Commands.md) · [安装与构建](ZH-Installation.md) · [与上游的差异](ZH-Differences.md)
 
-> Ce wiki est généré automatiquement depuis le dossier `docs/wiki` du dépôt. Les corrections et ajouts se proposent par pull request sur ce dossier.
->
-> Le plugin est disponible en **français** et en **anglais** (`language` dans `config.yml`, voir [Installation](Installation.md#langue)). Ce wiki utilise les commandes et les noms de dossiers français ; chaque commande a aussi un nom anglais.
+> **Branche Plus, Paper 26.3 uniquement.** Les pages françaises décrivent la version originale de Cykalos. Pour les 85 compétences, les prérequis des épreuves et les commandes de cette branche, consulter les guides anglais ou chinois. La publication du wiki est manuelle.
 
 ## Parcours d'un joueur
 

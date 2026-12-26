@@ -7,16 +7,15 @@ What Classes and Magie **does not do** (or not yet), to avoid bad surprises.
 ## Character
 
 - A single class and a single subclass; no multiclassing and no sub-subclass.
-- 8 skills maximum in the hotbar.
-- No automatically triggered passive skills: use stats, the skill tree or MythicMobs.
+- Only eight skills can be equipped at once. The [library](EN-Skills.md) can be larger; casting by ID still requires an equipped skill.
+- Normal subclass selection requires level 20 and a recorded trial pass for the current base class. Empty or extra requirement lists do not bypass the check.
 - Traits and weaknesses cannot be chosen, only rerolled (limited number).
 - Weakness types and conditions are predefined (about a dozen types, about twenty conditions), but they combine freely.
 
 ## Jobs and crafting
 
 - A single active job and a single specialization per job.
-- Restrictions and forge on **vanilla** materials only.
-- Once forged, an item keeps its rarity and stats; only gems can be added.
+- Automatic forge targets are material names, not custom IDs. [Admin gear operations](EN-Forge.md#gear-operations) can process named items and reroll non-unique stats without changing rarity.
 - A socketed gem is final; no fusion or recutting.
 - A destroyed unique item (lava, cactus…) is not released automatically: `/class admin releaseunique <id>`.
 
@@ -36,8 +35,8 @@ What Classes and Magie **does not do** (or not yet), to avoid bad surprises.
 
 ## Technical
 
-- Paper 26.x only (not Spigot, not Folia).
+- Supported deployment target: Paper 26.3 only (not Spigot or Folia).
 - The sidebar (party and quests) uses the scoreboard and can conflict with another scoreboard plugin.
 - Parties do not survive a restart.
 - New skill mechanics require Java or MythicMobs.
-- Two languages are included (English and French). Changing `language` on an existing server does not translate the files already created: they must be deleted or renamed to be regenerated. Ids (classes, races, jobs, quests…) stay the same in both languages.
+- English, French and Simplified Chinese presets are included. Changing `language` does not translate existing files or automatically switch module settings. See [Installation](EN-Installation.md#language).

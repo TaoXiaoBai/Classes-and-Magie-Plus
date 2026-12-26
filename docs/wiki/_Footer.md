@@ -1,1 +1,1 @@
-Classes and Magie · GPL-3.0 · [Dépôt / Repository](https://github.com/Cykalos/Classes_and_Magie) · [Releases](https://github.com/Cykalos/Classes_and_Magie/releases) · [Issues](https://github.com/Cykalos/Classes_and_Magie/issues)
+Classes and Magie+ · GPL-3.0-only · [Repository](https://github.com/TaoXiaoBai/Classes-and-Magie-Plus) · [Issues](https://github.com/TaoXiaoBai/Classes-and-Magie-Plus/issues) · [Upstream © Cykalos](https://github.com/Cykalos/Classes_and_Magie)

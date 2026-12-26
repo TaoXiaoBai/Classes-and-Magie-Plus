@@ -6,6 +6,8 @@ File: `display/hud.yml` (+ `config.yml → hud` for the action bar).
 
 ## Action bar
 
+Set `hud.only-while-casting: true` in `config.yml` to leave the action bar to other plugins outside skill mode (Chinese preset). This also suppresses this HUD's XP action-bar messages outside skill mode. When active, an XP message temporarily replaces the normal health and mana line. The skill icons follow the [equipped bar](EN-Skills-and-mana.md), not library order.
+
 ```yaml
 hud:
   format: "<red>❤ <health>/<max_health></red>  <aqua>✦ <mana>/<max_mana></aqua>  <gold>Lv. <level></gold> <gray>(<xp_percent>%)</gray>"

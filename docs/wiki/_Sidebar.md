@@ -1,4 +1,8 @@
+**[简体中文](ZH-Home.md)** · [职业路线](ZH-Classes.md) · [技能表](ZH-Skills.md) · [命令](ZH-Commands.md) · [安装](ZH-Installation.md) · [分支差异](ZH-Differences.md)
+
 **🇫🇷 [Accueil](Home.md)** · **🇬🇧 [Home](EN-Home.md)**
+
+[Skill catalogue](EN-Skills.md)
 
 **Démarrer · Getting started**
 - [Installation](Installation.md) · [EN](EN-Installation.md)

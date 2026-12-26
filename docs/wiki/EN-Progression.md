@@ -2,9 +2,9 @@
 
 [🇫🇷 Français](Progression.md) · 🇬🇧 English
 
-## Skill tree (`/tree`, `classes/skilltree.yml`)
+## Skill tree (`/class tree`, `classes/skilltree.yml`)
 
-One tree per base class + a **common** tree. Branches can be reserved to a subclass.
+One tree per base class + a **common** tree (`commun`). Branches can be reserved to a subclass. Use `/class tree invest <tree> <node>` to buy one rank by ID, or `/skilltree` to open the menu. The example below defines a node; it is not a list of installed IDs.
 
 ```yaml
 trees:
@@ -27,9 +27,9 @@ trees:
           charge: {damage: 0.1, cooldown: -0.1, mana: -0.1}   # +10% damage, −10% cooldown, −10% mana per rank
 ```
 
-## Attributes (`/stats`, `classes/attributes.yml`)
+## Attributes (`/class stats`, `classes/attributes.yml`)
 
-Strength, Dexterity, Intelligence, Vitality, Wisdom, Agility, Endurance.
+Strength, Dexterity, Intelligence, Vitality, Wisdom, Agility, Endurance. Open `/cstats` or use `/class stats add <attribute> <1|5>` with the internal attribute ID, for example `/class stats add force 1`.
 
 ```yaml
 attributes:
@@ -54,7 +54,7 @@ progression:
   attribute-reset-cooldown-hours: 24
 ```
 
-`/tree reset` and `/stats reset` give back every point (free, once per delay). Admin: `addpoints`, `resettree`, `resetstats`.
+`/class tree reset` and `/class stats reset` refund the corresponding points on separate timers. `%cykclasses_tree_reset_remaining%` and `%cykclasses_stats_reset_remaining%` report seconds left. Admin: `addpoints`, `resettree`, `resetstats`.
 
 ## What cannot be done
 

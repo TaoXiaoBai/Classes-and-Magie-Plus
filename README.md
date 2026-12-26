@@ -1,40 +1,46 @@
 <p align="center"><img src="docs/images/icon.png" width="160" alt="Classes and Magie+"></p>
 
-# Classes and Magie+
+# Classes and Magie+ · 中古小镇战斗职业
 
-**Classes and Magie+** is a fork of [**Classes and Magie**](https://github.com/Cykalos/Classes_and_Magie) by **Cykalos**, an RPG class plugin for Paper 26.x. It is distributed under the same licence, the **GNU GPL v3** (see [LICENSE](LICENSE)); the original author's copyright, history and credits are kept. The upstream documentation follows below ([Français](README.md) · [English](README.en.md)).
+简体中文 · [English](README.en.md) · [Français](#français)
 
-This fork is maintained for a Paper **26.3** server that already runs **AuraSkills**, **Jobs Reborn**, **CMI** and **MythicMobs**. Its changes make the plugin coexist with them:
+这是给 **Paper 26.3 中古小镇生存服**维护的战斗职业插件。玩家可以在五个基础职业中选一个，编排八格技能栏，在 20 级通过本职业试炼后从两条路线中选一条。这里只提供插件与默认资源，不包含小镇服端、试炼场景或 Denizen 剧情脚本。
 
-| Area | Change |
-|---|---|
-| Death | The skill bar restores the real hotbar at `MONITOR` priority and reads the final `keepInventory`, so items are no longer lost when another plugin keeps the inventory on death. |
-| Forge | `forge.yml` → `crafter-source`: `cam` (original), `jobs-plugin` (Jobs Reborn jobs, level × `level-scale`) or `anyone`. The Jobs Reborn hook is created before the forge loads. |
-| Commands | Attribute points: `/attributs` (alias `/cstats`) and `/class stats` — `/stats` is left to AuraSkills/CMI. Skill tree: `/class tree` (alias `/ctree`) — `/tree` is left to CMI. Casting: `/cast` — `/skill` is left to AuraSkills. `/job` and `/jobs` are left to Jobs Reborn (`/metier` keeps working). |
-| HUD | `hud.only-while-casting`: the mana action bar is only shown in skill mode, so other plugins' action bar messages are not overwritten. |
-| Skill mode | `casting.ignore-while-sneaking`: sneak + F does not enter skill mode (left to menus that open with sneak + swap hands). |
-| Language | `language: zh` — Simplified Chinese default files (English folder names). In Chinese, "class" is translated as 战斗职业 so that 职业 stays free for Jobs Reborn jobs. |
-| zh defaults | Races, traits, weaknesses, jobs, gems, kits, item restrictions, quests and titles disabled; chat format off; class selection not forced; forge uses Jobs Reborn's weaponsmith; MythicMobs XP for the server's mobs; health per level and attribute values lowered to stack with AuraSkills. |
-| Build | `-PmythicJar=<path>` compiles against a local MythicMobs jar; `plus-build.yml` compiles on Paper 26.3 and uploads the jar. |
+**版本坐标**：小镇 v28 候选包 `1.12.0-plus6-cam1` 对应[源码 f6bd44c](https://github.com/TaoXiaoBai/Classes-and-Magie-Plus/tree/f6bd44c)。基于 **Cykalos** 的 [Classes and Magie v1.12.0](https://github.com/Cykalos/Classes_and_Magie/tree/698171b)（`698171b`），沿用 [GPL-3.0-only](LICENSE)，保留原作者署名和历史。候选包版本不是上游发布号，也不是 Gradle 默认值。
 
-Build: `./gradlew shadowJar "-PpaperVersion=26.3.build.+"` (JDK 25) → `build/libs/Classes_and_Magie-<version>.jar`.
+[中文指南](docs/wiki/ZH-Home.md) · [职业路线](docs/wiki/ZH-Classes.md) · [技能表](docs/wiki/ZH-Skills.md) · [命令](docs/wiki/ZH-Commands.md) · [更新记录](CHANGELOG.md)
 
-**Supported server version: Paper 26.3 only.** CI also compiles against Paper 26.1.2 as an early warning, but that build is not tested or supported. Paper 26.2 is not supported (it is no longer built).
+## 相比上游，玩家会遇到什么变化？
+
+- **技能库与上栏分开。** 原有 36 招加上两批基础招式（各 10 招）和十条路线的 29 招，共 85 个技能 ID，并非一人能同时学完。用 `/class bar` 配好前置与后续招式，保存后按 F、数字 1–8，或 `/cast 1`。潜行 + F 在中文模板里留给其他菜单。
+- **成长与进阶。** `/class tree` 加天赋，`/class stats` 分配属性。重置职业需确认，也清除已分配属性。进阶要有本职业的一次性试炼资格；只装这个 jar 不会生成试炼。服主需接入自己的授予流程，见[接入与迁移](docs/wiki/ZH-Installation.md)。
+- **组队与地城。** 可锁定队伍规则、给掉线队员留时间；经验按怪物标签折算后再分队。技能区分施法者、房间与试炼状态，避免在另一场战斗中消费旧标记。
+- **装备与共存。** 死亡时按最终保包规则还原物品栏。品质锻造可接 Jobs Reborn，保留 MythicMobs 物品名与说明，支持强化后缀和重铸。命令避让 AuraSkills、CMI 和 Jobs Reborn，法力栏可只在技能模式显示。
+- **简体中文模板**用“战斗职业”区别于副业，降低每级生命和部分属性增益，关闭内置副业、宝石、任务、称号等可选模块。新装不放配置仍从英文开始。详见[分支差异](docs/wiki/ZH-Differences.md)。
+
+## 安装与构建
+
+只支持 **Paper 26.3**。没有硬依赖插件；PlaceholderAPI、Vault、MythicMobs 和物品插件按需安装，中文模板的职业锻造要另装 Jobs Reborn。完整列表见[插件描述符](src/main/resources/plugin.yml)。
+
+[Gradle 构建文件](build.gradle.kts)指定 **JDK 25 工具链、release 25**。必须显式选择 26.3；默认的 26.1.2 仅作编译预警，不支持 26.1.2 或 26.2。仓库根目录运行（Windows 用 `gradlew.bat`）：
+
+```sh
+./gradlew shadowJar --no-daemon "-PpaperVersion=26.3.build.+" -PreleaseVersion=1.12.0-plus6-cam1
+```
+
+将 `build/libs/Classes_and_Magie-1.12.0-plus6-cam1.jar` 放入 `plugins/`，不要选 `-plain.jar`。省略 `-PreleaseVersion` 时版本为 `1.0.0-SNAPSHOT`。可用 `-PmythicJar=<本地文件>` 指定编译依赖。构建产物与发布分开：`plus-build.yml` 上传工作流产物；Release、Wiki 由维护者手动触发。
 
 ---
-# Classes and Magie
 
-🇫🇷 Français · [🇬🇧 English](README.en.md)
+## Français
 
-**Classes and Magie** est un plugin **Paper 26.x** (Minecraft Java Edition) de classes RPG : classes, sous-classes à débloquer, compétences uniques, statistiques, faiblesses et mana.
-
-> **Disponible en français et en anglais.** Un nouveau serveur démarre en anglais : mettre `language: fr` dans `config.yml` pour le français (les serveurs déjà installés restent en français). Les commandes existent dans les deux langues (`/classe` ou `/class`, `/quetes` ou `/quests`…).
+Branche **Classes and Magie+** destinée à Paper 26.3 uniquement. Le guide de Cykalos ci-dessous présente aussi les modules facultatifs du projet original. Pour les réglages et les commandes de cette branche, voir le [guide anglais](docs/wiki/EN-Home.md). Les épreuves nécessitent une intégration externe.
 
 ## Fonctionnalités
 
-- **5 classes** jouables, chacune avec ses statistiques, ses faiblesses et 3 compétences :
+- **5 classes** jouables, chacune avec ses statistiques, ses faiblesses et 7 compétences de base :
   Guerrier, Mage, Archer, Assassin, Clerc.
-- **10 sous-classes** débloquées par des conditions (niveau, éliminations, utilisation de compétences, dégâts infligés, soins prodigués…) :
+- **10 sous-classes** accessibles au niveau 20 après validation de l’épreuve de la classe :
 
   | Classe | Sous-classes |
   |---|---|
@@ -44,7 +50,7 @@ Build: `./gradlew shadowJar "-PpaperVersion=26.3.build.+"` (JDK 25) → `build/l
   | Assassin | Ombre · Duelliste |
   | Clerc | Prêtre · Druide |
 
-- **36 compétences** différentes (charge, boule de feu, pluie de météores, nova de givre, pas de l'ombre, parade, marque du chasseur, racines…). Toutes les valeurs sont réglables dans `classes.yml`.
+- **85 compétences** différentes (charge, boule de feu, pluie de météores, nova de givre, pas de l'ombre, parade, marque du chasseur, racines…). Voir `classes.yml` et les règles en Java.
 - **Mana** avec régénération par classe, réduite en combat.
 - **Statistiques** : PV, mana, régénération, multiplicateurs de dégâts (mêlée / distance / magie), dégâts subis, vitesse, armure, vitesse d'attaque, coups critiques — avec progression par niveau.
 - **Faiblesses** : vulnérabilités (feu, chute, magie…), armures/boucliers interdits, armes pénalisées, faiblesse dans l'eau ou au soleil, faim accrue, soins réduits, pas de mana dans le noir.
@@ -59,14 +65,14 @@ Build: `./gradlew shadowJar "-PpaperVersion=26.3.build.+"` (JDK 25) → `build/l
 ## Lancer une compétence
 
 1. Appuyer sur **F** (échange de main) : la barre d'objets affiche les **icônes des compétences** (slots 1 à 8) et l'arme reste en main (slot 9).
-2. Appuyer sur **1 à 8** pour lancer la compétence correspondante. L'icône affiche la recharge (animation + secondes restantes), passe en bleu si le mana manque, en gris si elle n'est pas débloquée.
+2. Appuyer sur **1 à 8** pour lancer la compétence correspondante. L'icône affiche la recharge (animation + secondes restantes), passe en bleu si le mana manque, et les emplacements sans compétence restent libres.
 3. **F** à nouveau, un clic dans l'inventaire ou 15 s d'inactivité pour retrouver la barre normale. (Minecraft ne prévient pas le serveur quand un joueur ouvre son propre inventaire : c'est le premier clic qui quitte le mode.)
 
 Les objets de la barre sont sauvegardés pendant le mode compétences (même en cas de crash ou de mort). La molette lance aussi les compétences dans ce mode.
 
 Icônes personnalisables par compétence dans `classes.yml` : `icon`, `icon-model` (modèle de resource pack) ou `custom-model-data`.
 
-Alternatives : `/competence <id|numéro>` ou clic dans `/classe competences`.
+Alternatives : `/competence <id|numéro>` (compétence équipée ; `/classe bar` pour la barre).
 
 ## Groupes
 
@@ -81,7 +87,7 @@ Les soins et bonus (Soin, Bénédiction, Cri de guerre, Bouclier sacré…) ne t
 
 ## Création du personnage
 
-Classe → **race** → **traits** → **faiblesses** → **métier**, chaque étape s'ouvre automatiquement.
+Si les modules sont actifs : classe → **race** → **traits** → **faiblesses** → **métier**, chaque étape s'ouvre automatiquement.
 
 - **Races** (`races.yml`) : Humain, Elfe, Nain, Orc, Tieffelin, Félys. Bonus, faiblesses, effets permanents, et **malus si la race n'est pas faite pour la classe** (ex. Nain mage, Orc prêtre).
 - **Traits** (`traits.yml`) : 3 traits tirés au hasard, positifs, négatifs ou mixtes, avec rareté. **Traits uniques** : un seul joueur du serveur peut les obtenir (1 % de chance). Relances limitées (3 par défaut), `/traits relancer`.
@@ -91,8 +97,8 @@ Classe → **race** → **traits** → **faiblesses** → **métier**, chaque é
 ## Progression
 
 - **Arbre de compétences** (`/arbre`, `skilltree.yml`) : un arbre par classe avec des branches réservées à chaque sous-classe, plus un arbre commun. Les nœuds améliorent les stats ou une compétence précise (puissance, recharge, coût en mana).
-- **Attributs** (`/stats`, `attributes.yml`) : Force, Dextérité, Intelligence, Vitalité, Sagesse, Agilité, Endurance. Points gagnés à chaque niveau.
-- Réinitialisation gratuite toutes les 24 h (`/arbre reset`, `/stats reset`).
+- **Attributs** (`/attributs`, `attributes.yml`) : Force, Dextérité, Intelligence, Vitalité, Sagesse, Agilité, Endurance. Points gagnés à chaque niveau.
+- Réinitialisation selon le délai configuré (`/arbre reset`, `/attributs reset`).
 
 ## Métiers, forge et gemmes
 
@@ -101,7 +107,7 @@ Classe → **race** → **traits** → **faiblesses** → **métier**, chaque é
 - **Forge** (`forge.yml`) : les objets fabriqués par un forgeron reçoivent une rareté (Commun → Légendaire, et Unique), des stats aléatoires positives ou négatives, et des emplacements de gemmes. Plus le métier est haut, meilleure est la qualité. Chaque objet **unique** n'existe qu'une fois sur le serveur.
 - **Gemmes et joaillerie** (`gems.yml`) : trouvées **brutes** en minant, **taillées** par un joaillier au tailleur de pierre (rareté Commune → Parfaite et pureté selon son niveau), puis incrustées en cliquant avec la gemme sur un objet forgé.
 
-📖 **Documentation complète avec exemples : [wiki du projet](https://github.com/Cykalos/Classes_and_Magie/wiki)** (en français et en anglais).
+📖 **Documentation complète avec exemples : [wiki du projet original](https://github.com/Cykalos/Classes_and_Magie/wiki)** (en français et en anglais).
 
 ## Quêtes
 
@@ -155,7 +161,7 @@ Classe → **race** → **traits** → **faiblesses** → **métier**, chaque é
 | `/classe sous-classe [id]` | Menu / choix de sous-classe |
 | `/classe competences` | Liste des compétences |
 | `/classe reset` | Réinitialiser sa classe (délai configurable) |
-| `/arbre` · `/stats` | Arbre de compétences · attributs |
+| `/arbre` · `/attributs` | Arbre de compétences · attributs |
 | `/race` · `/traits [relancer]` · `/faiblesses [relancer]` · `/metier` | Personnage |
 | `/groupe` · `/gc` · `/global` | Groupe et chat |
 | `/quetes [commencer\|abandonner\|suivre\|panneau\|tutoriel]` | Journal et suivi des quêtes |
@@ -168,13 +174,15 @@ Permissions : `cykclasses.use`, `cykclasses.reset` (tout le monde), `cykclasses.
 
 ## Placeholders
 
+Progression (voir [commandes](docs/wiki/EN-Commands.md)): `%cykclasses_effective_id%`, `%cykclasses_subclass_id%`, `%cykclasses_trial_passed%`, `%cykclasses_in_combat%`, `%cykclasses_tree_reset_remaining%`, `%cykclasses_stats_reset_remaining%`, `%cykclasses_class_reset_remaining%`.
+
 `%cykclasses_class%`, `%cykclasses_subclass%`, `%cykclasses_race%`, `%cykclasses_job%`, `%cykclasses_traits%`, `%cykclasses_weaknesses%`, `%cykclasses_weaknesses_count%`, `%cykclasses_skill_points%`, `%cykclasses_attribute_points%`, `%cykclasses_party_chat%`, `%cykclasses_display%`, `%cykclasses_class_id%`, `%cykclasses_level%`, `%cykclasses_xp%`, `%cykclasses_xp_required%`, `%cykclasses_xp_percent%`, `%cykclasses_mana%`, `%cykclasses_max_mana%`, `%cykclasses_title%`, `%cykclasses_titles_count%`, `%cykclasses_quests_completed%`, `%cykclasses_quests_active%`, `%cykclasses_quests_total%`, `%cykclasses_quest_tracked%`
 
 ## Configuration
 
 Fichiers rangés par thème dans `plugins/Classes_and_Magie/` (ceux d'une ancienne version sont déplacés automatiquement) :
 
-- `config.yml` — **langue** (`en` ou `fr`), **modules** (activer ou désactiver races, traits, faiblesses, métiers, arbre, attributs, groupes, forge, gemmes, kits, restrictions, quêtes, titres), stockage, courbe d'XP, XP par monstre, mana, mode compétences, HUD, reset, quêtes.
+- `config.yml` — **langue** (`en`, `zh` ou `fr`), **modules** (activer ou désactiver races, traits, faiblesses, métiers, arbre, attributs, groupes, forge, gemmes, kits, restrictions, quêtes, titres), stockage, courbe d'XP, XP par monstre, mana, mode compétences, HUD, reset, quêtes.
 - `classes/` — `classes.yml` (classes, sous-classes, stats, faiblesses, conditions et compétences ; le haut du fichier documente tous les types), `skilltree.yml`, `attributes.yml`.
 - `personnage/` — `races.yml`, `traits.yml`, `weaknesses.yml`, `titles.yml`.
 - `metiers/` — `jobs.yml`, `forge.yml`, `gems.yml`.
@@ -183,7 +191,7 @@ Fichiers rangés par thème dans `plugins/Classes_and_Magie/` (ceux d'une ancien
 - `quetes/` — les quêtes (tous les fichiers `.yml` du dossier).
 - `donnees/` — données des joueurs et du serveur (à ne pas modifier à la main).
 
-Ces noms de dossiers sont ceux d'un serveur en français ; en anglais, les dossiers s'appellent `character/`, `jobs/`, `items/`, `display/`, `quests/` et `data/`. Un dossier existant garde toujours son nom, et les fichiers existants ne sont jamais remplacés : pour passer les textes d'un serveur dans l'autre langue, supprimer ou renommer les fichiers à régénérer, puis redémarrer. Les identifiants (classes, races, métiers, compétences, quêtes, titres) sont les mêmes dans les deux langues : les données des joueurs ne sont pas touchées.
+Ces noms de dossiers sont ceux d'un serveur en français ; en anglais, les dossiers s'appellent `character/`, `jobs/`, `items/`, `display/`, `quests/` et `data/`. Un dossier existant garde son nom. Avant de changer de langue, sauvegarder les données et comparer les fichiers avec les nouveaux modèles. Les identifiants (classes, races, métiers, compétences, quêtes, titres) sont les mêmes dans les trois langues : les données des joueurs ne sont pas touchées.
 
 ## API
 
@@ -205,15 +213,15 @@ CykClassesAPI.registerSkillType("MON_SORT", ctx -> {
 Java 25 requis.
 
 ```bash
-./gradlew build
+./gradlew build --no-daemon "-PpaperVersion=26.3.build.+"
 # -> build/libs/Classes_and_Magie-<version>.jar
 ```
 
-Les commentaires du code source sont en anglais. Les fichiers par défaut se trouvent dans `src/main/resources/lang/<langue>/`.
+Les fichiers par défaut se trouvent dans `src/main/resources/lang/<langue>/`.
 
 ## Releases
 
-Chaque push sur `main` publie automatiquement une release GitHub avec le `.jar` et le changelog généré à partir des messages de commit ([Conventional Commits](https://www.conventionalcommits.org/fr/)) :
+Dans cette branche, le workflow Release se déclenche manuellement pour publier une release GitHub avec le `.jar` et le changelog généré à partir des messages de commit ([Conventional Commits](https://www.conventionalcommits.org/fr/)) :
 `feat:` → version mineure, `fix:` → correctif, `feat!:` → version majeure. Ajouter `[skip release]` au message pour ne pas publier.
 
 Le changelog est bilingue : le sujet du commit (en anglais) alimente la partie anglaise. Pour la partie française, ajouter dans le corps du commit une ligne `FR: résumé en français` suivie des détails en français (sans elle, le texte anglais est repris) :

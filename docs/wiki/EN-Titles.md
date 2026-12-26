@@ -4,6 +4,8 @@
 
 File: `character/titles.yml`. Command: `/class titles` or `/titles`, or the Titles button of the `/class` menu.
 
+The Chinese preset disables `modules.titles` and `chat.format-enabled`. If another plugin formats chat, use `%cykclasses_title%` through PlaceholderAPI after enabling titles.
+
 Titles are **unlocked by the player's actions**: level reached, monsters killed, quests completed, distance travelled, Minecraft advancements… Only one title is equipped at a time. It is shown **above the head** and **in chat**, and can give **effects**. Some titles are purely honorary.
 
 ## Rarities

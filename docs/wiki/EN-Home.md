@@ -1,23 +1,27 @@
 <p align="center"><img src="icon.png" width="128" alt="Classes and Magie"></p>
 
-# Classes and Magie — Wiki
+# Classes and Magie+ · Paper 26.3
 
-[🇫🇷 Français](Home.md) · 🇬🇧 English
+[简体中文](ZH-Home.md) · English · [Français (upstream reference)](Home.md)
 
-**Classes and Magie** is a role-playing plugin for **Paper 26.x** (Java 25): classes, subclasses, skills and mana, races, traits, skill tree, attributes, jobs with specializations, forge with rarities, gems to cut and socket, parties, quests, titles, HUD.
+The Zhonggu Town v28 candidate `1.12.0-plus6-cam1` uses source `f6bd44c`. Edit `docs/wiki/` by pull request. Wiki publication is manual. New installations start in English; `fr` and `zh` presets are available. Some skill names are still Chinese. Match skills by ID.
 
-> This wiki is generated automatically from the `docs/wiki` folder of the repository. Corrections and additions can be proposed by pull request on that folder.
->
-> The plugin is available in **English** and **French** (`language` in `config.yml`, see [Installation](EN-Installation.md#language)). This English wiki uses the English commands and folder names; every command also has a French name. Every text can be changed in `messages.yml`.
+## Start here
 
-## A player's journey
+1. Choose a class with `/class`. Look up your next unlock in the [85-skill catalogue](EN-Skills.md).
+2. Check `/class skills`, equip a compatible set with `/class bar` outside combat, then use F and slots 1–8 or `/cast 1`.
+3. Invest through `/class tree` and `/class stats`. At level 20 you need a trial pass for your current class before choosing one of two routes via `/class subclass`. **Operators:** the external trial is not bundled. Read [installation](EN-Installation.md) and [commands](EN-Commands.md) before upgrading.
+
+## Optional character creation steps
+
+The full flow below applies only with the relevant modules enabled. The town preset skips races, traits, weaknesses, jobs, kits, titles and quests; it also disables gems and item restrictions.
 
 1. **Class** (`/class`): Warrior, Mage, Archer, Assassin, Cleric → starter kit. Once the class is chosen, `/class` opens the character menu (class, race, traits, weaknesses, job, skill tree, attributes, titles, quests).
 2. **Race** (`/race`): bonuses, weaknesses, and penalties when the race does not suit the class.
 3. **Traits** (`/traits`): 3 randomly rolled traits, limited rerolls, unique traits.
 4. **Weaknesses** (`/weaknesses`): imposed by the race or class, or rolled randomly depending on them.
-5. **Job** (`/job`): a single job, which unlocks actions and recipes by level.
-6. Progression: class levels, **subclass**, **skill tree** (`/tree`), **attributes** (`/stats`), job **specialization** at level 20.
+5. **Job** (`/metier`): a single job, which unlocks actions and recipes by level.
+6. Progression: class levels, **subclass**, **skill tree** (`/class tree`), **attributes** (`/class stats`), job **specialization** at level 20.
 7. **Titles** (`/titles`) unlocked by the player's actions, shown above the head, with or without effects.
 8. **Quests** (`/quests`), all optional: tutorial offered at the end of creation, main story, class quests, side and secret quests.
 

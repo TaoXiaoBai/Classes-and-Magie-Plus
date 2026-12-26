@@ -4,6 +4,8 @@
 
 File: `character/weaknesses.yml`. Command: `/weaknesses`.
 
+The Chinese preset disables `modules.weaknesses`. This does not remove `flaws` defined directly on the active class. In particular, check those entries if [mana regeneration](EN-Skills-and-mana.md#mana) stops in darkness.
+
 For players, everything that penalises their character is a **weakness**. The `/weaknesses` menu groups them all, with their origin:
 
 - **Class**, **race** and **traits**: written directly in `classes.yml`, `races.yml` or `traits.yml` (`flaws` key).

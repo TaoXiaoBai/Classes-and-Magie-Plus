@@ -2,6 +2,8 @@
 
 [🇫🇷 Français](Objets.md) · 🇬🇧 English
 
+The Chinese preset disables both `modules.kits` and `modules.item-restrictions`. These switches are independent of [forge quality and gear bonuses](EN-Forge.md).
+
 ## Starter kits (`items/kits.yml`)
 
 Given when the class is chosen, and the subclass if a kit has its id.

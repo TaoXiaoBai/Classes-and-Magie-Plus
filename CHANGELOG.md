@@ -1,6 +1,32 @@
 # Changelog
 
-Each version is described in English first, then in French (🇫🇷 En français).
+## Plus · 1.12.0-plus6-cam1 · 中古小镇 v28 候选
+
+[67 commits · 6d350a4 → f6bd44c](https://github.com/TaoXiaoBai/Classes-and-Magie-Plus/compare/6d350a4...f6bd44c) · source snapshot, not an upstream release. **Upgrade:** merge the new class, tree and message templates together. Provide an external trial grant flow before players reach level 20. See the [skill catalogue](docs/wiki/EN-Skills.md) and [中文迁移说明](docs/wiki/ZH-Installation.md).
+
+### 2026-12-23 – 24 · Routes & trials / 十路进阶与试炼
+
+- Added 29 skills across the ten existing routes (85 total), branch talents and the optional ember talent. Marks, traps, protection, parries and follow-ups track their owner and activation. Restored legacy behaviour for unmodified roots, arrow rain, traps, rage and parry; tightened injured-target checks and MythicMobs exclusions.
+- 新招按系归类：卫士（追讨、饮战、破围、代受、护送、守誓）；术士（引焰、踏炭、薄冰、封霜、碎霜）；游侠（牵猎、循迹、收网、迎风、藏锋、压线）；影行者（借影、灭灯、断后、挑剑、错身、回锋）；祭司（祷印、赦令、晨祷、结籽、抽芽、换枝）。「余烬不灭」是天赋，不算第 30 招；引焰缺少有效余火时给出动作栏提示。
+- Level 20 plus one class-bound trial pass now gates normal advancement in all three templates. Added admin grant/revoke, pass status, `SkillCastSuccessEvent` and trial isolation. 单人试炼区分参试玩家与试炼怪，避免把试炼击杀算入普通进度；换职业或进阶后不沿用资格。
+
+### 2026-12-19 · Mid-level skills & XP / 中段技能与地城经验
+
+- Added two skills per base class at levels 13 and 16: 分进、压阵；散魔、折光；穿林、断弦；藏刃、切脉；分忧、余光。共 56 招。
+- Added three dungeon boss XP entries to the Chinese preset. First matching mob tag scales XP before party distribution; `town_dun_easy` uses `0.5`（轻松档减半）。
+
+### 2026-12-15 – 17 · Loadouts & progression / 配装、成长与中文显示
+
+- Separated the skill library from the eight-slot bar. Added draft validation, old-profile reconciliation, scoped effects, dungeon target checks and progression placeholders. 首批十招：叫阵、立旗；回流、星眼；攀跃、缚索箭；留影、绊脚；引灯、续命线。共 46 招。
+- Added self-service point allocation and reset confirmation; class reset clears allocated attributes as well as tree ranks. 重置按钮说明是否保留种族，补齐菜单、成长、任务、称号与 HUD 文案。锻造「唯一」中文化，空宝石孔和原石名缺省时改用语言消息，未改镶嵌规则。
+
+### Earlier Plus changes / 此前分支改动（截至 6d350a4）
+
+Paper 26.3 target, Chinese preset, command coexistence, final death inventory handling, Jobs Reborn crafting, party grace and rules, Mythic item lore, upgrades, rank and reroll support. 这些改动早于上述 67 个提交。下方保留上游历史，其中的命令和发布习惯按当时版本理解。
+
+---
+
+Each upstream version is described in English first, then in French (🇫🇷 En français).
 Chaque version est décrite en anglais, puis en français (🇫🇷 En français).
 
 ## [1.12.0](https://github.com/Cykalos/Classes_and_Magie/compare/v1.11.2...v1.12.0) (2026-11-17)

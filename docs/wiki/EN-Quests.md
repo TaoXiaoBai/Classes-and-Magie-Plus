@@ -4,7 +4,7 @@
 
 Folder: `quests/` (every `.yml` file in the folder and its subfolders is read). Command: `/quests` (alias `/journal`).
 
-**Every quest is optional**: a player can play without ever doing one.
+The quest journal is optional (`modules.quests`, off in the Chinese preset). It is separate from the trial required for subclass advancement. While tagged `town_trial_active`, players get no normal quest progress for kills, damage dealt or skill casts. Kills and damage against trial mobs also do not count.
 
 ## Categories
 
@@ -16,7 +16,7 @@ Folder: `quests/` (every `.yml` file in the folder and its subfolders is read). 
 | `SIDE` | Side quests, some repeatable | 5 (gathering, fishing contest, night patrol, mapping…) |
 | `SECRET` | Invisible until discovered | 4 (sunken treasure, stormy night, secret garden, song of the bees) |
 
-Included files: `tutorial.yml`, `main.yml`, `class.yml`, `side.yml`, `secret.yml` (in French: `tutoriel.yml`, `principale.yml`, `de-classe.yml`, `annexes.yml`, `secretes.yml` in `quetes/`). They are only created if the quest folder does not exist: a deleted file does not come back. The included texts can be rewritten freely; quest ids (`tutoriel`, `guilde_recrue`…) are the same in both languages.
+Included files: `tutorial.yml`, `main.yml`, `class.yml`, `side.yml`, `secret.yml` (in French: `tutoriel.yml`, `principale.yml`, `de-classe.yml`, `annexes.yml`, `secretes.yml` in `quetes/`). They are only created if the quest folder does not exist: a deleted file does not come back. The Chinese preset uses the English file names. Keep internal IDs such as `tutoriel` and `guilde_recrue` when editing quest text.
 
 ## For players
 

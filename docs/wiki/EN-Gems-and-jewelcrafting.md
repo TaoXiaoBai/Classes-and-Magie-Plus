@@ -2,7 +2,7 @@
 
 [🇫🇷 Français](Gemmes-et-joaillerie.md) · 🇬🇧 English
 
-File: `jobs/gems.yml`.
+File: `jobs/gems.yml`. The following steps describe the English preset. The Chinese preset disables `modules.gems` and `modules.jobs`. To enable normal gem play there, enable gems and either enable built-in jobs or adjust `drops.jobs`, `refining.jobs` and `socketing.jobs` separately (an empty list allows everyone). The [forge](EN-Forge.md) setting `crafter-source: jobs-plugin` does not supply Jobs Reborn levels or roles to these checks.
 
 ## A gem's journey
 
@@ -68,7 +68,7 @@ refining:
   always-pure: [PARFAITE]
 ```
 
-**Final multiplier** = rarity power × (0.5 + 0.5 × purity).
+**Final multiplier** = rarity power × (0.5 + 0.5 × purity / 100), using the default `purity-min-factor` and purity on a 0–100 scale.
 
 | Example | Calculation | Multiplier |
 |---|---|---|
@@ -76,7 +76,7 @@ refining:
 | Epic at 80% | 1.6 × 0.9 | ×1.44 |
 | Perfect | 2.0 × 1.0 | ×2.0 |
 
-An Epic Ruby (+4% melee damage) at 80% therefore gives +5.8%. The **Lapidary** specialization adds 12% purity.
+An Epic Ruby (+4% melee damage) at 80% therefore gives +5.76% before display rounding. The **Lapidary** specialization adds 12 percentage points to purity.
 
 ## Defining a gem
 
@@ -101,6 +101,10 @@ Default gems: Ruby (Rubis), Sapphire (Saphir), Emerald (Émeraude), Topaz (Topaz
 
 - `/class admin gem <player> <id> [amount]`: **raw** gem.
 - `/class admin gem <player> <id> <amount> <rarity> [purity]`: **cut** gem.
+
+Use the cutting IDs `COMMUNE`, `RAFFINEE`, `RARE`, `EPIQUE`, `LEGENDAIRE`, `PARFAITE`, not the equipment rarity labels. For example, `/class admin gem Alex rubis 1 EPIQUE 80` gives one Epic Ruby at 80% purity. Omitted purity defaults to 100. The guaranteed purity rule applies to workshop cutting, not an explicit admin value.
+
+With the cut gem in the off hand and the forged weapon in the main hand, `/class admin gear Alex hand socket` consumes one gem only on success. Unlike inventory socketing, the admin operation does not check the player's job. It still requires forged gear, a free socket and a compatible gem category.
 
 ## What cannot be done
 

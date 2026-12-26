@@ -39,6 +39,17 @@ mythicmobs:
     ExampleBoss: 500
 ```
 
+## Mob tags and trials
+
+For positive non-player kill XP, the first valid matching scoreboard tag in `config.yml` scales the reward **before** party sharing. Tags do not stack. The result is rounded down with a minimum of 1, even for a zero multiplier. Remove this top-level section to disable scaling.
+
+```yaml
+mob-xp-tag-multipliers:
+  town_dun_easy: 0.5
+```
+
+This Chinese preset rule turns 15 XP into 7. Kills by a player tagged `town_trial_active` and kills of trial mobs bypass normal kill XP entirely. Active trial participants are also excluded from party XP sharing.
+
 ## In a party
 
 - **Shared**: XP is split between nearby members (40 blocks), +10% per extra member.

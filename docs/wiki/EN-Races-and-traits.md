@@ -2,6 +2,8 @@
 
 [🇫🇷 Français](Races-et-traits.md) · 🇬🇧 English
 
+The Chinese preset disables `modules.races` and `modules.traits`. Enable the corresponding module before using `/race` or `/traits`.
+
 ## Races (`character/races.yml`)
 
 Chosen right after the class. Default races: **Human** (Humain), **Elf** (Elfe), **Dwarf** (Nain), **Orc**, **Tiefling** (Tieffelin), **Felys** (Félys).
