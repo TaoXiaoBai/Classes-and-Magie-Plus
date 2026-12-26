@@ -16,7 +16,7 @@
 
 ## 首次启用中文
 
-全新目录没有配置时按英文初始化。想用小镇模板，可在首次启动前将源码 `src/main/resources/lang/zh/config.yml` **完整复制**到 `plugins/Classes_and_Magie/config.yml`。中文新目录使用 `classes/`、`jobs/`、`display/`、`data/` 等英文名。仅在旧文件中写 `language: zh` 不会同步模块开关，也不会翻译已有文件。
+全新目录没有配置时按英文初始化。想用中文模板，可在首次启动前将源码 `src/main/resources/lang/zh/config.yml` **完整复制**到 `plugins/Classes_and_Magie/config.yml`。中文新目录使用 `classes/`、`jobs/`、`display/`、`data/` 等英文名。仅在旧文件中写 `language: zh` 不会同步模块开关，也不会翻译已有文件。
 
 没有声明硬依赖插件。PlaceholderAPI 用于占位符，Vault 用于经济相关功能，MythicMobs 用于对应怪物和技能；CraftEngine、ExecutableItems、ItemsAdder、Oraxen、Nexo、MMOItems 是可选物品集成。中文 `jobs/forge.yml` 选择 `jobs-plugin` 时要安装 Jobs Reborn 并核对工种名；不用它时先决定改用内置副业、开放给所有人，还是停用品质锻造。
 
@@ -24,7 +24,7 @@
 
 1. 停服备份旧 jar、整份插件目录和数据存储。保留原目录名及玩家数据，另起空目录生成同语言模板作对照。旧配置没有语言键时按法文兼容。
 2. 成套比对 `classes/classes.yml`、`classes/skilltree.yml`、`display/messages.yml`，再合并 `config.yml`、`jobs/forge.yml` 与 HUD 设置。检查技能 ID、同栏依赖、进阶条件、树节点；旧进阶条件不会自动变成新规则。
-3. 为本服接入试炼。正常进阶要求当前基础职业匹配、达到 20 级、通过资格有效，且该路线恰有两条要求：等级 20 与 `town_trial_<基础职业ID>` 计数 1。不要用空条件绕过。插件不含小镇脚本或地图。
+3. 为本服接入试炼。正常进阶要求当前基础职业匹配、达到 20 级、通过资格有效，且该路线恰有两条要求：等级 20 与 `town_trial_<基础职业ID>` 计数 1。不要用空条件绕过。插件不含试炼脚本或地图。
 4. 在副本用已加载的在线测试角色走一遍：确认未授权不能进阶 → 控制台按下方格式授予 → 等保存完成 → 查看 `%cykclasses_trial_passed%`（需 PlaceholderAPI）→ 选择本系路线 → 确认不能重复使用。也应检查撤销、旧角色技能栏、重连、死亡保包与冷却。
 
 ```text

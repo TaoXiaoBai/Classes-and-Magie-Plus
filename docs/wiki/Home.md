@@ -1,6 +1,6 @@
 <p align="center"><img src="icon.png" width="128" alt="Classes and Magie"></p>
 
-# Classes and Magie+ · 中古小镇
+# Classes and Magie+
 
 **[简体中文指南](ZH-Home.md)** · **[English guide](EN-Home.md)** · Français (référence historique ci-dessous)
 

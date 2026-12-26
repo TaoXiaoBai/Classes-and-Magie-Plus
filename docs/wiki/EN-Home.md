@@ -4,7 +4,7 @@
 
 [简体中文](ZH-Home.md) · English · [Français (upstream reference)](Home.md)
 
-The Zhonggu Town v28 candidate `1.12.0-plus6-cam1` uses source `f6bd44c`. Edit `docs/wiki/` by pull request. Wiki publication is manual. New installations start in English; `fr` and `zh` presets are available. Some skill names are still Chinese. Match skills by ID.
+Build `1.12.0-plus6-cam1` uses source `f6bd44c`. Edit `docs/wiki/` by pull request. Wiki publication is manual. New installations start in English; `fr` and `zh` presets are available. Some skill names are still Chinese. Match skills by ID.
 
 ## Start here
 

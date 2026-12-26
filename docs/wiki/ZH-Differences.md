@@ -2,7 +2,7 @@
 
 [中文首页](ZH-Home.md) · [构建与迁移](ZH-Installation.md) · [职业路线](ZH-Classes.md)
 
-基线是 Cykalos 的 [Classes and Magie v1.12.0](https://github.com/Cykalos/Classes_and_Magie/tree/698171b)，沿用 GPL-3.0-only。以下是小镇分支 [f6bd44c](https://github.com/TaoXiaoBai/Classes-and-Magie-Plus/tree/f6bd44c) 的行为，不是上游承诺。
+基线是 Cykalos 的 [Classes and Magie v1.12.0](https://github.com/Cykalos/Classes_and_Magie/tree/698171b)，沿用 GPL-3.0-only。以下是本分支 [f6bd44c](https://github.com/TaoXiaoBai/Classes-and-Magie-Plus/tree/f6bd44c) 的行为，不是上游承诺。
 
 | 关注点 | Plus 中的变化 |
 |---|---|
@@ -19,4 +19,4 @@
 
 ## 维护时哪些接口不能随意改名？
 
-小镇脚本通过命令和 PlaceholderAPI 读取进度，并订阅 `fr.cykalos.cykclasses.api.event.SkillCastSuccessEvent`。它表示一次施法已经提交，不等于命中；`getOrigin()` 返回位移前位置。不要拿可取消的 `SkillCastEvent` 当成功回执。试炼使用 `town_trial_active` 与 `town_trial_mob` 标签区分玩家和怪物，标签本身不等于进阶资格。改职业 ID、事件包名、字段、命令或存档键时要同步检查调用方。
+外部脚本可以通过命令和 PlaceholderAPI 读取进度，并订阅 `fr.cykalos.cykclasses.api.event.SkillCastSuccessEvent`。它表示一次施法已经提交，不等于命中；`getOrigin()` 返回位移前位置。不要拿可取消的 `SkillCastEvent` 当成功回执。试炼使用 `town_trial_active` 与 `town_trial_mob` 标签区分玩家和怪物，标签本身不等于进阶资格。改职业 ID、事件包名、字段、命令或存档键时要同步检查调用方。
