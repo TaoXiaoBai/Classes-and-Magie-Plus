@@ -10,7 +10,7 @@
 ./gradlew shadowJar --no-daemon "-PpaperVersion=26.3.build.+" -PreleaseVersion=1.12.0-plus6-cam1
 ```
 
-- `paperVersion` 省略时是 `26.1.2.build.+`，并非本服目标。`+` 是动态版本，复现构建请另记实际解析的构建号。版本参数只改标识；要复现候选源码应检出 `f6bd44c`。默认版本是 `1.0.0-SNAPSHOT`。
+- `paperVersion` 省略时是 `26.1.2.build.+`，不是本分支支持的版本。`+` 是动态版本，复现构建请另记实际解析的构建号。版本参数只改标识；要复现这个构建应检出 `f6bd44c`。默认版本是 `1.0.0-SNAPSHOT`。
 - 编译时解析 Paper API、PlaceholderAPI 2.11.6、Mythic-Dist 5.12.1；若 Lumine 仓库不可达，可另传 `-PmythicJar=<本地jar路径>`。Shadow 打入并重定位 UniItem；不要安装 `-plain.jar`。
 - 停服后把 `build/libs/Classes_and_Magie-1.12.0-plus6-cam1.jar` 放入 `plugins/`。勿同时安装上游同名包。描述符另声明 SQLite JDBC 3.46.1.3，部署环境需能解析该库。
 

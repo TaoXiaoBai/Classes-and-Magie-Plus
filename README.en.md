@@ -1,10 +1,10 @@
 <p align="center"><img src="docs/images/icon.png" width="160" alt="Classes and Magie"></p>
 
-# Classes and Magie+ · Zhonggu Town
+# Classes and Magie+
 
 [简体中文](README.md) · English · [Français](README.md#français) · [Wiki sources](docs/wiki/EN-Home.md) · [Changes](CHANGELOG.md)
 
-This **Paper 26.3 only** fork provides combat classes for the Zhonggu Town survival server. The v28 candidate `1.12.0-plus6-cam1` corresponds to [f6bd44c](https://github.com/TaoXiaoBai/Classes-and-Magie-Plus/tree/f6bd44c), based on [Cykalos’ Classes and Magie v1.12.0](https://github.com/Cykalos/Classes_and_Magie/tree/698171b) (`698171b`). Original credit and history retained under [GPL-3.0-only](LICENSE). This is a plugin, not a server distribution.
+This **Paper 26.3 only** fork provides combat classes for Paper survival servers. Build `1.12.0-plus6-cam1` corresponds to [f6bd44c](https://github.com/TaoXiaoBai/Classes-and-Magie-Plus/tree/f6bd44c), based on [Cykalos’ Classes and Magie v1.12.0](https://github.com/Cykalos/Classes_and_Magie/tree/698171b) (`698171b`). Original credit and history retained under [GPL-3.0-only](LICENSE). This is a plugin, not a server distribution.
 
 ## What changes for players?
 

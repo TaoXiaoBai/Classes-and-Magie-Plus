@@ -1,6 +1,6 @@
 # Changelog
 
-## Plus · 1.12.0-plus6-cam1 · 中古小镇 v28 候选
+## Plus · 1.12.0-plus6-cam1
 
 [67 commits · 6d350a4 → f6bd44c](https://github.com/TaoXiaoBai/Classes-and-Magie-Plus/compare/6d350a4...f6bd44c) · source snapshot, not an upstream release. **Upgrade:** merge the new class, tree and message templates together. Provide an external trial grant flow before players reach level 20. See the [skill catalogue](docs/wiki/EN-Skills.md) and [中文迁移说明](docs/wiki/ZH-Installation.md).
 

@@ -1,12 +1,12 @@
 <p align="center"><img src="docs/images/icon.png" width="160" alt="Classes and Magie+"></p>
 
-# Classes and Magie+ · 中古小镇战斗职业
+# Classes and Magie+
 
 简体中文 · [English](README.en.md) · [Français](#français)
 
-这是给 **Paper 26.3 中古小镇生存服**维护的战斗职业插件。玩家可以在五个基础职业中选一个，编排八格技能栏，在 20 级通过本职业试炼后从两条路线中选一条。这里只提供插件与默认资源，不包含小镇服端、试炼场景或 Denizen 剧情脚本。
+这是面向 **Paper 26.3** 生存服的战斗职业插件，Classes and Magie 的分支。玩家可以在五个基础职业中选一个，编排八格技能栏，在 20 级通过本职业试炼后从两条路线中选一条。这里只提供插件与默认资源，不包含服务端、试炼场景或剧情脚本。
 
-**版本坐标**：小镇 v28 候选包 `1.12.0-plus6-cam1` 对应[源码 f6bd44c](https://github.com/TaoXiaoBai/Classes-and-Magie-Plus/tree/f6bd44c)。基于 **Cykalos** 的 [Classes and Magie v1.12.0](https://github.com/Cykalos/Classes_and_Magie/tree/698171b)（`698171b`），沿用 [GPL-3.0-only](LICENSE)，保留原作者署名和历史。候选包版本不是上游发布号，也不是 Gradle 默认值。
+**版本坐标**：构建 `1.12.0-plus6-cam1` 对应[源码 f6bd44c](https://github.com/TaoXiaoBai/Classes-and-Magie-Plus/tree/f6bd44c)。基于 **Cykalos** 的 [Classes and Magie v1.12.0](https://github.com/Cykalos/Classes_and_Magie/tree/698171b)（`698171b`），沿用 [GPL-3.0-only](LICENSE)，保留原作者署名和历史。这个版本号不是上游发布号，也不是 Gradle 默认值。
 
 [中文指南](docs/wiki/ZH-Home.md) · [职业路线](docs/wiki/ZH-Classes.md) · [技能表](docs/wiki/ZH-Skills.md) · [命令](docs/wiki/ZH-Commands.md) · [更新记录](CHANGELOG.md)
 
