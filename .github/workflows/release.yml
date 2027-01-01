@@ -61,7 +61,7 @@ jobs:
       - name: Release GitHub
         id: gh_release
         if: steps.info.outputs.skip != 'true'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.info.outputs.tag }}
           name: Classes and Magie ${{ steps.info.outputs.tag }}
