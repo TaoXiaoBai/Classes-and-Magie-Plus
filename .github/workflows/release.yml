@@ -44,7 +44,7 @@ jobs:
 
       - name: Gradle
         if: steps.info.outputs.skip != 'true'
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Compilation
         if: steps.info.outputs.skip != 'true'

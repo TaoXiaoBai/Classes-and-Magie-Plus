@@ -21,7 +21,7 @@ jobs:
           java-version: '25'
 
       - name: Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Compile (Paper 26.3)
         run: ./gradlew build --no-daemon "-PpaperVersion=26.3.build.+"
